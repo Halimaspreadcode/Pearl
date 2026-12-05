@@ -283,6 +283,7 @@ $('f').addEventListener('submit', async e => {
       const r = await fetch('/api/platform/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         org_name: $('org').value.trim(), slug: $('slug').value.trim(), pack: S.pack || 'generic', primary: S.color,
         sites: S.sites, email, password, full_name: $('name').value.trim(), proposal_id: S.prop ? S.propId : undefined,
+        currency: new URLSearchParams(location.search).get('currency') || (() => { try { return localStorage.getItem('pear_currency') || undefined; } catch (_) { return undefined; } })(),
       }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'Création impossible pour le moment.');

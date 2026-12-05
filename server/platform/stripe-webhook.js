@@ -8,6 +8,8 @@
 //   customer.subscription.deleted   → abonnement résilié, organisation suspendue
 //   invoice.paid / payment_failed   → statut du paiement
 // ══════════════════════════════════════════════════════════════
+// Montant Stripe (plus petite unité) → unité de la devise.
+const minor = (n, cur) => (['xof', 'xaf'].includes(String(cur || '').toLowerCase()) ? n : n / 100);
 const express = require('express');
 const { registry } = require('../core/backend');
 const stripe = require('./stripe');
@@ -85,10 +87,10 @@ async function handle(evt) {
     if (!t) return;
     const paid = evt.type === 'invoice.paid';
     const b = { ...(t.billing || {}), payment_status: paid ? 'active' : 'past_due' };
-    if (paid) b.last_payment = { at: new Date().toISOString(), amount: (o.amount_paid || 0) / 100, currency: o.currency, number: o.number };
+    if (paid) b.last_payment = { at: new Date().toISOString(), amount: minor(o.amount_paid || 0, o.currency), currency: o.currency, number: o.number };
     await registry().updateTenant(t.slug, { billing: b });
     tenants.invalidate(t.slug);
-    await activity.log(t.slug, 'stripe', paid ? 'billing.paid' : 'billing.payment_failed', { amount: (o.amount_paid || o.amount_due || 0) / 100, currency: o.currency });
+    await activity.log(t.slug, 'stripe', paid ? 'billing.paid' : 'billing.payment_failed', { amount: minor(o.amount_paid || o.amount_due || 0, o.currency), currency: o.currency });
   }
 }
 

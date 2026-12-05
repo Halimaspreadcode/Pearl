@@ -99,7 +99,13 @@ platform.post('/api/platform/login', authLimiter, wrap(async (req, res) => {
   res.json({ ok: true, spaces });
 }));
 platform.get(['/securite', '/security'], (req, res) => res.sendFile(path.join(PLATFORM_DIR, 'securite.html')));
-platform.get('/api/platform/plans', (req, res) => res.json(billing.PLANS.map(({ id, label, price, desc, features }) => ({ id, label, price, desc, features }))));
+// Offres dans la devise du visiteur (pays détecté, ou ?currency=).
+platform.get('/api/platform/plans', (req, res) => {
+  const d = billing.detectCurrency(req, req.query.currency);
+  res.set('Vary', 'X-Vercel-IP-Country, CF-IPCountry, Accept-Language');
+  res.json({ ...d, currencies: Object.keys(billing.CURRENCIES), year_discount: 0.2,
+    plans: billing.plansIn(d.currency).map(({ id, label, price, year_unit, desc, features }) => ({ id, label, price, year_unit, desc, features })) });
+});
 platform.get('/console', (req, res) => res.sendFile(path.join(PLATFORM_DIR, 'console.html')));
 platform.get('/platform/:file', (req, res, next) => {
   if (!/^[a-z0-9-]+\.(css|js|svg)$/.test(req.params.file)) return next();
@@ -140,6 +146,7 @@ platform.post('/api/platform/signup', authLimiter, wrap(async (req, res) => {
     domains: prop ? prop.domains : undefined, home: prop ? assistant.homeFrom(prop) : undefined,
     branding: { primary: b.primary, logo: b.logo, tagline: b.tagline },
     owner: { email: b.email, password: b.password, name: b.full_name },
+    currency: billing.detectCurrency(req, b.currency).currency,
   });
   await activity.log(r.tenant.slug, r.owner.email, 'org.created', { pack: r.tenant.pack, assisted: !!prop });
   if (b.proposal_id) await assistant.linkBacklogToTenant(b.proposal_id, r.tenant.slug).catch(() => {});
@@ -200,8 +207,9 @@ async function consoleTenant(req, t) {
   const b = billing.summary(t, members, inv);
   const owner = members.find(m => m.role === 'owner');
   return { ...publicTenant(t), url: tenantUrl(req, t.slug), members: members.length, owner_email: owner ? owner.email : null,
-    seats: b.seats, seats_used: b.usage.used, invites: inv.length, plan: b.plan, interval: b.interval,
-    mrr: t.status === 'active' ? b.price.monthly : 0, price: b.price };
+    seats: b.seats, seats_used: b.usage.used, invites: inv.length, plan: b.plan, interval: b.interval, currency: b.currency,
+    mrr: t.status === 'active' ? b.price.monthly : 0, mrr_eur: t.status === 'active' ? b.price.monthly_eur : 0, price: b.price,
+    payment_status: b.payment_status, subscribed: b.subscribed };
 }
 const consoleLog = (req, action, details) => activity.log(null, req.account.email, action, details);
 
@@ -213,22 +221,40 @@ platform.get('/api/platform/console/tenants', requirePlatformAdmin, wrap(async (
 // Indicateurs de la plateforme.
 platform.get('/api/platform/console/stats', requirePlatformAdmin, wrap(async (req, res) => {
   const list = await Promise.all((await registry().listTenants()).map(t => consoleTenant(req, t)));
-  const soon = Date.now() + 7 * 86400000;
-  const byPlan = {};
-  for (const t of list) byPlan[t.plan] = (byPlan[t.plan] || 0) + 1;
+  const now = Date.now(), soon = now + 7 * 86400000;
+  const r2 = x => Math.round(x * 100) / 100;
+  const byPlan = {}, plans = {}, byCurrency = {};
+  for (const t of list) {
+    byPlan[t.plan] = (byPlan[t.plan] || 0) + 1;
+    const p = plans[t.plan] || (plans[t.plan] = { tenants: 0, seats: 0, mrr_eur: 0 });
+    p.tenants++; p.seats += t.seats; p.mrr_eur = r2(p.mrr_eur + t.mrr_eur);
+    if (t.mrr) { const c = byCurrency[t.currency] || (byCurrency[t.currency] = { mrr: 0, tenants: 0 }); c.mrr = billing.roundIn(c.mrr + t.mrr, t.currency); c.tenants++; }
+  }
+  // Inscriptions des 12 dernières semaines (lundi → dimanche).
+  const week = 7 * 86400000, monday = new Date(); monday.setUTCHours(0, 0, 0, 0); monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+  const weeks = Array.from({ length: 12 }, (_, i) => { const from = monday.getTime() - (11 - i) * week; return { from: new Date(from).toISOString().slice(0, 10), signups: 0, converted: 0 }; });
+  for (const t of list) {
+    const c = Date.parse(t.created_at); if (!c) continue;
+    const i = 11 - Math.floor((monday.getTime() + week - 1 - c) / week);
+    if (i >= 0 && i < 12) { weeks[i].signups++; if (t.status === 'active') weeks[i].converted++; }
+  }
+  const mrrEur = r2(list.reduce((n, t) => n + t.mrr_eur, 0));
   res.json({
     tenants: list.length,
     active: list.filter(t => t.status === 'active').length,
     trial: list.filter(t => t.status === 'trial').length,
     suspended: list.filter(t => t.status === 'suspended').length,
     trial_ending: list.filter(t => t.status === 'trial' && t.trial_ends_at && Date.parse(t.trial_ends_at) < soon).length,
+    past_due: list.filter(t => t.payment_status === 'past_due').length,
+    paying: list.filter(t => t.subscribed && t.payment_status === 'active').length,
     members: list.reduce((n, t) => n + t.members, 0),
     seats: list.reduce((n, t) => n + t.seats, 0),
     seats_used: list.reduce((n, t) => n + t.seats_used, 0),
-    mrr: Math.round(list.reduce((n, t) => n + t.mrr, 0) * 100) / 100,
-    pipeline: Math.round(list.filter(t => t.status === 'trial').reduce((n, t) => n + t.price.monthly, 0) * 100) / 100,
-    by_plan: byPlan, plans: billing.PLANS,
-    new_30d: list.filter(t => Date.parse(t.created_at) > Date.now() - 30 * 86400000).length,
+    mrr: mrrEur, mrr_eur: mrrEur, arr_eur: r2(mrrEur * 12), mrr_by_currency: byCurrency,
+    pipeline: r2(list.filter(t => t.status === 'trial').reduce((n, t) => n + t.price.monthly_eur, 0)),
+    arpa_eur: list.filter(t => t.mrr_eur).length ? r2(mrrEur / list.filter(t => t.mrr_eur).length) : 0,
+    by_plan: byPlan, plan_stats: plans, plans: billing.PLANS, weeks, currencies: Object.keys(billing.CURRENCIES),
+    new_30d: list.filter(t => Date.parse(t.created_at) > now - 30 * 86400000).length,
   });
 }));
 
@@ -245,6 +271,7 @@ platform.post('/api/platform/console/tenants', requirePlatformAdmin, wrap(async 
   const r = await provisionTenant({
     name: b.name, slug: b.slug, pack: b.pack, sites: b.sites, modules: b.modules, status: b.status || 'active', plan: b.plan || 'business',
     branding: b.branding, owner: b.owner_email ? { email: b.owner_email, name: b.owner_name } : null,
+    currency: billing.isCurrency(b.currency) ? b.currency : billing.detectCurrency(req).currency,
   });
   if (b.seats || b.plan) {
     const c = billing.applyChange(r.tenant, [], [], { seats: b.seats, plan: billing.planOf(b.plan) ? b.plan : undefined }, req.account.email);
@@ -282,9 +309,9 @@ platform.patch('/api/platform/console/tenants/:slug', requirePlatformAdmin, wrap
     patch.trial_ends_at = new Date(base + Math.min(365, Math.max(1, Number(b.extend_trial_days))) * 86400000).toISOString();
     if (cur.status !== 'trial' && b.status == null) patch.status = 'trial';
   }
-  if (b.seats != null || b.billing_plan != null || b.interval != null || (b.plan != null && billing.planOf(b.plan))) {
+  if (b.seats != null || b.billing_plan != null || b.interval != null || b.currency != null || (b.plan != null && billing.planOf(b.plan))) {
     const [members, inv] = await Promise.all([registry().listMembers(cur.slug), invites.listInvites(cur.slug)]);
-    const c = billing.applyChange(cur, members, inv, { seats: b.seats, plan: b.billing_plan || (billing.planOf(b.plan) ? b.plan : undefined), interval: b.interval }, `console:${req.account.email}`);
+    const c = billing.applyChange(cur, members, inv, { seats: b.seats, plan: b.billing_plan || (billing.planOf(b.plan) ? b.plan : undefined), interval: b.interval, currency: b.currency }, `console:${req.account.email}`);
     if (c.changed.length) { patch.billing = c.billing; patch.plan = c.billing.plan; await activity.log(cur.slug, `console:${req.account.email}`, 'billing.changed', c.entry); }
   } else if (b.plan != null) patch.plan = String(b.plan).trim().slice(0, 40);
   const t = await registry().updateTenant(req.params.slug, patch);
@@ -666,7 +693,7 @@ tenantRouter.put('/api/platform/billing', requireOwner, wrap(async (req, res) =>
     // Abonnement payé en ligne : Stripe d'abord (au prorata) ; s'il refuse,
     // rien ne change dans Pear.
     const sub = t.billing && t.billing.stripe_subscription;
-    if (sub && stripe.enabled()) await stripe.updateSubscription(sub, { plan: billing.planOf(r.next.plan), seats: r.next.seats, interval: r.next.interval });
+    if (sub && stripe.enabled()) await stripe.updateSubscription(sub, { plan: billing.planOf(r.next.plan), seats: r.next.seats, interval: r.next.interval, currency: r.next.currency });
     await registry().updateTenant(req.tenant.slug, { billing: r.billing, plan: r.billing.plan });
     tenants.invalidate(req.tenant.slug);
     await activity.log(req.tenant.slug, req.account.email, 'billing.changed', r.entry);
@@ -690,7 +717,7 @@ tenantRouter.post('/api/platform/billing/checkout', requireOwner, wrap(async (re
   if (!Number.isFinite(seats) || seats < Math.max(1, used) || seats > 10000) return res.status(400).json({ error: `Nombre de sièges invalide : au moins ${Math.max(1, used)} (sièges occupés).` });
   const interval = b.interval === 'year' ? 'year' : 'month';
   const session = await stripe.createCheckout({
-    tenant: t, plan, seats, interval, email: req.account.email, customer: t.billing && t.billing.stripe_customer,
+    tenant: t, plan, seats, interval, currency: billing.billingOf(t).currency, email: req.account.email, customer: t.billing && t.billing.stripe_customer,
     successUrl: tenantUrl(req, t.slug, t.status === 'suspended' ? '/reactiver?billing=ok' : '/?billing=ok'), cancelUrl: tenantUrl(req, t.slug, t.status === 'suspended' ? '/reactiver' : '/?billing=cancel'),
   });
   await activity.log(t.slug, req.account.email, 'billing.checkout', { plan: plan.id, seats, interval });

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-theme="dark">
+<html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <script src="/js/core/i18n-fr.js"></script>
@@ -14,74 +14,11 @@
 <link rel="stylesheet" href="/css/showcase.css">
 <script src="/js/core/showcase.js"></script>
 <style>
-  body{min-height:100vh}
-  .c-shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
-  .c-side{border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
-  .c-side .brand{margin:0 8px 22px}
-  .c-nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:var(--mute);font-weight:600;font-size:14px;cursor:pointer;border:0;background:none;text-align:left;font-family:inherit}
-  .c-nav:hover{background:var(--card);color:var(--ink)}
-  .c-nav.on{background:var(--card-hov);color:var(--ink)}
-  .c-nav svg{width:17px;height:17px;flex-shrink:0}
-  .c-nav .c-badge{margin-left:auto;font-size:11px;padding:1px 8px;border-radius:99px;background:var(--line-2)}
-  .c-side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding:0 8px;font-size:12.5px;color:var(--mute)}
-  .c-side-foot .row{display:flex;align-items:center;gap:8px}
-  .c-main{padding:26px 32px 60px;min-width:0}
-  .c-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
-  .c-head h1{margin:0;font-size:26px;font-weight:600;letter-spacing:-.02em}
-  .c-head p{margin:4px 0 0;color:var(--mute);font-size:14px}
-  .kpis5{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
-  .k{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
-  .k small{display:block;color:var(--mute);font-size:12px;font-weight:600;margin-bottom:6px}
-  .k strong{font-size:26px;font-weight:600;letter-spacing:-.02em}
-  .k em{font-style:normal;color:var(--mute);font-size:12.5px;margin-left:6px}
-  .bar{height:7px;border-radius:99px;background:var(--line-2);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--primary)}
-  .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:16px}
-  .box h2{margin:0 0 4px;font-size:16px;font-weight:650}
-  .box .sub{margin:0 0 14px;color:var(--mute);font-size:13px}
-  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-  .toolbar input,.toolbar select{height:40px;border-radius:11px;font-size:14px;width:auto}
-  .toolbar input[type=search]{flex:1;min-width:220px}
-  table.t{width:100%;border-collapse:collapse;font-size:14px}
-  table.t th{text-align:left;font-size:12px;color:var(--mute);font-weight:650;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:default}
-  table.t th[data-sort]{cursor:pointer}
-  table.t th[data-sort]:hover{color:var(--ink)}
-  table.t td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
-  table.t tr.click{cursor:pointer}
-  table.t tr.click:hover td{background:var(--card-hov)}
-  table.t td small{display:block;color:var(--mute);font-size:12px}
-  .num{text-align:right;font-variant-numeric:tabular-nums}
-  .seats{display:flex;align-items:center;gap:8px;min-width:110px}
-  .seats .bar{flex:1;margin:0}
-  .btn.sm{height:34px;padding:0 12px;font-size:13px}
-  .btn.danger{color:var(--err);border-color:color-mix(in srgb,var(--err) 40%,transparent)}
-  .drawer-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
-  .drawer-bg.on{opacity:1;pointer-events:auto}
-  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100%);background:var(--panel-solid);border-left:1px solid var(--line);z-index:21;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column}
-  .drawer.on{transform:none}
-  .d-head{padding:20px 24px 0;display:flex;justify-content:space-between;gap:12px}
-  .d-head h2{margin:0;font-size:21px}
-  .d-tabs{display:flex;gap:2px;padding:14px 24px 0;border-bottom:1px solid var(--line);overflow-x:auto}
-  .d-tab{border:0;background:none;color:var(--mute);font:inherit;font-weight:650;font-size:13.5px;padding:10px 12px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
-  .d-tab.on{color:var(--ink);border-bottom-color:var(--primary)}
-  .d-body{padding:20px 24px 40px;overflow-y:auto;flex:1}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .field label{margin-top:0}
-  .field input,.field select{height:44px;font-size:14.5px}
-  .inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .inline input,.inline select{height:40px;width:auto;flex:1;min-width:140px;font-size:14px}
-  .log{list-style:none;margin:0;padding:0}
-  .log li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
-  .log time{color:var(--mute);font-size:12px;min-width:120px;font-variant-numeric:tabular-nums}
-  .empty{padding:24px;text-align:center;color:var(--mute);font-size:14px}
-  .code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;background:var(--input);border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;word-break:break-all}
-  .note{font-size:13px;color:var(--mute);margin-top:8px;line-height:1.5}
-  .plans{display:flex;gap:8px;flex-wrap:wrap}
-  .plans .chip{padding:6px 12px;border-radius:99px;background:var(--line);font-size:13px}
   .console-form{background:transparent;border:0;box-shadow:none;padding:0}
   .console-form h2{font-size:44px}
-  @media (max-width:900px){.c-shell{grid-template-columns:1fr}.c-side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}.c-side .brand{margin:0 12px 0 4px}.c-side-foot{margin:0 0 0 auto;flex-direction:row}.c-main{padding:20px 16px 60px}.grid2{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="/css/fields.css">
+<link rel="stylesheet" href="/platform/console.css">
 </head>
 <body>
 <div class="auth-split" id="auth" hidden>
@@ -110,32 +47,41 @@
   </main>
 </div>
 
-<div class="c-shell" id="app" hidden>
-  <aside class="c-side">
-    <a class="brand" href="/" data-logo>Pear <span style="color:var(--mute);font-weight:600">Console</span></a>
-    <button class="c-nav on" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Vue d'ensemble</button>
-    <button class="c-nav" data-view="tenants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>Organisations<span class="c-badge" id="nb-tenants">0</span></button>
-    <button class="c-nav" data-view="backlog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Backlog<span class="c-badge" id="nb-backlog" hidden>0</span></button>
-    <button class="c-nav" data-view="admins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>Administrateurs</button>
-    <button class="c-nav" data-view="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Journal</button>
-    <div class="c-side-foot">
-      <div class="row"><span data-lang-switch></span><button type="button" class="icon-btn" id="theme-btn-2" aria-label="Thème"></button></div>
-      <span id="who"></span>
-      <button class="btn sm" id="logout" style="width:max-content">Déconnexion</button>
+<div class="cx" id="app" hidden>
+  <aside class="cx-side">
+    <a class="cx-wm" href="/"><b>Pear</b><span>Console</span></a>
+    <button class="cx-search" id="cmd-open" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>Rechercher</span><kbd>⌘K</kbd></button>
+    <div class="cx-group">Pilotage</div>
+    <button class="cx-nav" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Vue d'ensemble</button>
+    <button class="cx-nav" data-view="revenue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Revenus</button>
+    <button class="cx-nav" data-view="tenants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>Organisations<span class="n" id="nb-tenants">0</span></button>
+    <div class="cx-group">Produit</div>
+    <button class="cx-nav" data-view="backlog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Backlog<span class="n" id="nb-backlog"></span></button>
+    <div class="cx-group">Sécurité</div>
+    <button class="cx-nav" data-view="admins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>Administrateurs</button>
+    <button class="cx-nav" data-view="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Journal</button>
+    <div class="cx-foot">
+      <div class="cx-me"><span class="cx-av" id="who-av"></span><div><b id="who"></b><small>Administrateur plateforme</small></div></div>
+      <div class="cx-tools"><span data-lang-switch></span><button type="button" id="cx-theme" aria-label="Thème"></button><button type="button" class="grow" id="logout">Déconnexion</button></div>
     </div>
   </aside>
-  <main class="c-main" id="view"></main>
+  <main class="cx-main cx-view" id="view"></main>
 </div>
 
-<div class="drawer-bg" id="dbg"></div>
-<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="cx-dbg" id="dbg"></div>
+<aside class="cx-drawer" id="drawer" aria-hidden="true" role="dialog"></aside>
+<div class="cx-cmd-bg" id="cmd"><div class="cx-cmd" role="dialog" aria-label="Recherche"><input id="cmd-q" placeholder="Organisation, page, action…" autocomplete="off"><ul id="cmd-list"></ul></div></div>
+<div class="cx-toasts" id="toasts"></div>
 
 <script>
 const $ = id => document.getElementById(id);
 const T = s => (window.pearTr ? window.pearTr(s) : s);
 const LOC = () => (window.PEAR_LANG === 'en' ? 'en-GB' : 'fr-FR');
-const money = (n, c) => new Intl.NumberFormat(LOC(), { style: 'currency', currency: c || 'EUR', maximumFractionDigits: n % 1 ? 2 : 0 }).format(n || 0);
+const money = (n, c) => { try { return new Intl.NumberFormat(LOC(), { style: 'currency', currency: c || 'EUR', maximumFractionDigits: (n || 0) % 1 ? 2 : 0 }).format(n || 0); } catch (_) { return `${n} ${c || ''}`; } };
+const compact = (n, c) => { try { return new Intl.NumberFormat(LOC(), { style: 'currency', currency: c || 'EUR', notation: Math.abs(n) >= 10000 ? 'compact' : 'standard', maximumFractionDigits: Math.abs(n) >= 10000 ? 1 : 0 }).format(n || 0); } catch (_) { return String(n); } };
 const day = iso => iso ? new Date(iso).toLocaleDateString(LOC(), { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const dayShort = iso => iso ? new Date(iso).toLocaleDateString(LOC(), { day: 'numeric', month: 'short' }) : '—';
+const hour = iso => iso ? new Date(iso).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' }) : '';
 const when = iso => iso ? new Date(iso).toLocaleString(LOC(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
 const api = async (url, method = 'GET', body) => {
   const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
@@ -143,31 +89,57 @@ const api = async (url, method = 'GET', body) => {
   if (!r.ok) throw Object.assign(new Error(j.error || `HTTP ${r.status}`), { status: r.status });
   return j;
 };
-const toastErr = e => alert(e.message || e);
+function toast(msg, err) {
+  const el = document.createElement('div'); el.className = 'cx-toast' + (err ? ' err' : ''); el.textContent = T(msg);
+  $('toasts').appendChild(el); setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, err ? 4200 : 2200);
+}
+const toastErr = e => toast(e.message || String(e), true);
+const flash = m => toast(m);
 const STATUT = { trial: 'Essai', active: 'Active', suspended: 'Suspendue' };
 const ROLES = [['owner', 'Propriétaire'], ['admin', 'Administrateur'], ['manager', 'Manager'], ['agent', 'Membre'], ['observer', 'Lecture seule']];
 const roleL = r => (ROLES.find(x => x[0] === r) || [r, r])[1];
+const PAY = { active: 'actif', trialing: 'actif', past_due: 'paiement en échec', unpaid: 'impayé', canceled: 'résilié', incomplete: 'en attente' };
 const ACTIONS = {
   'auth.login': 'Connexion', 'tenant.created': 'Organisation créée', 'tenant.updated': 'Organisation modifiée', 'tenant.deleted': 'Organisation supprimée',
   'member.role': 'Rôle modifié', 'member.removed': 'Membre retiré', 'member.password_reset': 'Mot de passe réinitialisé', 'invite.sent': 'Invitation envoyée',
   'invite.revoked': 'Invitation révoquée', 'backlog.updated': 'Backlog mis à jour', 'admin.added': 'Administrateur ajouté', 'admin.removed': 'Administrateur retiré', 'org.created': "Création de l'espace",
   'org.branding': 'Marque modifiée', 'org.modules': 'Modules modifiés', 'member.added': 'Membre ajouté', 'invite.accepted': 'Invitation acceptée',
-  'invite.renewed': 'Invitation renouvelée', 'billing.changed': 'Abonnement modifié',
+  'invite.renewed': 'Invitation renouvelée', 'billing.changed': 'Abonnement modifié', 'billing.checkout': 'Paiement ouvert', 'billing.paid': 'Paiement reçu', 'billing.payment_failed': 'Paiement en échec',
 };
+const PLAN_COLOR = { essentiel: 'var(--cx-s1)', business: 'var(--cx-s2)', entreprise: 'var(--cx-s3)' };
 const C = { view: 'overview', tenants: [], stats: null, mods: [], packs: [], q: '', fStatus: '', fPlan: '', sort: ['created_at', -1], cur: null, dtab: 'apercu' };
+const VIEWS = ['overview', 'revenue', 'tenants', 'backlog', 'admins', 'activity'];
+
+// ── Thème de la console (indépendant du site public, toujours clair) ──
+const THEME_KEY = 'pear-console-theme';
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  $('cx-theme').innerHTML = t === 'dark'
+    ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+    : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+}
+function toggleTheme() {
+  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+  applyTheme(next); if (C.stats) go(C.view);
+}
+$('cx-theme').onclick = toggleTheme;
 
 // ── Démarrage, connexion ──
 async function start() {
   try {
     const me = await api('/api/platform/console/me');
     C.me = me;
+    let th = 'light'; try { th = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) {}
+    applyTheme(th);
     $('auth').hidden = true; $('app').hidden = false;
-    $('who').textContent = me.email;
+    $('who').textContent = me.email; $('who-av').textContent = (me.email || '?').slice(0, 1).toUpperCase();
     [C.mods, C.packs] = await Promise.all([api('/api/platform/modules'), api('/api/platform/packs')]);
     await refresh();
     const h = (location.hash || '').slice(1);
-    go(['overview', 'tenants', 'backlog', 'admins', 'activity'].includes(h) ? h : 'overview');
+    go(VIEWS.includes(h) ? h : 'overview');
   } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'light');
     $('app').hidden = true; $('auth').hidden = false;
     const st = await api('/api/platform/console/setup').catch(() => ({ open: false }));
     $('setup').hidden = !st.open; $('login').hidden = !!st.open;
@@ -184,75 +156,162 @@ $('setup').addEventListener('submit', async e => {
   catch (er) { $('s-err').textContent = er.message; }
 });
 $('logout').onclick = async () => { await api('/api/platform/console/logout', 'POST'); location.reload(); };
-const syncTheme = () => { if ($('theme-btn') && $('theme-btn-2')) $('theme-btn-2').innerHTML = $('theme-btn').innerHTML; };
-if ($('theme-btn-2')) $('theme-btn-2').onclick = () => { if ($('theme-btn')) $('theme-btn').click(); syncTheme(); };
-document.addEventListener('DOMContentLoaded', syncTheme);
-document.querySelectorAll('.c-nav').forEach(b => b.onclick = () => go(b.dataset.view));
+document.querySelectorAll('.cx-nav').forEach(b => b.onclick = () => go(b.dataset.view));
 
 async function refresh() {
   [C.tenants, C.stats, C.backlog] = await Promise.all([api('/api/platform/console/tenants'), api('/api/platform/console/stats'), api('/api/platform/console/backlog').catch(() => ({ items: [] }))]);
   $('nb-tenants').textContent = C.tenants.length;
   const fresh = (C.backlog.items || []).filter(i => i.status === 'new').length;
-  $('nb-backlog').textContent = fresh; $('nb-backlog').hidden = !fresh;
+  $('nb-backlog').textContent = fresh || ''; $('nb-backlog').classList.toggle('hot', !!fresh);
 }
 function go(v) {
   C.view = v; history.replaceState(null, '', '#' + v);
-  document.querySelectorAll('.c-nav').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  ({ overview, tenants: tenantsView, backlog: backlogView, admins: adminsView, activity: activityView })[v]();
+  document.querySelectorAll('.cx-nav').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  ({ overview, revenue: revenueView, tenants: tenantsView, backlog: backlogView, admins: adminsView, activity: activityView })[v]();
+  window.scrollTo({ top: 0 });
+}
+const head = (kicker, title, sub, actions = '') => `<div class="cx-head"><div><span class="mono">${esc(T(kicker))}</span><h1>${title}</h1>${sub ? `<p>${esc(T(sub))}</p>` : ''}</div><div class="cx-actions">${actions}</div></div>`;
+const planL = id => T(((C.stats && C.stats.plans.find(p => p.id === id)) || {}).label || id || '—');
+const pill = st => `<span class="st ${esc(st)}">${esc(T(STATUT[st] || st))}</span>`;
+const initial = t => { const l = t.branding && t.branding.logo; return `<span class="cx-logo">${l ? `<img src="${esc(l)}" alt="">` : esc((t.name || '?').trim().slice(0, 1).toUpperCase())}</span>`; };
+const eur = n => money(n, 'EUR');
+const multiCur = () => Object.keys((C.stats && C.stats.mrr_by_currency) || {}).some(c => c !== 'EUR');
+function bindRows(root = document) { root.querySelectorAll('[data-slug]').forEach(r => r.onclick = () => openTenant(r.dataset.slug)); }
+const greet = () => { const h = new Date().getHours(); return h < 18 ? 'Bonjour' : 'Bonsoir'; };
+
+// ── Graphique : inscriptions par semaine (barres empilées converties / autres) ──
+function weeklyChart(weeks) {
+  const W = 640, H = 200, pl = 28, pb = 22, pt = 8, n = weeks.length;
+  const max = Math.max(4, ...weeks.map(w => w.signups));
+  const step = Math.ceil(max / 4), top = step * 4;
+  const y = v => pt + (H - pt - pb) * (1 - v / top);
+  const bw = (W - pl) / n, w = Math.min(22, bw * .56);
+  const ticks = [0, 1, 2, 3, 4].map(i => i * step);
+  const bars = weeks.map((wk, i) => {
+    const x = pl + i * bw + (bw - w) / 2, conv = wk.converted, other = wk.signups - conv;
+    const r = (y0, y1, fill, round) => y1 - y0 < .5 ? '' : round
+      ? `<path class="bar" fill="${fill}" d="M${x},${y1} V${y0 + 4} Q${x},${y0} ${x + 4},${y0} H${x + w - 4} Q${x + w},${y0} ${x + w},${y0 + 4} V${y1} Z"/>`
+      : `<rect class="bar" fill="${fill}" x="${x}" y="${y0}" width="${w}" height="${y1 - y0}"/>`;
+    const yc = y(conv), yo = y(wk.signups);
+    return `<g data-i="${i}">${r(yc, y(0), 'var(--cx-s1)', other === 0)}${other ? r(yo, conv ? yc - 2 : y(0), 'var(--cx-rule-2)', true) : ''}<rect class="hit" x="${pl + i * bw}" y="${pt}" width="${bw}" height="${H - pt - pb}"/></g>`;
+  }).join('');
+  const labels = weeks.map((wk, i) => i % 2 === (n - 1) % 2 ? `<text class="ax" x="${pl + i * bw + bw / 2}" y="${H - 6}" text-anchor="middle">${esc(dayShort(wk.from))}</text>` : '').join('');
+  return `<div class="cx-chart" id="wk"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T('Inscriptions par semaine'))}">
+    ${ticks.map(t => `<line class="${t ? 'gl' : 'base'}" x1="${pl}" x2="${W}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${pl - 8}" y="${y(t) + 3}" text-anchor="end">${t}</text>`).join('')}
+    <g class="bars">${bars}</g>${labels}</svg><div class="cx-tip" id="wk-tip"></div></div>`;
+}
+function bindWeekly(weeks) {
+  const box = $('wk'); if (!box) return;
+  const tip = $('wk-tip'), g = box.querySelector('.bars');
+  box.querySelectorAll('g[data-i]').forEach(el => {
+    el.onmouseenter = () => {
+      const wk = weeks[el.dataset.i], hb = el.querySelector('.hit').getBoundingClientRect(), bb = box.getBoundingClientRect();
+      g.classList.add('dim'); el.querySelectorAll('.bar').forEach(b => b.classList.add('on'));
+      tip.innerHTML = `<b>${esc(T('Semaine du'))} ${esc(dayShort(wk.from))}</b><br><span class="sw" style="background:var(--cx-s1)"></span>${wk.converted} ${esc(T('converties'))}<br><span class="sw" style="background:#B8B5AA"></span>${wk.signups - wk.converted} ${esc(T('autres'))}`;
+      tip.style.left = (hb.left - bb.left + hb.width / 2) + 'px'; tip.style.top = "64px"; tip.classList.add('on');
+    };
+    el.onmouseleave = () => { g.classList.remove('dim'); el.querySelectorAll('.bar').forEach(b => b.classList.remove('on')); tip.classList.remove('on'); };
+  });
+}
+function planSplit(s) {
+  const ps = s.plans.map(p => ({ ...p, ...(s.plan_stats[p.id] || { tenants: 0, seats: 0, mrr_eur: 0 }) }));
+  const tot = ps.reduce((n, p) => n + p.mrr_eur, 0);
+  const seats = ps.reduce((n, p) => n + p.seats, 0);
+  const basis = tot ? 'mrr_eur' : 'seats', total = tot || seats;
+  return `<div class="cx-split" title="${esc(T(tot ? 'Revenu mensuel par offre' : 'Sièges par offre'))}">${total ? ps.map(p => `<i style="flex-grow:${p[basis]};background:${PLAN_COLOR[p.id]}"></i>`).join('') : ''}</div>
+    <div class="cx-rows">${ps.map(p => `<div class="cx-row"><i style="background:${PLAN_COLOR[p.id]}"></i><span>${esc(T(p.label))} <small style="color:var(--cx-ink-3)">· ${p.tenants} ${esc(T('org.'))} · ${p.seats} ${esc(T('sièges'))}</small></span>
+      <span class="num">${total ? Math.round(p[basis] / total * 100) : 0} %</span><b class="num" style="font-weight:500;min-width:84px">${eur(p.mrr_eur)}</b></div>`).join('')}</div>`;
+}
+function funnel(s) {
+  const steps = [[s.tenants, 'Inscrites'], [s.trial, 'En essai'], [s.active, 'Actives'], [s.paying, 'Payées en ligne']];
+  return `<div class="cx-funnel">${steps.map(([v, l], i) => `<div class="cx-step">${i ? `<span class="pc">${s.tenants ? Math.round(v / s.tenants * 100) : 0} %</span>` : ''}<div class="v">${v}</div><small>${esc(T(l))}</small></div>`).join('')}</div>`;
 }
 
 // ── Vue d'ensemble ──
 function overview() {
   const s = C.stats;
   const pct = s.seats ? Math.round(s.seats_used / s.seats * 100) : 0;
-  const soon = C.tenants.filter(t => t.status === 'trial' && t.trial_ends_at).sort((a, b) => a.trial_ends_at.localeCompare(b.trial_ends_at)).slice(0, 6);
-  const recent = [...C.tenants].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 6);
-  const top = [...C.tenants].sort((a, b) => b.mrr - a.mrr).filter(t => t.mrr > 0).slice(0, 6);
+  const soon = C.tenants.filter(t => t.status === 'trial' && t.trial_ends_at).sort((a, b) => a.trial_ends_at.localeCompare(b.trial_ends_at)).slice(0, 5);
+  const recent = [...C.tenants].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 5);
+  const approx = multiCur() ? '≈ ' : '';
+  const name = (C.me.email || '').split('@')[0];
   $('view').innerHTML = `
-    <div class="c-head"><div><h1>Vue d'ensemble</h1><p>${esc(T('Revenus, sièges et organisations de la plateforme'))}</p></div>
-      <button class="btn primary sm" onclick="newTenant()">Nouvelle organisation</button></div>
-    <div class="kpis5">
-      <div class="k"><small>Revenu mensuel récurrent</small><strong>${money(s.mrr)}</strong><em>${esc(T('ARR'))} ${money(s.mrr * 12)}</em></div>
-      <div class="k"><small>En essai (potentiel)</small><strong>${money(s.pipeline)}</strong><em>${s.trial} ${esc(T('org.'))}</em></div>
-      <div class="k"><small>Sièges vendus</small><strong>${s.seats}</strong><em>${s.seats_used} ${esc(T('occupés'))}</em><div class="bar"><i style="width:${pct}%"></i></div></div>
-      <div class="k"><small>Organisations</small><strong>${s.tenants}</strong><em>${s.active} ${esc(T('actives'))} · ${s.suspended} ${esc(T('suspendues'))}</em></div>
-      <div class="k"><small>Membres</small><strong>${s.members}</strong><em>+${s.new_30d} ${esc(T('org. en 30 j'))}</em></div>
+    ${head(new Date().toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long' }), `${esc(T(greet()))}, <em>${esc(name)}</em>.`, 'Revenus, sièges et organisations de la plateforme, en un coup d’œil.',
+      `<button class="cx-btn" onclick="exportCsv()">${esc(T('Exporter'))}</button><button class="cx-btn dark" onclick="newTenant()">${esc(T('Nouvelle organisation'))}</button>`)}
+    <div class="cx-kpis">
+      <div class="cx-kpi"><span class="mono">${esc(T('Revenu mensuel'))}</span><div class="v" title="${esc(eur(s.mrr_eur))}">${approx}${compact(s.mrr_eur, 'EUR')}</div><div class="d">${esc(T('ARR'))} <b>${approx}${compact(s.arr_eur, 'EUR')}</b></div></div>
+      <div class="cx-kpi"><span class="mono">${esc(T('Sièges vendus'))}</span><div class="v">${s.seats}</div><div class="d"><b>${s.seats_used}</b> ${esc(T('occupés'))} · ${pct} %</div><div class="cx-meter"><i style="width:${pct}%"></i></div></div>
+      <div class="cx-kpi"><span class="mono">${esc(T('Organisations'))}</span><div class="v">${s.tenants}</div><div class="d"><b>${s.active}</b> ${esc(T('actives'))} · <b>${s.trial}</b> ${esc(T('en essai'))}</div></div>
+      <div class="cx-kpi"><span class="mono">${esc(T('Essais en cours'))}</span><div class="v">${approx}${compact(s.pipeline, 'EUR')}</div><div class="d"><b>${s.trial_ending}</b> ${esc(T('se terminent sous 7 jours'))}</div></div>
     </div>
-    <div class="grid2">
-      <div class="box"><h2>Essais à convertir</h2><p class="sub">${s.trial_ending} ${esc(T('se terminent dans les 7 jours'))}</p>
-        ${soon.length ? `<table class="t"><tbody>${soon.map(t => `<tr class="click" data-slug="${esc(t.slug)}"><td><b>${esc(t.name)}</b><small>${esc(t.owner_email || '—')}</small></td><td>${esc(day(t.trial_ends_at))}</td><td class="num">${money(t.price.monthly)}</td></tr>`).join('')}</tbody></table>` : `<div class="empty">Aucun essai en cours.</div>`}</div>
-      <div class="box"><h2>Plus gros comptes</h2><p class="sub">${esc(T('Par revenu mensuel'))}</p>
-        ${top.length ? `<table class="t"><tbody>${top.map(t => `<tr class="click" data-slug="${esc(t.slug)}"><td><b>${esc(t.name)}</b><small>${esc(planL(t.plan))} · ${t.seats} ${esc(T('sièges'))}</small></td><td class="num">${money(t.mrr)}</td></tr>`).join('')}</tbody></table>` : `<div class="empty">Aucun compte payant pour l'instant.</div>`}</div>
+    <div class="cx-grid g32">
+      <div class="cx-card"><div class="cx-card-h"><div><h2>${esc(T('Inscriptions'))}</h2><p class="sub">${esc(T('12 dernières semaines'))} · ${s.new_30d} ${esc(T('en 30 jours'))}</p></div>
+        <div class="cx-legend"><span><i style="background:var(--cx-s1)"></i>${esc(T('Converties'))}</span><span><i style="background:var(--cx-rule-2)"></i>${esc(T('Autres'))}</span></div></div>
+        ${weeklyChart(s.weeks)}</div>
+      <div class="cx-card"><div class="cx-card-h"><div><h2>${esc(T('Par offre'))}</h2><p class="sub">${esc(T('Revenu mensuel, en euros'))}${multiCur() ? ` (${esc(T('taux indicatifs'))})` : ''}</p></div></div>${planSplit(s)}</div>
     </div>
-    <div class="box"><h2>Dernières inscriptions</h2>
-      ${recent.length ? `<table class="t"><thead><tr><th>Organisation</th><th>Pack</th><th>Statut</th><th>Créée</th></tr></thead><tbody>${recent.map(t => `<tr class="click" data-slug="${esc(t.slug)}"><td><b>${esc(t.name)}</b><small>${esc(t.slug)}</small></td><td>${esc(t.pack || '—')}</td><td>${pill(t.status)}</td><td>${esc(day(t.created_at))}</td></tr>`).join('')}</tbody></table>` : `<div class="empty">Aucune organisation pour l'instant.</div>`}</div>
-    <div class="box"><h2>Offres</h2><p class="sub">${esc(T('Prix par siège et par mois, hors taxes. Réglables par variables d’environnement (PEARL_PRICE_*).'))}</p>
-      <div class="plans">${s.plans.map(p => `<span class="chip"><b>${esc(T(p.label))}</b> · ${money(p.price)} · ${s.by_plan[p.id] || 0} ${esc(T('org.'))}</span>`).join('')}</div></div>`;
-  bindRows();
+    <div class="cx-card cx-sec"><div class="cx-card-h"><div><h2>${esc(T('Parcours client'))}</h2><p class="sub">${esc(T('De l’inscription au paiement'))}${s.past_due ? ` · <span class="tag warn">${s.past_due} ${esc(T('paiement en échec'))}</span>` : ''}</p></div></div>${funnel(s)}</div>
+    <div class="cx-grid g2 cx-sec">
+      <div class="cx-card"><div class="cx-card-h"><div><h2>${esc(T('Essais à convertir'))}</h2><p class="sub">${esc(T('Par date de fin'))}</p></div><button class="cx-btn sm" onclick="C.fStatus='trial';go('tenants')">${esc(T('Tout voir'))}</button></div>
+        ${soon.length ? `<ul class="cx-list">${soon.map(t => `<li data-slug="${esc(t.slug)}">${initial(t)}<div class="grow"><b>${esc(t.name)}</b><small>${esc(t.owner_email || '—')}</small></div><div class="r">${esc(dayShort(t.trial_ends_at))}<small style="display:block">${money(t.price.monthly, t.currency)}</small></div></li>`).join('')}</ul>` : empty('Aucun essai en cours.')}</div>
+      <div class="cx-card"><div class="cx-card-h"><div><h2>${esc(T('Dernières inscriptions'))}</h2><p class="sub">${esc(T('Les plus récentes d’abord'))}</p></div></div>
+        ${recent.length ? `<ul class="cx-list">${recent.map(t => `<li data-slug="${esc(t.slug)}">${initial(t)}<div class="grow"><b>${esc(t.name)}</b><small>${esc(planL(t.plan))} · ${esc(t.currency)}</small></div><div class="r">${pill(t.status)}<small style="display:block">${esc(dayShort(t.created_at))}</small></div></li>`).join('')}</ul>` : empty("Aucune organisation pour l'instant.")}</div>
+    </div>`;
+  bindRows(); bindWeekly(s.weeks);
 }
-const planL = id => T(((C.stats && C.stats.plans.find(p => p.id === id)) || {}).label || id || '—');
-const pill = st => `<span class="pill ${esc(st)}">${esc(T(STATUT[st] || st))}</span>`;
-function bindRows() { document.querySelectorAll('tr[data-slug]').forEach(r => r.onclick = () => openTenant(r.dataset.slug)); }
+const empty = (msg, title) => `<div class="cx-empty">${title ? `<span class="serif">${esc(T(title))}</span>` : ''}${esc(T(msg))}</div>`;
+
+// ── Revenus ──
+function revenueView() {
+  const s = C.stats;
+  const curs = Object.entries(s.mrr_by_currency || {}).sort((a, b) => b[1].mrr - a[1].mrr);
+  const top = [...C.tenants].filter(t => t.mrr > 0).sort((a, b) => b.mrr_eur - a.mrr_eur).slice(0, 10);
+  const maxTop = Math.max(1, ...top.map(t => t.mrr_eur));
+  const pastDue = C.tenants.filter(t => t.payment_status === 'past_due' || t.payment_status === 'unpaid');
+  $('view').innerHTML = `
+    ${head('Revenus', `${esc(T('Ce que Pear'))} <em>${esc(T('encaisse'))}</em>.`, 'Revenu récurrent par offre, par devise et par client. Les totaux en euros utilisent des taux indicatifs.')}
+    <div class="cx-kpis">
+      <div class="cx-kpi"><span class="mono">MRR</span><div class="v">${compact(s.mrr_eur, 'EUR')}</div><div class="d">${esc(T('revenu mensuel récurrent'))}</div></div>
+      <div class="cx-kpi"><span class="mono">ARR</span><div class="v">${compact(s.arr_eur, 'EUR')}</div><div class="d">${esc(T('sur douze mois'))}</div></div>
+      <div class="cx-kpi"><span class="mono">${esc(T('Panier moyen'))}</span><div class="v">${compact(s.arpa_eur, 'EUR')}</div><div class="d">${esc(T('par organisation payante'))}</div></div>
+      <div class="cx-kpi"><span class="mono">${esc(T('Paiements en échec'))}</span><div class="v">${s.past_due}</div><div class="d">${s.paying} ${esc(T('abonnements payés en ligne'))}</div></div>
+    </div>
+    <div class="cx-grid g2">
+      <div class="cx-card"><div class="cx-card-h"><div><h2>${esc(T('Par offre'))}</h2><p class="sub">${esc(T('Revenu mensuel, en euros'))}</p></div></div>${planSplit(s)}</div>
+      <div class="cx-card"><div class="cx-card-h"><div><h2>${esc(T('Par devise'))}</h2><p class="sub">${esc(T('Chaque client paie dans la devise de son pays'))}</p></div></div>
+        ${curs.length ? `<table class="cx-table"><thead><tr><th>${esc(T('Devise'))}</th><th class="num">${esc(T('Org.'))}</th><th class="num">MRR</th><th class="num">≈ EUR</th></tr></thead><tbody>
+          ${curs.map(([c, v]) => `<tr><td><span class="tag">${esc(c)}</span></td><td class="num">${v.tenants}</td><td class="num">${money(v.mrr, c)}</td><td class="num">${eur(C.tenants.filter(t => t.currency === c).reduce((n, t) => n + t.mrr_eur, 0))}</td></tr>`).join('')}</tbody></table>` : empty('Aucun revenu pour l’instant.')}</div>
+    </div>
+    <div class="cx-card cx-sec"><div class="cx-card-h"><div><h2>${esc(T('Plus gros comptes'))}</h2><p class="sub">${esc(T('Par revenu mensuel'))}</p></div></div>
+      ${top.length ? top.map(t => `<div class="cx-hbar" data-slug="${esc(t.slug)}" style="cursor:pointer"><div><b style="font-weight:500">${esc(t.name)}</b><small>${esc(planL(t.plan))} · ${t.seats} ${esc(T('sièges'))} · ${money(t.mrr, t.currency)}</small></div><div class="t"><i style="width:${Math.round(t.mrr_eur / maxTop * 100)}%"></i></div><span class="num" style="font-size:12px;color:var(--cx-ink-3)">${Math.round(t.mrr_eur / (s.mrr_eur || 1) * 100)}%</span></div>`).join('') : empty('Aucun compte payant pour l’instant.')}</div>
+    ${pastDue.length ? `<div class="cx-card cx-sec"><div class="cx-card-h"><div><h2>${esc(T('À relancer'))}</h2><p class="sub">${esc(T('Paiement en échec ou impayé'))}</p></div></div><ul class="cx-list">${pastDue.map(t => `<li data-slug="${esc(t.slug)}">${initial(t)}<div class="grow"><b>${esc(t.name)}</b><small>${esc(t.owner_email || '')}</small></div><span class="tag warn">${esc(T(PAY[t.payment_status] || t.payment_status))}</span></li>`).join('')}</ul></div>` : ''}
+    <div class="cx-card cx-sec"><div class="cx-card-h"><div><h2>${esc(T('Grille tarifaire'))}</h2><p class="sub">${esc(T('Prix par siège et par mois, hors taxes, selon la devise du client. L’euro se règle avec PEARL_PRICE_*.'))}</p></div></div>
+      <div id="grid-cur" class="cx-empty">…</div></div>`;
+  bindRows();
+  Promise.all((s.currencies || ['EUR']).map(c => api('/api/platform/plans?currency=' + c))).then(list => {
+    $('grid-cur').outerHTML = `<div style="overflow-x:auto"><table class="cx-table"><thead><tr><th>${esc(T('Devise'))}</th>${s.plans.map(p => `<th class="num"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${PLAN_COLOR[p.id]};margin-right:6px"></span>${esc(T(p.label))}</th>`).join('')}</tr></thead><tbody>
+      ${list.map(d => `<tr><td><span class="tag">${esc(d.currency)}</span></td>${d.plans.map(p => `<td class="num">${money(p.price, d.currency)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }).catch(() => {});
+}
 
 // ── Organisations ──
 function tenantsView() {
+  const count = st => C.tenants.filter(t => !st || t.status === st).length;
   $('view').innerHTML = `
-    <div class="c-head"><div><h1>Organisations</h1><p>${C.tenants.length} ${esc(T('espaces clients'))}</p></div>
-      <div class="inline"><button class="btn sm" onclick="exportCsv()">Exporter (CSV)</button><button class="btn primary sm" onclick="newTenant()">Nouvelle organisation</button></div></div>
-    <div class="box">
-      <div class="toolbar">
-        <input type="search" id="q" placeholder="Rechercher une organisation, un email, une adresse…" value="${esc(C.q)}">
-        <select id="f-status"><option value="">Tous les statuts</option>${Object.keys(STATUT).map(k => `<option value="${k}"${C.fStatus === k ? ' selected' : ''}>${esc(T(STATUT[k]))}</option>`).join('')}</select>
-        <select id="f-plan"><option value="">Toutes les offres</option>${C.stats.plans.map(p => `<option value="${p.id}"${C.fPlan === p.id ? ' selected' : ''}>${esc(T(p.label))}</option>`).join('')}</select>
-      </div>
-      <div style="overflow-x:auto"><table class="t"><thead><tr>
-        <th data-sort="name">Organisation</th><th data-sort="plan">Offre</th><th data-sort="status">Statut</th><th data-sort="seats_used">Sièges</th>
-        <th data-sort="mrr" class="num">Revenu mensuel</th><th data-sort="created_at">Créée</th></tr></thead><tbody id="rows"></tbody></table></div>
-    </div>`;
+    ${head('Organisations', `${C.tenants.length} <em>${esc(T(C.tenants.length > 1 ? 'espaces clients' : 'espace client'))}</em>`, 'Recherchez, triez, ouvrez une fiche pour tout régler : offre, sièges, membres, modules.',
+      `<button class="cx-btn" onclick="exportCsv()">${esc(T('Exporter (CSV)'))}</button><button class="cx-btn dark" onclick="newTenant()">${esc(T('Nouvelle organisation'))}</button>`)}
+    <div class="cx-toolbar">
+      <div class="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" id="q" placeholder="${esc(T('Nom, email, adresse…'))}" value="${esc(C.q)}"></div>
+      <div class="cx-seg" id="f-status">${[['', 'Toutes'], ...Object.entries(STATUT)].map(([k, l]) => `<button data-v="${k}" class="${C.fStatus === k ? 'on' : ''}">${esc(T(l))}<span class="c">${count(k)}</span></button>`).join('')}</div>
+      <select id="f-plan"><option value="">${esc(T('Toutes les offres'))}</option>${C.stats.plans.map(p => `<option value="${p.id}"${C.fPlan === p.id ? ' selected' : ''}>${esc(T(p.label))}</option>`).join('')}</select>
+    </div>
+    <div class="cx-card" style="padding:16px 10px 6px"><div style="overflow-x:auto"><table class="cx-table"><thead><tr>
+      <th data-sort="name">${esc(T('Organisation'))}</th><th data-sort="plan">${esc(T('Offre'))}</th><th data-sort="status">${esc(T('Statut'))}</th><th data-sort="seats_used">${esc(T('Sièges'))}</th>
+      <th data-sort="mrr_eur" class="num">${esc(T('Revenu mensuel'))}</th><th data-sort="created_at">${esc(T('Créée'))}</th></tr></thead><tbody id="rows"></tbody></table></div></div>`;
   $('q').oninput = e => { C.q = e.target.value; rows(); };
-  $('f-status').onchange = e => { C.fStatus = e.target.value; rows(); };
+  $('f-status').querySelectorAll('button').forEach(b => b.onclick = () => { C.fStatus = b.dataset.v; $('f-status').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); rows(); });
   $('f-plan').onchange = e => { C.fPlan = e.target.value; rows(); };
-  document.querySelectorAll('th[data-sort]').forEach(th => th.onclick = () => { const k = th.dataset.sort; C.sort = [k, C.sort[0] === k ? -C.sort[1] : 1]; rows(); });
+  document.querySelectorAll('th[data-sort]').forEach(th => th.onclick = () => { const k = th.dataset.sort; C.sort = [k, C.sort[0] === k ? -C.sort[1] : (k === 'name' ? 1 : -1)]; rows(); });
   rows();
 }
 function filtered() {
@@ -264,22 +323,24 @@ function filtered() {
 }
 function rows() {
   const list = filtered();
+  document.querySelectorAll('th[data-sort]').forEach(th => { th.classList.toggle('sorted', th.dataset.sort === C.sort[0]); th.classList.toggle('asc', C.sort[1] > 0); });
   $('rows').innerHTML = list.map(t => {
     const pct = t.seats ? Math.min(100, Math.round(t.seats_used / t.seats * 100)) : 0;
     return `<tr class="click" data-slug="${esc(t.slug)}">
-      <td><b>${esc(t.name)}</b><small>${esc(t.slug)}${t.owner_email ? ' · ' + esc(t.owner_email) : ''}</small></td>
-      <td>${esc(planL(t.plan))}<small>${esc(T(t.interval === 'year' ? 'annuel' : 'mensuel'))}</small></td>
-      <td>${pill(t.status)}${t.status === 'trial' && t.trial_ends_at ? `<small>${esc(T("jusqu'au"))} ${esc(day(t.trial_ends_at))}</small>` : ''}</td>
-      <td><div class="seats"><span>${t.seats_used}/${t.seats}</span><div class="bar"><i style="width:${pct}%"></i></div></div></td>
-      <td class="num">${money(t.mrr)}</td>
+      <td><div class="org">${initial(t)}<div><b>${esc(t.name)}</b><small>${esc(t.owner_email || t.slug)}</small></div></div></td>
+      <td><span style="display:inline-flex;align-items:center;gap:7px"><i style="width:8px;height:8px;border-radius:2px;background:${PLAN_COLOR[t.plan] || 'var(--cx-rule-2)'}"></i>${esc(planL(t.plan))}</span><small>${esc(T(t.interval === 'year' ? 'annuel' : 'mensuel'))} · ${esc(t.currency)}</small></td>
+      <td>${pill(t.status)}${t.payment_status === 'past_due' ? `<small style="color:var(--cx-bad)">${esc(T('paiement en échec'))}</small>` : t.status === 'trial' && t.trial_ends_at ? `<small>${esc(T("jusqu'au"))} ${esc(dayShort(t.trial_ends_at))}</small>` : ''}</td>
+      <td><div class="cx-seats"><span>${t.seats_used}/${t.seats}</span><div class="cx-meter${pct >= 100 ? ' full' : ''}"><i style="width:${pct}%"></i></div></div></td>
+      <td class="num">${money(t.mrr, t.currency)}${t.currency !== 'EUR' && t.mrr ? `<small>≈ ${eur(t.mrr_eur)}</small>` : ''}</td>
       <td>${esc(day(t.created_at))}</td></tr>`;
-  }).join('') || `<tr><td colspan="6" class="empty">${esc(T('Aucune organisation ne correspond.'))}</td></tr>`;
-  bindRows();
+  }).join('') || `<tr><td colspan="6">${empty('Aucune organisation ne correspond.', 'Rien ici')}</td></tr>`;
+  bindRows($('rows'));
 }
 function exportCsv() {
-  const head = ['slug', 'name', 'status', 'plan', 'interval', 'seats', 'seats_used', 'members', 'mrr', 'owner_email', 'created_at', 'trial_ends_at'];
+  const h = ['slug', 'name', 'status', 'plan', 'interval', 'currency', 'seats', 'seats_used', 'members', 'mrr', 'mrr_eur', 'owner_email', 'created_at', 'trial_ends_at'];
   const cell = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
-  const csv = [head.join(';'), ...filtered().map(t => head.map(h => cell(t[h])).join(';'))].join('\n');
+  const list = C.view === 'tenants' ? filtered() : C.tenants;
+  const csv = [h.join(';'), ...list.map(t => h.map(k => cell(t[k])).join(';'))].join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
   a.download = `pear-organisations-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
@@ -291,7 +352,6 @@ function drawer(on) {
   $('drawer').setAttribute('aria-hidden', on ? 'false' : 'true');
 }
 $('dbg').onclick = () => drawer(false);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') drawer(false); });
 
 async function openTenant(slug, tab) {
   try { C.cur = await api(`/api/platform/console/tenants/${encodeURIComponent(slug)}`); }
@@ -303,97 +363,101 @@ function paintDrawer() {
   const t = C.cur;
   const tabs = [['apercu', 'Résumé'], ['abonnement', 'Abonnement'], ['membres', 'Membres'], ['modules', 'Modules'], ['journal', 'Journal'], ['danger', 'Zone sensible']];
   $('drawer').innerHTML = `
-    <div class="d-head"><div><h2>${esc(t.name)}</h2><div class="hint" style="margin-top:4px">${pill(t.status)} · <a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.url.replace(/^https?:\/\//, ''))}</a></div></div>
-      <button class="icon-btn" onclick="drawer(false)" aria-label="Fermer">✕</button></div>
-    <div class="d-tabs">${tabs.map(([k, l]) => `<button class="d-tab${C.dtab === k ? ' on' : ''}" data-t="${k}">${esc(T(l))}</button>`).join('')}</div>
-    <div class="d-body" id="dbody"></div>`;
-  $('drawer').querySelectorAll('.d-tab').forEach(b => b.onclick = () => { C.dtab = b.dataset.t; paintDrawer(); });
+    <div class="cx-d-head">${initial(t)}<div style="min-width:0"><span class="mono">${esc(T('Organisation'))}</span><h2>${esc(t.name)}</h2>
+      <div class="meta">${pill(t.status)}<span>${esc(planL(t.plan))} · ${esc(t.currency)}</span><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.url.replace(/^https?:\/\//, ''))} ↗</a></div></div>
+      <button class="cx-x" onclick="drawer(false)" aria-label="${esc(T('Fermer'))}">✕</button></div>
+    <div class="cx-d-tabs">${tabs.map(([k, l]) => `<button class="cx-d-tab${C.dtab === k ? ' on' : ''}" data-t="${k}">${esc(T(l))}</button>`).join('')}</div>
+    <div class="cx-d-body cx-view" id="dbody"></div>`;
+  $('drawer').querySelectorAll('.cx-d-tab').forEach(b => b.onclick = () => { C.dtab = b.dataset.t; paintDrawer(); });
   ({ apercu: dApercu, abonnement: dAbonnement, membres: dMembres, modules: dModules, journal: dJournal, danger: dDanger })[C.dtab]($('dbody'));
 }
 async function patchCur(body, okMsg) {
   try {
     await api(`/api/platform/console/tenants/${encodeURIComponent(C.cur.slug)}`, 'PATCH', body);
     await refresh(); await openTenant(C.cur.slug);
-    if (C.view !== 'admins' && C.view !== 'activity') go(C.view);
+    if (!['admins', 'activity'].includes(C.view)) go(C.view);
     if (okMsg) flash(okMsg);
   } catch (e) { toastErr(e); }
-}
-function flash(msg) {
-  const el = document.createElement('div'); el.textContent = T(msg);
-  el.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:650;z-index:40;font-size:14px';
-  document.body.appendChild(el); setTimeout(() => el.remove(), 2200);
 }
 
 function dApercu(b) {
   const t = C.cur;
   b.innerHTML = `
-    <div class="kpis5">
-      <div class="k"><small>Revenu mensuel</small><strong>${money(t.mrr)}</strong></div>
-      <div class="k"><small>Sièges</small><strong>${t.seats_used}</strong><em>/ ${t.seats}</em></div>
-      <div class="k"><small>Membres</small><strong>${t.members}</strong><em>${t.invites} ${esc(T('invitations'))}</em></div>
+    <div class="cx-kpis">
+      <div class="cx-kpi"><span class="mono">${esc(T('Revenu mensuel'))}</span><div class="v">${money(t.mrr, t.currency)}</div>${t.currency !== 'EUR' && t.mrr ? `<div class="d">≈ ${eur(t.mrr_eur)}</div>` : ''}</div>
+      <div class="cx-kpi"><span class="mono">${esc(T('Sièges'))}</span><div class="v">${t.seats_used}<span style="font-size:.5em;color:var(--cx-ink-3)"> / ${t.seats}</span></div><div class="cx-meter"><i style="width:${t.seats ? Math.min(100, Math.round(t.seats_used / t.seats * 100)) : 0}%"></i></div></div>
+      <div class="cx-kpi"><span class="mono">${esc(T('Membres'))}</span><div class="v">${t.members}</div><div class="d">${t.invites} ${esc(T('invitations'))}</div></div>
     </div>
-    <div class="box">
-      <div class="grid2">
-        <div class="field"><label>Nom</label><input id="d-name" value="${esc(t.name)}" maxlength="80"></div>
-        <div class="field"><label>Statut</label><select id="d-status">${Object.keys(STATUT).map(k => `<option value="${k}"${t.status === k ? ' selected' : ''}>${esc(T(STATUT[k]))}</option>`).join('')}</select></div>
+    <div class="cx-card">
+      <div class="cx-fields">
+        <div><label>${esc(T('Nom'))}</label><input id="d-name" value="${esc(t.name)}" maxlength="80"></div>
+        <div><label>${esc(T('Statut'))}</label><select id="d-status">${Object.keys(STATUT).map(k => `<option value="${k}"${t.status === k ? ' selected' : ''}>${esc(T(STATUT[k]))}</option>`).join('')}</select></div>
+        <div class="full"><label>${esc(T('Domaines personnalisés'))}</label><textarea id="d-domains" rows="2" placeholder="ops.client.com">${esc((t.domains || []).join('\n'))}</textarea></div>
       </div>
-      <div class="field" style="margin-top:12px"><label>Domaines personnalisés (un par ligne, ex. ops.client.com)</label><textarea id="d-domains" rows="2">${esc((t.domains || []).join('\n'))}</textarea></div>
-      <div class="inline" style="margin-top:14px;justify-content:flex-end"><button class="btn primary sm" id="d-save">Enregistrer</button></div>
+      <div class="cx-right"><button class="cx-btn dark sm" id="d-save">${esc(T('Enregistrer'))}</button></div>
     </div>
-    <div class="box"><h2>Essai</h2><p class="sub">${t.status === 'trial' ? `${esc(T("Se termine le"))} ${esc(day(t.trial_ends_at))}` : esc(T("L'organisation n'est pas en essai."))}</p>
-      <div class="inline"><button class="btn sm" onclick="patchCur({extend_trial_days:7},'Essai prolongé')">+7 jours</button><button class="btn sm" onclick="patchCur({extend_trial_days:14},'Essai prolongé')">+14 jours</button><button class="btn sm" onclick="patchCur({extend_trial_days:30},'Essai prolongé')">+30 jours</button>
-      ${t.status === 'trial' ? `<button class="btn primary sm" onclick="patchCur({status:'active'},'Organisation activée')">Passer en payant</button>` : ''}</div></div>
-    <div class="box"><h2>Informations</h2><table class="t"><tbody>
-      <tr><td>Adresse</td><td><span class="code">${esc(t.slug)}</span></td></tr>
-      <tr><td>Pack</td><td>${esc(t.pack || '—')}</td></tr>
-      <tr><td>Propriétaire</td><td>${esc(t.owner_email || '—')}</td></tr>
-      <tr><td>Créée</td><td>${esc(day(t.created_at))}</td></tr></tbody></table></div>`;
+    <div class="cx-card"><div class="cx-card-h"><div><h2>${esc(T('Essai'))}</h2><p class="sub">${t.status === 'trial' ? `${esc(T('Se termine le'))} ${esc(day(t.trial_ends_at))}` : esc(T("L'organisation n'est pas en essai."))}</p></div></div>
+      <div class="cx-inline">${[7, 14, 30].map(n => `<button class="cx-btn sm" onclick="patchCur({extend_trial_days:${n}},'Essai prolongé')">+${n} ${esc(T('jours'))}</button>`).join('')}
+      ${t.status === 'trial' ? `<button class="cx-btn dark sm" onclick="patchCur({status:'active'},'Organisation activée')">${esc(T('Passer en payant'))}</button>` : ''}</div></div>
+    <div class="cx-card"><table class="cx-kv"><tbody>
+      <tr><td>${esc(T('Adresse'))}</td><td><span class="tag">${esc(t.slug)}</span></td></tr>
+      <tr><td>${esc(T('Pack'))}</td><td>${esc(t.pack || '—')}</td></tr>
+      <tr><td>${esc(T('Propriétaire'))}</td><td>${esc(t.owner_email || '—')}</td></tr>
+      <tr><td>${esc(T('Devise'))}</td><td>${esc(t.currency)}</td></tr>
+      <tr><td>${esc(T('Créée'))}</td><td>${esc(day(t.created_at))}</td></tr></tbody></table></div>`;
   $('d-save').onclick = () => patchCur({ name: $('d-name').value.trim(), status: $('d-status').value, domains: $('d-domains').value.split(/\s+/).filter(Boolean) }, 'Organisation enregistrée');
 }
 
 function dAbonnement(b) {
   const t = C.cur, bi = t.billing;
+  const curs = C.stats.currencies || ['EUR'];
   b.innerHTML = `
-    <div class="box"><h2>Paiement</h2><p class="sub" style="margin:0">${bi.provider === 'stripe'
-      ? (bi.subscribed ? `${esc(T('Abonnement Stripe'))} · <b>${esc(T({ active: 'actif', trialing: 'actif', past_due: 'paiement en échec', unpaid: 'impayé', canceled: 'résilié', incomplete: 'en attente' }[bi.payment_status] || bi.payment_status || ''))}</b>${bi.current_period_end ? ` · ${esc(T('prochaine échéance'))} ${esc(day(bi.current_period_end))}` : ''}${bi.last_payment ? ` · ${esc(T('dernier paiement'))} ${money(bi.last_payment.amount, (bi.last_payment.currency || 'eur').toUpperCase())}` : ''}`
+    <div class="cx-card"><div class="cx-card-h" style="margin:0"><div><h2>${esc(T('Paiement'))}</h2><p class="sub">${bi.provider === 'stripe'
+      ? (bi.subscribed ? `${esc(T('Abonnement Stripe'))} · <b>${esc(T(PAY[bi.payment_status] || bi.payment_status || ''))}</b>${bi.current_period_end ? ` · ${esc(T('prochaine échéance'))} ${esc(day(bi.current_period_end))}` : ''}${bi.last_payment ? ` · ${esc(T('dernier paiement'))} ${money(bi.last_payment.amount, (bi.last_payment.currency || 'eur').toUpperCase())}` : ''}`
         : esc(T("Pas encore d'abonnement payé en ligne. Le propriétaire paie depuis Organisation › Abonnement.")))
-      : esc(T('Paiement en ligne non configuré : facturation manuelle.'))}</p></div>
-    <div class="box"><h2>Offre et sièges</h2><p class="sub">${esc(T('Sièges occupés'))} : ${bi.usage.used} (${bi.usage.members} ${esc(T('membres'))} + ${bi.usage.invites} ${esc(T('invitations'))}) · ${bi.free_observers} ${esc(T('en lecture seule (gratuits)'))}</p>
-      <div class="grid2">
-        <div class="field"><label>Offre</label><select id="b-plan">${bi.plans.map(p => `<option value="${p.id}"${p.id === bi.plan ? ' selected' : ''}>${esc(T(p.label))} · ${money(p.price)}</option>`).join('')}</select></div>
-        <div class="field"><label>Paiement</label><select id="b-int"><option value="month"${bi.interval === 'month' ? ' selected' : ''}>${esc(T('Mensuel'))}</option><option value="year"${bi.interval === 'year' ? ' selected' : ''}>${esc(T('Annuel'))}</option></select></div>
-        <div class="field"><label>Sièges</label><input id="b-seats" type="number" min="${Math.max(1, bi.usage.used)}" max="10000" value="${bi.seats}"></div>
-        <div class="field"><label>Total</label><input id="b-total" readonly></div>
+      : esc(T('Paiement en ligne non configuré : facturation manuelle.'))}</p></div>${bi.subscribed ? `<span class="tag ok">Stripe</span>` : ''}</div></div>
+    <div class="cx-card"><div class="cx-card-h"><div><h2>${esc(T('Offre et sièges'))}</h2><p class="sub">${bi.usage.used} ${esc(T('occupés'))} (${bi.usage.members} ${esc(T('membres'))} + ${bi.usage.invites} ${esc(T('invitations'))}) · ${bi.free_observers} ${esc(T('en lecture seule (gratuits)'))}</p></div></div>
+      <div class="cx-fields">
+        <div><label>${esc(T('Offre'))}</label><select id="b-plan">${bi.plans.map(p => `<option value="${p.id}"${p.id === bi.plan ? ' selected' : ''}>${esc(T(p.label))} · ${money(p.price, bi.currency)}</option>`).join('')}</select></div>
+        <div><label>${esc(T('Rythme'))}</label><select id="b-int"><option value="month"${bi.interval === 'month' ? ' selected' : ''}>${esc(T('Mensuel'))}</option><option value="year"${bi.interval === 'year' ? ' selected' : ''}>${esc(T('Annuel'))} (−20 %)</option></select></div>
+        <div><label>${esc(T('Sièges'))}</label><input id="b-seats" type="number" min="${Math.max(1, bi.usage.used)}" max="10000" value="${bi.seats}"></div>
+        <div><label>${esc(T('Devise'))}</label><select id="b-cur" ${bi.subscribed && bi.payment_status !== 'canceled' ? 'disabled title="' + esc(T("La devise d'un abonnement en cours ne change pas.")) + '"' : ''}>${curs.map(c => `<option${c === bi.currency ? ' selected' : ''}>${c}</option>`).join('')}</select></div>
       </div>
-      <div class="inline" style="margin-top:14px;justify-content:flex-end"><button class="btn primary sm" id="b-save">Appliquer</button></div></div>
-    <div class="box"><h2>Historique</h2>${bi.history.length ? `<ul class="log">${bi.history.map(h => `<li><time>${esc(when(h.at))}</time><div><b>${esc(String(h.by).replace(/^console:/, 'Pear · '))}</b> · ${[h.plan && `${planL(h.plan[0])} → ${planL(h.plan[1])}`, h.seats && `${h.seats[0]} → ${h.seats[1]} ${T('sièges')}`, h.interval && `${T(h.interval[0] === 'year' ? 'annuel' : 'mensuel')} → ${T(h.interval[1] === 'year' ? 'annuel' : 'mensuel')}`].filter(Boolean).map(esc).join(' · ')}</div></li>`).join('')}</ul>` : `<div class="empty">Aucun changement pour l'instant.</div>`}</div>`;
-  const calc = () => {
-    const p = bi.plans.find(x => x.id === $('b-plan').value);
-    const unit = $('b-int').value === 'year' ? p.year_unit : p.price;
-    $('b-total').value = `${money(unit * Number($('b-seats').value || 0))} ${T('HT / mois')}`;
+      <div class="cx-total"><span>${esc(T('Total'))}</span><div style="text-align:right"><b id="b-total"></b><br><span id="b-total-2"></span></div></div>
+      <div class="cx-right"><button class="cx-btn dark sm" id="b-save">${esc(T('Appliquer'))}</button></div></div>
+    <div class="cx-card"><h2>${esc(T('Historique'))}</h2>${bi.history.length ? `<ul class="cx-log" style="margin-top:8px">${bi.history.map(h => `<li><time>${esc(when(h.at))}</time><div><b>${esc(String(h.by).replace(/^console:/, 'Pear · '))}</b> · ${[h.plan && `${planL(h.plan[0])} → ${planL(h.plan[1])}`, h.seats && `${h.seats[0]} → ${h.seats[1]} ${T('sièges')}`, h.interval && `${T(h.interval[0] === 'year' ? 'annuel' : 'mensuel')} → ${T(h.interval[1] === 'year' ? 'annuel' : 'mensuel')}`, h.currency && `${h.currency[0]} → ${h.currency[1]}`].filter(Boolean).map(esc).join(' · ')}</div></li>`).join('')}</ul>` : empty("Aucun changement pour l'instant.")}</div>`;
+  let prices = { [bi.currency]: bi.plans };
+  const calc = async () => {
+    const cur = $('b-cur').value;
+    if (!prices[cur]) { try { prices[cur] = (await api('/api/platform/plans?currency=' + cur)).plans; } catch (_) { prices[cur] = bi.plans; } }
+    const p = prices[cur].find(x => x.id === $('b-plan').value) || prices[cur][0];
+    const yearly = $('b-int').value === 'year', unit = yearly ? p.year_unit : p.price, n = Number($('b-seats').value || 0);
+    $('b-total').textContent = money(unit * n, cur);
+    $('b-total-2').textContent = `${T('HT / mois')} · ${n} × ${money(unit, cur)}${yearly ? ` · ${money(unit * n * 12, cur)} ${T('facturés par an')}` : ''}`;
   };
-  ['b-plan', 'b-int', 'b-seats'].forEach(id => $(id).oninput = calc); calc();
-  $('b-save').onclick = () => patchCur({ billing_plan: $('b-plan').value, interval: $('b-int').value, seats: Number($('b-seats').value) }, 'Abonnement mis à jour');
+  ['b-plan', 'b-int', 'b-seats', 'b-cur'].forEach(id => $(id).oninput = calc); calc();
+  $('b-save').onclick = () => patchCur({ billing_plan: $('b-plan').value, interval: $('b-int').value, seats: Number($('b-seats').value), currency: $('b-cur').disabled ? undefined : $('b-cur').value }, 'Abonnement mis à jour');
 }
 
 function dMembres(b) {
   const t = C.cur;
   b.innerHTML = `
-    <div class="box"><h2>Inviter</h2><p class="sub">Crée un lien d'invitation (7 jours) à transmettre, par exemple au propriétaire d'un nouveau client.</p>
-      <div class="inline"><input id="i-email" type="email" placeholder="prenom@client.com"><select id="i-role">${ROLES.map(([v, l]) => `<option value="${v}"${v === 'admin' ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}</select><button class="btn primary sm" id="i-go">Créer le lien</button></div>
+    <div class="cx-card"><div class="cx-card-h"><div><h2>${esc(T('Inviter'))}</h2><p class="sub">${esc(T("Crée un lien d'invitation (7 jours) à transmettre, par exemple au propriétaire d'un nouveau client."))}</p></div></div>
+      <div class="cx-inline"><input id="i-email" type="email" placeholder="prenom@client.com"><select id="i-role">${ROLES.map(([v, l]) => `<option value="${v}"${v === 'admin' ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}</select><button class="cx-btn dark sm" id="i-go">${esc(T('Créer le lien'))}</button></div>
       <div id="i-out"></div></div>
-    ${t.invite_list.length ? `<div class="box"><h2>Invitations en attente</h2><table class="t"><tbody>${t.invite_list.map(i => `<tr><td>${esc(i.email)}<small>${esc(T(roleL(i.role)))} · ${esc(T('expire'))} ${esc(day(i.expires_at))}</small></td><td class="num"><button class="btn sm" data-rev="${esc(i.id)}">Révoquer</button></td></tr>`).join('')}</tbody></table></div>` : ''}
-    <div class="box"><h2>Membres</h2><table class="t"><thead><tr><th>Personne</th><th>Rôle</th><th></th></tr></thead><tbody>
+    ${t.invite_list.length ? `<div class="cx-card"><h2>${esc(T('Invitations en attente'))}</h2><ul class="cx-list" style="margin-top:8px">${t.invite_list.map(i => `<li style="cursor:default"><div class="grow"><b>${esc(i.email)}</b><small>${esc(T(roleL(i.role)))} · ${esc(T('expire'))} ${esc(day(i.expires_at))}</small></div><button class="cx-btn sm" data-rev="${esc(i.id)}">${esc(T('Révoquer'))}</button></li>`).join('')}</ul></div>` : ''}
+    <div class="cx-card"><h2>${esc(T('Membres'))} <span style="color:var(--cx-ink-3);font-weight:400">· ${t.member_list.length}</span></h2>
+      <table class="cx-table" style="margin-top:10px"><tbody>
       ${t.member_list.map(m => `<tr><td><b>${esc(m.person_name || m.email || m.user_id)}</b><small>${esc(m.email || '')}</small></td>
-        <td><select data-role="${esc(m.user_id)}" style="height:38px;font-size:13.5px">${ROLES.map(([v, l]) => `<option value="${v}"${v === m.role ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}</select></td>
-        <td class="num"><div class="inline" style="justify-content:flex-end"><button class="btn sm" data-reset="${esc(m.user_id)}">Mot de passe</button><button class="btn sm danger" data-rm="${esc(m.user_id)}">Retirer</button></div></td></tr>`).join('')}
+        <td style="width:170px"><select data-role="${esc(m.user_id)}" style="height:34px;font-size:13px">${ROLES.map(([v, l]) => `<option value="${v}"${v === m.role ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}</select></td>
+        <td class="num" style="white-space:nowrap"><button class="cx-btn sm" data-reset="${esc(m.user_id)}">${esc(T('Mot de passe'))}</button> <button class="cx-btn sm danger" data-rm="${esc(m.user_id)}">${esc(T('Retirer'))}</button></td></tr>`).join('')}
     </tbody></table><div id="m-out"></div></div>`;
   const base = `/api/platform/console/tenants/${encodeURIComponent(t.slug)}`;
   $('i-go').onclick = async () => {
     try {
       const j = await api(`${base}/invites`, 'POST', { email: $('i-email').value.trim(), role: $('i-role').value });
       C.cur = await api(base); paintDrawer();
-      $('i-out').innerHTML = `<p class="note">${esc(T('Lien à transmettre'))} :</p><div class="code">${esc(j.link)}</div>`;
+      $('i-out').innerHTML = `<p class="cx-note">${esc(T('Lien à transmettre'))} :</p><div class="cx-code">${esc(j.link)}</div>`;
     } catch (e) { toastErr(e); }
   };
   b.querySelectorAll('[data-rev]').forEach(x => x.onclick = async () => { try { await api(`${base}/invites/${x.dataset.rev}`, 'DELETE'); openTenant(t.slug); } catch (e) { toastErr(e); } });
@@ -404,7 +468,7 @@ function dMembres(b) {
   });
   b.querySelectorAll('[data-reset]').forEach(x => x.onclick = async () => {
     if (!confirm(T('Générer un mot de passe provisoire pour ce compte ? L’ancien ne fonctionnera plus.'))) return;
-    try { const j = await api(`${base}/members/${x.dataset.reset}/reset-password`, 'POST'); $('m-out').innerHTML = `<p class="note">${esc(T('Mot de passe provisoire de'))} ${esc(j.email)}, ${esc(T('à transmettre une seule fois'))} :</p><div class="code">${esc(j.temp_password)}</div>`; }
+    try { const j = await api(`${base}/members/${x.dataset.reset}/reset-password`, 'POST'); $('m-out').innerHTML = `<p class="cx-note">${esc(T('Mot de passe provisoire de'))} ${esc(j.email)}, ${esc(T('à transmettre une seule fois'))} :</p><div class="cx-code">${esc(j.temp_password)}</div>`; }
     catch (e) { toastErr(e); }
   });
 }
@@ -412,33 +476,44 @@ function dMembres(b) {
 function dModules(b) {
   const t = C.cur;
   const on = new Set(t.modules && t.modules.length ? t.modules : C.mods.map(m => m.id));
-  b.innerHTML = `<div class="box"><h2>Modules</h2><p class="sub">Ce que l'organisation voit dans son menu.</p>
+  b.innerHTML = `<div class="cx-card"><div class="cx-card-h"><div><h2>${esc(T('Modules'))}</h2><p class="sub">${esc(T("Ce que l'organisation voit dans son menu."))}</p></div></div>
     <div class="checks" id="d-mods">${C.mods.map(m => `<label title="${esc(m.desc || '')}"><input type="checkbox" value="${esc(m.id)}" ${on.has(m.id) ? 'checked' : ''} ${m.always ? 'disabled' : ''}> ${esc(T(m.label))}</label>`).join('')}</div>
-    <div class="inline" style="margin-top:14px;justify-content:flex-end"><button class="btn primary sm" id="d-msave">Enregistrer</button></div></div>`;
+    <div class="cx-right"><button class="cx-btn dark sm" id="d-msave">${esc(T('Enregistrer'))}</button></div></div>`;
   $('d-msave').onclick = () => patchCur({ modules: [...$('d-mods').querySelectorAll('input:checked')].map(x => x.value) }, 'Modules enregistrés');
 }
 
 function dJournal(b) {
   const list = C.cur.activity || [];
-  b.innerHTML = `<div class="box"><h2>Journal de l'organisation</h2>${list.length ? `<ul class="log">${list.map(logLine).join('')}</ul>` : `<div class="empty">Rien à afficher pour l'instant.</div>`}</div>`;
+  b.innerHTML = `<div class="cx-card">${list.length ? timeline(list) : empty("Rien à afficher pour l'instant.")}</div>`;
 }
 function logLine(e) {
   const d = e.details || {};
   const extra = d.slug ? d.slug : d.email ? d.email : (d.emails || []).join(', ');
-  return `<li><time>${esc(when(e.at))}</time><div><b>${esc(String(e.actor).replace(/^console:/, 'Pear · '))}</b> · ${esc(T(ACTIONS[e.action] || e.action))}${extra ? ` · ${esc(extra)}` : ''}${d.to ? ` → ${esc(T(roleL(d.to)))}` : ''}</div></li>`;
+  return `<li><time>${esc(hour(e.at))}</time><div><b>${esc(String(e.actor).replace(/^console:/, 'Pear · '))}</b> · ${esc(T(ACTIONS[e.action] || e.action))}${extra ? ` · ${esc(extra)}` : ''}${d.to ? ` → ${esc(T(roleL(d.to)))}` : ''}</div></li>`;
+}
+// Frise groupée par jour.
+function timeline(list) {
+  let cur = '', out = '';
+  for (const e of list) {
+    const d = new Date(e.at).toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long' });
+    if (d !== cur) { out += (cur ? '</ul>' : '') + `<div class="cx-day">${esc(d)}</div><ul class="cx-log">`; cur = d; }
+    out += logLine(e);
+  }
+  return out + '</ul>';
 }
 
 function dDanger(b) {
   const t = C.cur;
+  const sus = t.status === 'suspended';
   b.innerHTML = `
-    <div class="box"><h2>${esc(T(t.status === 'suspended' ? 'Réactiver' : 'Suspendre'))}</h2>
-      <p class="sub">${esc(T(t.status === 'suspended' ? "Les membres retrouvent l'accès à leur espace." : "Les membres ne peuvent plus se connecter ; les données sont conservées."))}</p>
-      <button class="btn sm ${t.status === 'suspended' ? 'primary' : 'danger'}" id="z-sus">${esc(T(t.status === 'suspended' ? 'Réactiver' : 'Suspendre'))}</button></div>
-    <div class="box"><h2>Supprimer définitivement</h2><p class="sub">Toutes les données de l'organisation sont effacées. Cette action est irréversible.</p>
-      <div class="inline"><input id="z-confirm" placeholder="${esc(T('Retapez'))} ${esc(t.slug)}"><button class="btn sm danger" id="z-del">Supprimer</button></div></div>`;
-  $('z-sus').onclick = () => patchCur({ status: t.status === 'suspended' ? 'active' : 'suspended' }, t.status === 'suspended' ? 'Organisation réactivée' : 'Organisation suspendue');
+    <div class="cx-card"><div class="cx-card-h"><div><h2>${esc(T(sus ? 'Réactiver' : 'Suspendre'))}</h2>
+      <p class="sub">${esc(T(sus ? "Les membres retrouvent l'accès à leur espace." : "Les membres ne peuvent plus se connecter ; les données sont conservées."))}</p></div>
+      <button class="cx-btn sm ${sus ? 'dark' : 'danger'}" id="z-sus">${esc(T(sus ? 'Réactiver' : 'Suspendre'))}</button></div></div>
+    <div class="cx-card" style="border-color:color-mix(in srgb,var(--cx-bad) 30%,transparent)"><h2>${esc(T('Supprimer définitivement'))}</h2><p class="sub">${esc(T("Toutes les données de l'organisation sont effacées. Cette action est irréversible."))}</p>
+      <div class="cx-inline" style="margin-top:14px"><input id="z-confirm" placeholder="${esc(T('Retapez'))} ${esc(t.slug)}"><button class="cx-btn sm danger" id="z-del" disabled>${esc(T('Supprimer'))}</button></div></div>`;
+  $('z-confirm').oninput = e => { $('z-del').disabled = e.target.value.trim() !== t.slug; };
+  $('z-sus').onclick = () => patchCur({ status: sus ? 'active' : 'suspended' }, sus ? 'Organisation réactivée' : 'Organisation suspendue');
   $('z-del').onclick = async () => {
-    if ($('z-confirm').value.trim() !== t.slug) return toastErr(new Error(T('Confirmation : retaper le slug du tenant.')));
     try { await api(`/api/platform/console/tenants/${encodeURIComponent(t.slug)}`, 'DELETE', { confirm: t.slug }); drawer(false); await refresh(); go(C.view); flash('Organisation supprimée'); }
     catch (e) { toastErr(e); }
   };
@@ -446,46 +521,48 @@ function dDanger(b) {
 
 // ── Nouvelle organisation ──
 function newTenant() {
+  const curs = C.stats.currencies || ['EUR'];
   $('drawer').innerHTML = `
-    <div class="d-head"><div><h2>Nouvelle organisation</h2><div class="hint">Créée active, avec son offre et ses sièges. Le propriétaire reçoit un mot de passe provisoire.</div></div>
-      <button class="icon-btn" onclick="drawer(false)" aria-label="Fermer">✕</button></div>
-    <div class="d-body"><div class="box">
-      <div class="grid2">
-        <div class="field"><label>Nom</label><input id="n-name" maxlength="80"></div>
-        <div class="field"><label>Adresse (slug)</label><input id="n-slug" maxlength="40" spellcheck="false"></div>
-        <div class="field"><label>Pack</label><select id="n-pack">${C.packs.map(p => `<option value="${esc(p.id)}">${esc(T(p.label))}</option>`).join('')}</select></div>
-        <div class="field"><label>Offre</label><select id="n-plan">${C.stats.plans.map(p => `<option value="${p.id}"${p.id === 'business' ? ' selected' : ''}>${esc(T(p.label))}</option>`).join('')}</select></div>
-        <div class="field"><label>Sièges</label><input id="n-seats" type="number" min="1" value="10"></div>
-        <div class="field"><label>Statut</label><select id="n-status"><option value="active">${esc(T('Active'))}</option><option value="trial">${esc(T('Essai'))}</option></select></div>
-        <div class="field"><label>Email du propriétaire</label><input id="n-owner" type="email"></div>
-        <div class="field"><label>Nom du propriétaire</label><input id="n-owner-name" maxlength="80"></div>
+    <div class="cx-d-head"><div><span class="mono">${esc(T('Console'))}</span><h2>${esc(T('Nouvelle organisation'))}</h2><div class="meta">${esc(T('Créée avec son offre et ses sièges. Le propriétaire reçoit un mot de passe provisoire.'))}</div></div>
+      <button class="cx-x" onclick="drawer(false)" aria-label="${esc(T('Fermer'))}">✕</button></div>
+    <div class="cx-d-body cx-view" style="margin-top:14px"><div class="cx-card">
+      <div class="cx-fields">
+        <div><label>${esc(T('Nom'))}</label><input id="n-name" maxlength="80"></div>
+        <div><label>${esc(T('Adresse (slug)'))}</label><input id="n-slug" maxlength="40" spellcheck="false"></div>
+        <div><label>${esc(T('Pack'))}</label><select id="n-pack">${C.packs.map(p => `<option value="${esc(p.id)}">${esc(T(p.label))}</option>`).join('')}</select></div>
+        <div><label>${esc(T('Offre'))}</label><select id="n-plan">${C.stats.plans.map(p => `<option value="${p.id}"${p.id === 'business' ? ' selected' : ''}>${esc(T(p.label))}</option>`).join('')}</select></div>
+        <div><label>${esc(T('Sièges'))}</label><input id="n-seats" type="number" min="1" value="10"></div>
+        <div><label>${esc(T('Devise'))}</label><select id="n-cur">${curs.map(c => `<option${c === 'EUR' ? ' selected' : ''}>${c}</option>`).join('')}</select></div>
+        <div><label>${esc(T('Statut'))}</label><select id="n-status"><option value="active">${esc(T('Active'))}</option><option value="trial">${esc(T('Essai'))}</option></select></div>
+        <div><label>${esc(T('Email du propriétaire'))}</label><input id="n-owner" type="email"></div>
+        <div class="full"><label>${esc(T('Nom du propriétaire'))}</label><input id="n-owner-name" maxlength="80"></div>
       </div>
       <div class="err" id="n-err" role="alert"></div><div id="n-ok"></div>
-      <div class="inline" style="margin-top:14px;justify-content:flex-end"><button class="btn primary" id="n-create">Créer</button></div>
+      <div class="cx-right"><button class="cx-btn dark" id="n-create">${esc(T('Créer'))}</button></div>
     </div></div>`;
   drawer(true);
+  setTimeout(() => $('n-name').focus(), 300);
   $('n-create').onclick = async () => {
     $('n-err').textContent = ''; $('n-ok').innerHTML = '';
     try {
       const j = await api('/api/platform/console/tenants', 'POST', {
         name: $('n-name').value.trim(), slug: $('n-slug').value.trim() || undefined, pack: $('n-pack').value, plan: $('n-plan').value,
-        seats: Number($('n-seats').value) || undefined, status: $('n-status').value,
+        seats: Number($('n-seats').value) || undefined, status: $('n-status').value, currency: $('n-cur').value,
         owner_email: $('n-owner').value.trim() || undefined, owner_name: $('n-owner-name').value.trim() || undefined,
       });
-      $('n-ok').innerHTML = `<p class="ok">${esc(T('Créée'))} : <a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.url)}</a></p>`
-        + (j.temp_password ? `<p class="note">${esc(T('Mot de passe provisoire de'))} ${esc(j.owner.email)}, ${esc(T('à transmettre une seule fois'))} :</p><div class="code">${esc(j.temp_password)}</div>` : '');
-      await refresh(); if (C.view !== 'admins' && C.view !== 'activity') go(C.view);
+      $('n-ok').innerHTML = `<p class="cx-note">${esc(T('Créée'))} : <a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.url)}</a></p>`
+        + (j.temp_password ? `<p class="cx-note">${esc(T('Mot de passe provisoire de'))} ${esc(j.owner.email)}, ${esc(T('à transmettre une seule fois'))} :</p><div class="cx-code">${esc(j.temp_password)}</div>` : '');
+      await refresh(); if (!['admins', 'activity'].includes(C.view)) go(C.view);
+      flash('Organisation créée');
     } catch (e) { $('n-err').textContent = e.message; }
   };
 }
-
 
 // ── Backlog : besoins exprimés à l'inscription et non couverts par Pear ──
 const BSTAT = { new: 'Nouveau', planned: 'Prévu', done: 'Livré', declined: 'Écarté' };
 async function backlogView() {
   try { C.backlog = await api('/api/platform/console/backlog'); } catch (e) { return toastErr(e); }
   const items = C.backlog.items || [];
-  const f = C.bFilter || '';
   const groups = {};
   for (const i of items.filter(i => i.kind === 'need')) {
     const k = i.need.toLowerCase().replace(/\s+/g, ' ').trim();
@@ -493,44 +570,38 @@ async function backlogView() {
     groups[k].orgs.add(i.tenant || i.org_name || '—');
   }
   const top = Object.values(groups).sort((a, b) => b.n - a.n).slice(0, 8);
-  const shown = items.filter(i => !f || i.status === f);
+  const maxN = Math.max(1, ...top.map(g => g.n));
+  const card = i => `<div class="cx-item"><b>${esc(i.need)}</b>${i.detail ? `<p>${esc(i.detail)}</p>` : ''}
+    ${i.description && i.kind === 'need' ? `<details><summary>${esc(T('Description du client'))}</summary><p>${esc(i.description)}</p></details>` : ''}
+    <div class="f"><span>${i.tenant ? `<a href="#" data-slug2="${esc(i.tenant)}">${esc(i.tenant)}</a>` : esc(i.org_name || T('Inscription non terminée'))} · ${esc(dayShort(i.at))}</span>
+    <select data-bid="${esc(i.id)}">${Object.keys(BSTAT).map(k => `<option value="${k}"${i.status === k ? ' selected' : ''}>${esc(T(BSTAT[k]))}</option>`).join('')}</select></div></div>`;
   $('view').innerHTML = `
-    <div class="c-head"><div><h1>Backlog</h1><p>${esc(T('Ce que les clients demandent à l’inscription et que Pear ne fait pas encore.'))}</p></div>
-      <span class="pill ${C.backlog.assistant ? 'active' : 'suspended'}">${esc(T(C.backlog.assistant ? 'Assistant actif' : 'Assistant non configuré (ANTHROPIC_API_KEY)'))}</span></div>
-    <div class="box"><h2>Les plus demandés</h2>
-      ${top.length ? `<table class="t"><tbody>${top.map(g => `<tr><td><b>${esc(g.need)}</b><small>${esc([...g.orgs].slice(0, 4).join(', '))}</small></td><td class="num">${g.n} ${esc(T(g.n > 1 ? 'demandes' : 'demande'))}</td></tr>`).join('')}</tbody></table>` : `<div class="empty">${esc(T("Rien pour l'instant."))}</div>`}</div>
-    <div class="box">
-      <div class="toolbar"><select id="b-f"><option value="">${esc(T('Tous les statuts'))}</option>${Object.keys(BSTAT).map(k => `<option value="${k}"${f === k ? ' selected' : ''}>${esc(T(BSTAT[k]))}</option>`).join('')}</select></div>
-      ${shown.length ? `<table class="t"><thead><tr><th>Besoin</th><th>Organisation</th><th>Date</th><th>Statut</th></tr></thead><tbody>
-        ${shown.map(i => `<tr><td><b>${esc(i.need)}</b><small>${esc(i.detail || '')}</small>${i.description && i.kind === 'need' ? `<details style="margin-top:4px"><summary class="hint" style="cursor:pointer">${esc(T('Description du client'))}</summary><p class="note">${esc(i.description)}</p></details>` : ''}</td>
-          <td>${i.tenant ? `<a href="#" data-slug2="${esc(i.tenant)}">${esc(i.tenant)}</a>` : esc(i.org_name || T('Inscription non terminée'))}</td>
-          <td>${esc(when(i.at))}</td>
-          <td><select data-bid="${esc(i.id)}" style="height:36px;font-size:13px">${Object.keys(BSTAT).map(k => `<option value="${k}"${i.status === k ? ' selected' : ''}>${esc(T(BSTAT[k]))}</option>`).join('')}</select></td></tr>`).join('')}
-      </tbody></table>` : `<div class="empty">${esc(T("Rien pour l'instant."))}</div>`}
-    </div>`;
-  $('b-f').onchange = e => { C.bFilter = e.target.value; backlogView(); };
+    ${head('Backlog', `${esc(T('Ce que les clients'))} <em>${esc(T('demandent'))}</em>.`, 'Besoins exprimés à l’inscription que Pear ne couvre pas encore. Triez-les, planifiez-les.',
+      `<span class="tag ${C.backlog.assistant ? 'ok' : 'warn'}">${esc(T(C.backlog.assistant ? 'Assistant actif' : 'Assistant non configuré'))}</span>`)}
+    <div class="cx-card"><div class="cx-card-h"><div><h2>${esc(T('Les plus demandés'))}</h2><p class="sub">${esc(T('Regroupés par besoin'))}</p></div></div>
+      ${top.length ? top.map(g => `<div class="cx-hbar"><div><b style="font-weight:500">${esc(g.need)}</b><small>${esc([...g.orgs].slice(0, 4).join(', '))}</small></div><div class="t"><i style="width:${Math.round(g.n / maxN * 100)}%"></i></div><span class="num">${g.n}</span></div>`).join('') : empty("Rien pour l'instant.")}</div>
+    <div class="cx-board cx-sec">${Object.entries(BSTAT).map(([k, l]) => { const list = items.filter(i => i.status === k); return `<div class="cx-col"><h3><span>${esc(T(l))}</span><span>${list.length}</span></h3>${list.map(card).join('') || `<div class="cx-empty" style="padding:18px 6px">—</div>`}</div>`; }).join('')}</div>`;
   document.querySelectorAll('[data-bid]').forEach(x => x.onchange = async () => {
-    try { await api(`/api/platform/console/backlog/${x.dataset.bid}`, 'PATCH', { status: x.value }); flash('Statut mis à jour'); await refresh(); } catch (e) { toastErr(e); }
+    try { await api(`/api/platform/console/backlog/${x.dataset.bid}`, 'PATCH', { status: x.value }); flash('Statut mis à jour'); await refresh(); backlogView(); } catch (e) { toastErr(e); }
   });
   document.querySelectorAll('[data-slug2]').forEach(a => a.onclick = e => { e.preventDefault(); openTenant(a.dataset.slug2); });
 }
 
 // ── Administrateurs ──
 async function adminsView() {
-  $('view').innerHTML = `<div class="c-head"><div><h1>Administrateurs</h1><p>${esc(T('Les personnes qui ont accès à cette console.'))}</p></div></div><div class="box"><div class="empty">…</div></div>`;
   let list = [];
   try { list = await api('/api/platform/console/admins'); } catch (e) { return toastErr(e); }
-  $('view').innerHTML = `<div class="c-head"><div><h1>Administrateurs</h1><p>${esc(T('Les personnes qui ont accès à cette console.'))}</p></div></div>
-    <div class="box"><h2>Ajouter un administrateur</h2><p class="sub">Si la personne n'a pas encore de compte Pear, un mot de passe provisoire est créé.</p>
-      <div class="inline"><input id="a-email" type="email" placeholder="prenom@entreprise.com"><button class="btn primary sm" id="a-add">Ajouter</button></div><div id="a-out"></div></div>
-    <div class="box"><table class="t"><thead><tr><th>Email</th><th>Depuis</th><th></th></tr></thead><tbody>
-      ${list.map(a => `<tr><td><b>${esc(a.email || a.user_id)}</b>${a.me ? ` <span class="pill">${esc(T('vous'))}</span>` : ''}</td><td>${esc(day(a.created_at))}</td><td class="num">${a.me ? '' : `<button class="btn sm danger" data-rm="${esc(a.user_id)}">Retirer</button>`}</td></tr>`).join('')}
-    </tbody></table></div>`;
+  $('view').innerHTML = `${head('Sécurité', `${esc(T('Administrateurs'))}`, 'Les personnes qui ont accès à cette console. Chaque action est inscrite au journal.')}
+    <div class="cx-card"><div class="cx-card-h"><div><h2>${esc(T('Ajouter un administrateur'))}</h2><p class="sub">${esc(T("Si la personne n'a pas encore de compte Pear, un mot de passe provisoire est créé."))}</p></div></div>
+      <div class="cx-inline"><input id="a-email" type="email" placeholder="prenom@entreprise.com"><button class="cx-btn dark sm" id="a-add">${esc(T('Ajouter'))}</button></div><div id="a-out"></div></div>
+    <div class="cx-card"><ul class="cx-list">
+      ${list.map(a => `<li style="cursor:default"><span class="cx-av">${esc((a.email || '?').slice(0, 1).toUpperCase())}</span><div class="grow"><b>${esc(a.email || a.user_id)}</b><small>${esc(T('depuis le'))} ${esc(day(a.created_at))}</small></div>${a.me ? `<span class="tag">${esc(T('vous'))}</span>` : `<button class="cx-btn sm danger" data-rm="${esc(a.user_id)}">${esc(T('Retirer'))}</button>`}</li>`).join('')}
+    </ul></div>`;
   $('a-add').onclick = async () => {
     try {
       const j = await api('/api/platform/console/admins', 'POST', { email: $('a-email').value.trim() });
-      await adminsView();
-      if (j.temp_password) $('a-out').innerHTML = `<p class="note">${esc(T('Mot de passe provisoire de'))} ${esc(j.email)}, ${esc(T('à transmettre une seule fois'))} :</p><div class="code">${esc(j.temp_password)}</div>`;
+      await adminsView(); flash('Administrateur ajouté');
+      if (j.temp_password) $('a-out').innerHTML = `<p class="cx-note">${esc(T('Mot de passe provisoire de'))} ${esc(j.email)}, ${esc(T('à transmettre une seule fois'))} :</p><div class="cx-code">${esc(j.temp_password)}</div>`;
     } catch (e) { toastErr(e); }
   };
   document.querySelectorAll('#view [data-rm]').forEach(x => x.onclick = async () => {
@@ -543,9 +614,40 @@ async function adminsView() {
 async function activityView() {
   let list = [];
   try { list = await api('/api/platform/console/activity'); } catch (e) { return toastErr(e); }
-  $('view').innerHTML = `<div class="c-head"><div><h1>Journal</h1><p>${esc(T('Connexions et actions effectuées depuis la console.'))}</p></div></div>
-    <div class="box">${list.length ? `<ul class="log">${list.map(logLine).join('')}</ul>` : `<div class="empty">Rien à afficher pour l'instant.</div>`}</div>`;
+  $('view').innerHTML = `${head('Sécurité', esc(T('Journal')), 'Connexions et actions effectuées depuis la console.')}
+    <div class="cx-card">${list.length ? timeline(list) : empty("Rien à afficher pour l'instant.")}</div>`;
 }
+
+// ── Palette de commandes (⌘K) ──
+const CMD = { items: [], i: 0 };
+function cmdOpen() { $('cmd').classList.add('on'); $('cmd-q').value = ''; cmdPaint(); setTimeout(() => $('cmd-q').focus(), 10); }
+function cmdClose() { $('cmd').classList.remove('on'); }
+function cmdPaint() {
+  const q = $('cmd-q').value.toLowerCase().trim();
+  const pages = [['overview', "Vue d'ensemble"], ['revenue', 'Revenus'], ['tenants', 'Organisations'], ['backlog', 'Backlog'], ['admins', 'Administrateurs'], ['activity', 'Journal']]
+    .map(([v, l]) => ({ g: 'Pages', label: T(l), run: () => go(v) }));
+  const acts = [{ g: 'Actions', label: T('Nouvelle organisation'), run: newTenant }, { g: 'Actions', label: T('Exporter (CSV)'), run: exportCsv }, { g: 'Actions', label: T('Changer de thème'), run: toggleTheme }];
+  const orgs = C.tenants.map(t => ({ g: 'Organisations', label: t.name, hint: `${t.slug} · ${T(STATUT[t.status] || t.status)}`, key: [t.name, t.slug, t.owner_email].join(' '), run: () => openTenant(t.slug) }));
+  CMD.items = [...pages, ...acts, ...orgs].filter(x => !q || (x.key || x.label).toLowerCase().includes(q)).slice(0, 30);
+  CMD.i = Math.min(CMD.i, Math.max(0, CMD.items.length - 1));
+  let g = '';
+  $('cmd-list').innerHTML = CMD.items.map((x, i) => (x.g !== g ? `<li class="grp">${esc(T((g = x.g)))}</li>` : '') + `<li data-i="${i}" class="${i === CMD.i ? 'on' : ''}">${esc(x.label)}${x.hint ? `<small>${esc(x.hint)}</small>` : ''}</li>`).join('') || `<li class="grp">${esc(T('Aucun résultat'))}</li>`;
+  $('cmd-list').querySelectorAll('li[data-i]').forEach(li => { li.onclick = () => { cmdClose(); CMD.items[li.dataset.i].run(); }; li.onmousemove = () => { if (CMD.i !== +li.dataset.i) { CMD.i = +li.dataset.i; cmdPaint(); } }; });
+}
+$('cmd-open').onclick = cmdOpen;
+$('cmd').onclick = e => { if (e.target === $('cmd')) cmdClose(); };
+$('cmd-q').oninput = () => { CMD.i = 0; cmdPaint(); };
+$('cmd-q').onkeydown = e => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); CMD.i = Math.min(CMD.items.length - 1, CMD.i + 1); cmdPaint(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); CMD.i = Math.max(0, CMD.i - 1); cmdPaint(); }
+  else if (e.key === 'Enter' && CMD.items[CMD.i]) { cmdClose(); CMD.items[CMD.i].run(); }
+};
+document.addEventListener('keydown', e => {
+  if ($('app').hidden) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('cmd').classList.contains('on') ? cmdClose() : cmdOpen(); }
+  else if (e.key === 'Escape') { if ($('cmd').classList.contains('on')) cmdClose(); else drawer(false); }
+  else if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); cmdOpen(); }
+});
 
 start();
 </script>

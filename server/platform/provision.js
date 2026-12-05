@@ -91,7 +91,7 @@ async function provisionTenant(input = {}) {
   const tenant = await reg.insertTenant({
     slug, name, status: input.status || 'trial', plan: input.plan || 'trial', pack: pack.id,
     modules: mods.modules, branding: cleanBranding(input.branding, name), domains: [],
-    billing: {}, trial_ends_at: (input.status || 'trial') === 'trial' ? trialEnds : null,
+    billing: input.currency ? { currency: String(input.currency).toUpperCase() } : {}, trial_ends_at: (input.status || 'trial') === 'trial' ? trialEnds : null,
   });
 
   try {

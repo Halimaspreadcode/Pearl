@@ -66,7 +66,7 @@
   const $ = id => document.getElementById(id);
   const T = s => (window.pearTr ? window.pearTr(s) : s);
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const money = n => new Intl.NumberFormat(globalThis.PEAR_LOCALE || 'fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+  const money = n => new Intl.NumberFormat(globalThis.PEAR_LOCALE || 'fr-FR', { style: 'currency', currency: (B && B.currency) || 'EUR', maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
   fetch('/api/platform/brand').then(r => r.json()).then(b => window.pearShowcase($('sc'), { brand: b.name, logo: (b.branding || {}).logo, tag: 'Abonnement', title: 'On reprend <em>là où vous en étiez.</em>', href: '#' })).catch(() => window.pearShowcase($('sc'), {}));
   let B = null, plan = 'business', min = 1;
   function paint() {

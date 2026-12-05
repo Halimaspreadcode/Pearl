@@ -25,7 +25,9 @@ const { request } = require('../core/http-client');
 
 const enabled = () => !!process.env.STRIPE_SECRET_KEY;
 const base = () => String(process.env.STRIPE_API_BASE || 'https://api.stripe.com').replace(/\/+$/, '');
-const currency = () => String(process.env.STRIPE_CURRENCY || 'eur').toLowerCase();
+const billing = () => require('./billing');
+// Devise de l'organisation (billing.currency), sinon STRIPE_CURRENCY.
+const currency = cur => String(cur || process.env.STRIPE_CURRENCY || 'eur').toLowerCase();
 const err = (msg, status = 502) => Object.assign(new Error(msg), { status });
 
 // Encodage « form » imbriqué de l'API Stripe : a[b][0][c]=v
@@ -56,16 +58,21 @@ async function api(method, path, params, idem) {
   return r.json;
 }
 
-// Prix unitaire en centimes et intervalle Stripe pour une offre.
-function linePrice(plan, interval) {
+// Prix unitaire dans la plus petite unité de la devise (centimes ; franc CFA
+// sans centimes) et intervalle Stripe pour une offre.
+function linePrice(plan, interval, cur) {
+  const B = billing();
+  const code = currency(cur).toUpperCase();
   const yearly = interval === 'year';
-  const unit = yearly ? Math.round(plan.price * (1 - 0.2) * 12 * 100) : Math.round(plan.price * 100);
-  return { currency: currency(), unit_amount: unit, recurring: { interval: yearly ? 'year' : 'month' },
+  const monthly = B.planPrice(plan, code);
+  const major = yearly ? B.roundIn(monthly * (1 - 0.2), code) * 12 : monthly;
+  const unit = (B.CURRENCIES[code] || {}).zero ? Math.round(major) : Math.round(major * 100);
+  return { currency: currency(cur), unit_amount: unit, recurring: { interval: yearly ? 'year' : 'month' },
     product_data: { name: `Pear ${plan.label}`, metadata: { plan: plan.id } } };
 }
 
 // Page de paiement : abonnement, quantité = sièges.
-async function createCheckout({ tenant, plan, seats, interval, email, customer, successUrl, cancelUrl }) {
+async function createCheckout({ tenant, plan, seats, interval, currency: cur, email, customer, successUrl, cancelUrl }) {
   return api('POST', '/checkout/sessions', {
     mode: 'subscription',
     customer: customer || undefined,
@@ -74,7 +81,7 @@ async function createCheckout({ tenant, plan, seats, interval, email, customer, 
     // et son adresse depuis la page de paiement (exigé avec la collecte TVA).
     customer_update: customer ? { name: 'auto', address: 'auto' } : undefined,
     client_reference_id: tenant.slug,
-    line_items: [{ quantity: seats, price_data: linePrice(plan, interval) }],
+    line_items: [{ quantity: seats, price_data: linePrice(plan, interval, cur) }],
     subscription_data: { metadata: { tenant: tenant.slug, plan: plan.id, interval } },
     metadata: { tenant: tenant.slug, plan: plan.id, interval },
     allow_promotion_codes: 'true',
@@ -94,16 +101,16 @@ async function getSubscription(id) { return api('GET', `/subscriptions/${encodeU
 
 // Changement de sièges ou d'offre : nouvel article au prix de l'offre,
 // au prorata. Stripe ne modifie pas un prix existant : on en crée un.
-async function updateSubscription(id, { plan, seats, interval }) {
+async function updateSubscription(id, { plan, seats, interval, currency: cur }) {
   const sub = await getSubscription(id);
   const item = sub.items && sub.items.data && sub.items.data[0];
   if (!item) throw err('Abonnement Stripe sans article.');
   const params = { proration_behavior: 'create_prorations', metadata: { plan: plan.id, interval } };
-  const samePrice = item.price && item.price.unit_amount === linePrice(plan, interval).unit_amount
+  const samePrice = item.price && item.price.unit_amount === linePrice(plan, interval, cur).unit_amount
     && item.price.recurring && item.price.recurring.interval === (interval === 'year' ? 'year' : 'month');
   if (samePrice) params.items = [{ id: item.id, quantity: seats }];
   else {
-    const price = await api('POST', '/prices', { currency: currency(), unit_amount: linePrice(plan, interval).unit_amount,
+    const price = await api('POST', '/prices', { currency: currency(cur), unit_amount: linePrice(plan, interval, cur).unit_amount,
       recurring: { interval: interval === 'year' ? 'year' : 'month' }, product: item.price.product, metadata: { plan: plan.id } });
     params.items = [{ id: item.id, price: price.id, quantity: seats }];
   }
@@ -112,7 +119,7 @@ async function updateSubscription(id, { plan, seats, interval }) {
 
 async function listInvoices(customer) {
   const r = await api('GET', '/invoices', { customer, limit: 12 });
-  return (r.data || []).map(i => ({ id: i.id, number: i.number, status: i.status, total: i.total / 100, currency: i.currency,
+  return (r.data || []).map(i => ({ id: i.id, number: i.number, status: i.status, total: ['xof', 'xaf'].includes(i.currency) ? i.total : i.total / 100, currency: i.currency,
     created: new Date(i.created * 1000).toISOString(), pdf: i.invoice_pdf, url: i.hosted_invoice_url }));
 }
 

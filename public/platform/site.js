@@ -31,16 +31,31 @@
 
   // Tarifs
   const plans = $('#plans');
-  if (plans) fetch('/api/platform/plans').then(r => r.json()).then(list => {
-    const money = n => new Intl.NumberFormat(LOC(), { style: 'currency', currency: 'EUR', maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
-    plans.innerHTML = list.map(p => `<div class="plan rv${p.id === 'business' ? ' on' : ''}">
-      <span class="tag-pill">${esc(T(p.label))}</span>
-      <div class="price">${money(p.price)}<small>${esc(T('/ siège / mois'))}</small></div>
-      <p>${esc(T(p.desc))}</p>
-      <ul>${p.features.map(f => `<li>${esc(T(f))}</li>`).join('')}</ul>
-      <a class="${p.id === 'business' ? 'b-black' : 'b-line'}" href="/signup">${esc(T('Commencer l’essai'))}</a></div>`).join('');
-    $$('#plans .rv').forEach(el => io.observe(el));
-  }).catch(() => {});
+  // Devise : celle du pays du visiteur (détectée par le serveur), modifiable ;
+  // le choix suit jusqu'à l'inscription.
+  const CUR_KEY = 'pear_currency';
+  const savedCur = () => { try { return localStorage.getItem(CUR_KEY) || ''; } catch (_) { return ''; } };
+  function loadPlans(cur) {
+    fetch('/api/platform/plans' + (cur ? '?currency=' + encodeURIComponent(cur) : '')).then(r => r.json()).then(d => {
+      const list = Array.isArray(d) ? d : d.plans, code = d.currency || 'EUR';
+      const money = n => new Intl.NumberFormat(LOC(), { style: 'currency', currency: code, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+      plans.innerHTML = list.map(p => `<div class="plan rv in${p.id === 'business' ? ' on' : ''}">
+        <span class="tag-pill">${esc(T(p.label))}</span>
+        <div class="price">${money(p.price)}<small>${esc(T('/ siège / mois'))}</small></div>
+        <p>${esc(T(p.desc))}</p>
+        <ul>${p.features.map(f => `<li>${esc(T(f))}</li>`).join('')}</ul>
+        <a class="${p.id === 'business' ? 'b-black' : 'b-line'}" href="/signup?currency=${code}">${esc(T('Commencer l’essai'))}</a></div>`).join('');
+      let pick = document.getElementById('cur-pick');
+      if (!pick && d.currencies) {
+        pick = document.createElement('div'); pick.className = 'cur-pick rv in'; pick.id = 'cur-pick';
+        pick.innerHTML = `<span>${esc(T('Prix affichés en'))}</span><select aria-label="${esc(T('Devise'))}">${d.currencies.map(c => `<option>${c}</option>`).join('')}</select>`;
+        plans.parentNode.insertBefore(pick, plans);
+        pick.querySelector('select').addEventListener('change', e => { try { localStorage.setItem(CUR_KEY, e.target.value); } catch (_) {} loadPlans(e.target.value); });
+      }
+      if (pick) pick.querySelector('select').value = code;
+    }).catch(() => {});
+  }
+  if (plans) loadPlans(savedCur());
 
   // Métiers (pied de page)
   const foot = $('#foot-packs');
