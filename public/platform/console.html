@@ -11,6 +11,8 @@
 <title>Console · Pear</title>
 <script src="/platform/platform.js"></script>
 <link rel="stylesheet" href="/platform/platform.css">
+<link rel="stylesheet" href="/css/showcase.css">
+<script src="/js/core/showcase.js"></script>
 <style>
   body{min-height:100vh}
   .c-shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
@@ -75,18 +77,18 @@
   .note{font-size:13px;color:var(--mute);margin-top:8px;line-height:1.5}
   .plans{display:flex;gap:8px;flex-wrap:wrap}
   .plans .chip{padding:6px 12px;border-radius:99px;background:var(--line);font-size:13px}
-  .auth-wrap{max-width:520px;margin:10vh auto 0;padding:0 16px}
-  .auth-wrap .top{margin-bottom:20px}
+  .console-form{background:transparent;border:0;box-shadow:none;padding:0}
+  .console-form h2{font-size:44px}
   @media (max-width:900px){.c-shell{grid-template-columns:1fr}.c-side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}.c-side .brand{margin:0 12px 0 4px}.c-side-foot{margin:0 0 0 auto;flex-direction:row}.c-main{padding:20px 16px 60px}.grid2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class="auth-wrap" id="auth" hidden>
-  <header class="top">
-    <a class="brand" href="/" data-logo>Pear <span style="color:var(--mute);font-weight:600">Console</span></a>
-    <nav class="nav"><span data-lang-switch></span><button type="button" class="icon-btn" id="theme-btn"></button></nav>
-  </header>
-  <form class="form-panel" id="login" hidden>
+<div class="auth-split" id="auth" hidden>
+  <aside data-showcase data-tag="Console" data-href="/" data-title="La plateforme,<br><em>vue d'en haut.</em>" data-sub="Organisations, sièges, revenus et accès : tout ce qui fait tourner Pear."></aside>
+  <main class="auth-side">
+    <span class="lang-slot" data-lang-switch></span>
+    <div style="width:100%;max-width:420px">
+  <form class="form-panel console-form" id="login" hidden>
     <h2>Connexion à la console</h2>
     <p class="lead">Réservée aux administrateurs de la plateforme.</p>
     <label for="l-email">Email</label><input id="l-email" type="email" autocomplete="username" required>
@@ -94,7 +96,7 @@
     <div class="err" id="l-err" role="alert"></div>
     <button class="btn primary" style="margin-top:20px;width:100%">Se connecter</button>
   </form>
-  <form class="form-panel" id="setup" hidden>
+  <form class="form-panel console-form" id="setup" hidden>
     <h2>Installation de la console</h2>
     <p class="lead">Première connexion : saisissez le code d'installation reçu, puis choisissez vos identifiants d'administrateur. Le code ne sert qu'une fois.</p>
     <label for="s-code">Code d'installation</label><input id="s-code" autocomplete="one-time-code" spellcheck="false" required>
@@ -103,6 +105,8 @@
     <div class="err" id="s-err" role="alert"></div>
     <button class="btn primary" style="margin-top:20px;width:100%">Créer mon compte administrateur</button>
   </form>
+    </div>
+  </main>
 </div>
 
 <div class="c-shell" id="app" hidden>
@@ -178,8 +182,8 @@ $('setup').addEventListener('submit', async e => {
   catch (er) { $('s-err').textContent = er.message; }
 });
 $('logout').onclick = async () => { await api('/api/platform/console/logout', 'POST'); location.reload(); };
-const syncTheme = () => { $('theme-btn-2').innerHTML = $('theme-btn').innerHTML; };
-$('theme-btn-2').onclick = () => { $('theme-btn').click(); syncTheme(); };
+const syncTheme = () => { if ($('theme-btn') && $('theme-btn-2')) $('theme-btn-2').innerHTML = $('theme-btn').innerHTML; };
+if ($('theme-btn-2')) $('theme-btn-2').onclick = () => { if ($('theme-btn')) $('theme-btn').click(); syncTheme(); };
 document.addEventListener('DOMContentLoaded', syncTheme);
 document.querySelectorAll('.c-nav').forEach(b => b.onclick = () => go(b.dataset.view));
 

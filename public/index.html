@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="fr" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -77,6 +77,9 @@
 <link rel="stylesheet" href="/css/pages/admin-ux.css">
 <link rel="stylesheet" href="/css/pages/indicateurs.css">
 <link rel="stylesheet" href="/css/pages/parties.css">
+<!-- Thème Pear (même langage que le site) : en dernier, il l'emporte. -->
+<link rel="stylesheet" href="/css/pear-theme.css">
+<link rel="stylesheet" href="/css/showcase.css">
 </head>
 <body>
 <div class="app">
@@ -2675,6 +2678,7 @@
 <!-- Servi depuis node_modules (voir server/index.js) et non plus depuis un
      CDN : les exports Excel doivent fonctionner sur une VM sans Internet. -->
 <!-- Connexion d'équipe : avant tout appel à l'API (voir server/auth/team-gate.js). -->
+<script src="/js/core/showcase.js"></script>
 <script src="/js/core/team-gate.js"></script>
 <script src="/js/core/branding.js"></script>
 <script src="/vendor/exceljs.min.js"></script>

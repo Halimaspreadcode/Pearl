@@ -511,6 +511,11 @@ window.PEAR_I18N = window.PEAR_I18N || {};
     "Ce compte n'est rattaché à aucun espace. Demandez une invitation à votre administrateur.": 'This account is not linked to any workspace. Ask your administrator for an invitation.',
     "Retour à l'accueil": 'Back to home', 'Page introuvable': 'Page not found', "Cette page n'existe pas sur la plateforme Pear.": "This page doesn't exist on the Pear platform.",
     'Organisation introuvable': 'Organisation not found', "Cette adresse ne correspond à aucun espace Pear. Vérifiez le lien reçu.": "This address doesn't match any Pear workspace. Check the link you received.",
+    // Sign-in showcase
+    'Bon retour.': 'Welcome back.', 'Tout est prêt pour la journée.': "Everything's ready for the day.", "La plateforme,": 'The platform,', "vue d'en haut.": 'from above.',
+    'Organisations, sièges, revenus et accès : tout ce qui fait tourner Pear.': 'Organisations, seats, revenue and access: everything that keeps Pear running.',
+    'Chaque chiffre, chaque équipe,': 'Every number, every team,', 'au même endroit.': 'in one place.', 'Vos chiffres, vos équipes,': 'Your numbers, your teams,',
+    'Rapport mensuel': 'Monthly report', 'Bilan': 'Month', 'du mois': 'in review', 'atteints': 'achieved', 'Rapport du jour envoyé · 8 h 00': "Today's report sent · 8:00", 'Connexion': 'Sign in',
     // ── Misc fragments ──
     'Les': 'The', 'le': 'the', 'les': 'the', 'et': 'and', 'ou': 'or', 'dans': 'in', 'sur': 'on', 'au': 'to', 'un': 'a', 'aucun': 'no', 'tout': 'all', 'même': 'same', 'votre': 'your',
     'du jour': 'of the day', 'sans': 'without', 'équipe,': 'team,', 'Le suivi se fait dans': 'Tracking happens in', 'Accès badge': 'Badge access', 'Activité': 'Activity', 'CE': 'CE',

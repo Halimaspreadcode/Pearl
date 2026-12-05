@@ -10,41 +10,36 @@
 <link rel="icon" type="image/svg+xml" href="/img/pear-icon.svg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/img/pear-icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/platform/site.css">
+<link rel="stylesheet" href="/css/showcase.css">
+<script src="/js/core/showcase.js"></script>
 </head>
 <body>
-<nav class="pill-nav" aria-label="Navigation principale">
-  <a class="wm" href="/" translate="no">Pear</a>
-  <a class="l opt" href="/#produit">Produit</a>
-  <a class="l opt" href="/#tarifs">Tarifs</a>
-  <a class="l opt" href="/securite">Sécurité</a>
-  <span data-lang-switch></span>
-  <a class="cta" href="/signup">Commencer</a>
-</nav>
-
-<main class="auth">
-  <div class="auth-card">
-    <form id="f" novalidate>
-      <h1>Se connecter</h1>
-      <p class="lead">Avec l'email et le mot de passe de votre compte Pear. Nous vous emmenons directement dans votre espace.</p>
-      <label class="f-label" for="email">Email</label>
-      <input class="f-input" id="email" type="email" autocomplete="username" required>
-      <label class="f-label" for="pw">Mot de passe</label>
-      <input class="f-input" id="pw" type="password" autocomplete="current-password" required>
-      <div class="f-err" id="err" role="alert"></div>
-      <button class="b-black" id="go" type="submit">Se connecter</button>
-      <p class="auth-alt">Pas encore d'espace ? <a href="/signup">Créer mon espace</a></p>
-    </form>
-    <div id="pick" hidden>
-      <h1>Choisir un espace</h1>
-      <p class="lead">Votre compte a accès à plusieurs organisations.</p>
-      <div class="spaces" id="spaces"></div>
+<div class="auth-split">
+  <aside data-showcase data-tag="Connexion" data-title="Bon retour.<br><em>Tout est prêt pour la journée.</em>"></aside>
+  <main class="auth-side">
+    <span class="lang-slot" data-lang-switch></span>
+    <div class="auth-card">
+      <form id="f" novalidate>
+        <h1>Se connecter</h1>
+        <p class="lead">Avec l'email et le mot de passe de votre compte Pear. Nous vous emmenons directement dans votre espace.</p>
+        <label class="f-label" for="email">Email</label>
+        <input class="f-input" id="email" type="email" autocomplete="username" required>
+        <label class="f-label" for="pw">Mot de passe</label>
+        <input class="f-input" id="pw" type="password" autocomplete="current-password" required>
+        <div class="f-err" id="err" role="alert"></div>
+        <button class="b-black" id="go" type="submit">Se connecter</button>
+        <p class="auth-alt">Pas encore d'espace ? <a href="/signup">Créer mon espace</a></p>
+      </form>
+      <div id="pick" hidden>
+        <h1>Choisir un espace</h1>
+        <p class="lead">Votre compte a accès à plusieurs organisations.</p>
+        <div class="spaces" id="spaces"></div>
+      </div>
     </div>
-  </div>
-</main>
+  </main>
+</div>
 
 <script>
 (function () {

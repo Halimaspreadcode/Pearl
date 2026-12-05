@@ -31,11 +31,10 @@
     // redirection, rien à charger) : la page s'affiche instantanément.
     s.textContent =
       '.tg-ov{position:fixed;inset:0;z-index:100000;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(380px,1fr);' +
-      'font-family:Quicksand,"Segoe UI",system-ui,sans-serif;font-weight:500;background:#FFFFFF;color:#141518;animation:tg-in .25s ease}' +
+      'font-family:Geist,"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:400;background:#FBFAF6;color:rgba(0,0,0,.86);animation:tg-in .25s ease}' +
       '@keyframes tg-in{from{opacity:0}to{opacity:1}}' +
-      'html[data-theme="dark"] .tg-ov{background:#000;color:#F2F2F4}' +
-      '.tg-side{position:relative;overflow:hidden;margin:14px;border-radius:28px;padding:44px 48px;display:flex;flex-direction:column;justify-content:space-between;' +
-      'color:#fff;background:radial-gradient(120% 80% at 100% 0%,rgba(63,183,160,.55),transparent 55%),radial-gradient(90% 70% at 0% 100%,rgba(242,166,90,.45),transparent 60%),#111214}' +
+      'html[data-theme="dark"] .tg-ov{background:#12110D;color:#EDEBE3}' +
+      '.tg-side{position:relative;overflow:hidden;margin:12px;border-radius:20px;min-height:calc(100vh - 24px)}' +
       '.tg-brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px}' +
       '.tg-brand svg{width:34px;height:34px}' +
       '.tg-brand small{display:block;font-size:12px;font-weight:600;opacity:.6;letter-spacing:.04em}' +
@@ -87,14 +86,7 @@
       var ov = document.createElement('div');
       ov.className = 'tg-ov' + (fermable ? ' soft' : '');
       ov.innerHTML =
-        '<aside class="tg-side">' +
-          '<div class="tg-brand"><span class="tg-org">Pear<small class="tg-org-sub"></small></span></div>' +
-          '<div><h2 class="tg-hero">Every ticket, every shift, <em>one place.</em></h2>' +
-          '<ul class="tg-feat"><li><i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 0 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 0 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/></svg></i>Tickets for every site, with live deadline countdowns</li>' +
-          '<li><i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i>Your space: tasks, requests, score and quizzes</li>' +
-          '<li><i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></i>Reports, academy and the team idea box</li></ul></div>' +
-          '<div class="tg-side-foot">Pear</div>' +
-        '</aside>' +
+        '<aside class="tg-side"></aside>' +
         '<main class="tg-main"><span class="tg-lang" data-lang-switch style="position:absolute;top:18px;right:18px"></span>' +
         (fermable ? '<button type="button" class="tg-x" aria-label="Back">← Back</button>' : '') +
         '<form class="tg-card" autocomplete="on">' +
@@ -155,13 +147,17 @@
       var sw = ov.querySelector('.tg-switch');
       var montreSwitch = function () { if (sw) sw.hidden = !(window.PearlOrg && window.PearlOrg.switch_url); };
       montreSwitch(); setTimeout(montreSwitch, 800);
-      // Nom de l'organisation sur l'écran de connexion (marque blanche).
-      fetchOrig('/api/platform/brand', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
-        var o = ov.querySelector('.tg-org');
-        if (o && j && j.name) o.firstChild.textContent = j.name;
-        var sub = ov.querySelector('.tg-org-sub');
-        if (sub && j && j.branding && j.branding.tagline) sub.textContent = j.branding.tagline;
-      }).catch(function () {});
+      // Vitrine à gauche (js/core/showcase.js), au nom et au logo de
+      // l'organisation (marque blanche).
+      var side = ov.querySelector('.tg-side');
+      var vitrine = function (j) {
+        if (!side || typeof window.pearShowcase !== 'function') return;
+        var b = (j && j.branding) || {};
+        window.pearShowcase(side, { brand: (j && j.name) || 'Pear', logo: b.logo || null, tag: b.tagline || 'Connexion',
+          title: 'Chaque chiffre, chaque équipe, <em>au même endroit.</em>', href: '#' });
+      };
+      vitrine(null);
+      fetchOrig('/api/platform/brand', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(vitrine).catch(function () {});
       lien.addEventListener('click', function () {
         if (compte) { choixCode = true; perso = true; } else perso = !perso;
         mode(); (perso ? id : pw).focus();

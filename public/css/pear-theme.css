@@ -1,0 +1,129 @@
+/* ══════════════════════════════════════════════════════════════
+   THÈME PEAR — l'application dans le même langage que le site
+   Chargé en dernier. Papier chaud, encre noire, filets fins, titres en
+   Instrument Serif, texte en Geist. Couleurs de la poire : vert (accent
+   principal), jaune et orange (accents secondaires).
+   ══════════════════════════════════════════════════════════════ */
+:root {
+  --pear-green: #7E9A35; --pear-green-d: #5E7A22; --pear-green-l: rgba(126,154,53,.14);
+  --pear-yellow: #E3BD3A; --pear-yellow-l: rgba(227,189,58,.18);
+  --pear-orange: #E0843A; --pear-orange-l: rgba(224,132,58,.16);
+  --serif: 'Instrument Serif', Georgia, serif;
+  --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
+}
+
+/* ── Clair (par défaut) ── */
+:root[data-theme="light"], [data-theme="light"] .app {
+  --bg: #FBFAF6; --bg2: #F1EFE8; --white: #FFFFFF; --dark: rgba(0,0,0,.86); --mid: rgba(0,0,0,.7);
+  --gray: rgba(0,0,0,.56); --mute: rgba(0,0,0,.42); --line: rgba(0,0,0,.09); --input-bg: #FFFFFF;
+  --red: var(--pear-green); --red-d: var(--pear-green-d); --red-l: var(--pear-green-l); --red-xl: rgba(126,154,53,.07); --accent: var(--pear-green);
+  --sb-bg: #F5F3EC; --sb-border: rgba(0,0,0,.07); --sb-head: rgba(0,0,0,.4); --sb-text: rgba(0,0,0,.72); --sb-mute: rgba(0,0,0,.38);
+  --sb-hover: rgba(0,0,0,.045); --sb-active-bg: var(--pear-green-l); --sb-active-fg: #3F5212; --sb-badge: rgba(0,0,0,.06);
+  --tb-bg: #FBFAF6; --tb-line: rgba(0,0,0,.07);
+  --sh-xs: 0 1px 2px rgba(0,0,0,.04); --sh-sm: 0 1px 2px rgba(0,0,0,.04), 0 6px 16px -10px rgba(40,40,20,.18);
+  --sh-md: 0 1px 2px rgba(0,0,0,.04), 0 16px 36px -22px rgba(40,40,20,.28); --sh-lg: 0 2px 4px rgba(0,0,0,.04), 0 30px 70px -30px rgba(40,40,20,.35);
+  --m3-primary: var(--pear-green); --m3-primary-cont: #EEF2DE; --m3-on-primary-cont: #3F5212; --m3-secondary-cont: #F3EBD2;
+  --m3-surface: #FFFFFF; --m3-surf-1: #FFFFFF; --m3-surf-2: #F6F5F0; --m3-surf-3: #EDEBE3;
+  --m3-on-surface: rgba(0,0,0,.86); --m3-on-surf-var: rgba(0,0,0,.52); --m3-outline: rgba(0,0,0,.16); --m3-outline-var: rgba(0,0,0,.09);
+  --m3-success: #4E7A2A; --m3-error: #B0432F; --m3-kpi-surf: #FFFFFF; --m3-kpi-surf-hov: #F6F5F0;
+  --m3-r-xl: 16px; --m3-r-lg: 14px; --m3-r-md: 12px; --m3-r-sm: 10px;
+  --ok-bg: #EEF2DE; --ok-fg: #4E6A1C; --p2-bg: #FBEBDC; --p2-fg: #A4561B; --p3-bg: #FBF3D6; --p3-fg: #80660B;
+}
+/* ── Sombre : nuit chaude, mêmes accents ── */
+:root[data-theme="dark"], [data-theme="dark"] .app {
+  --bg: #12110D; --bg2: #1A1914; --white: #1A1914; --line: rgba(255,255,255,.08); --input-bg: #1F1E18;
+  --red: #A9C35A; --red-d: #93AD45; --red-l: rgba(169,195,90,.16); --accent: #A9C35A;
+  --sb-bg: #161510; --sb-border: rgba(255,255,255,.06); --sb-active-bg: rgba(169,195,90,.16); --sb-active-fg: #DCE8B4;
+  --tb-bg: #12110D;
+  --m3-primary: #A9C35A; --m3-primary-cont: #2A3216; --m3-on-primary-cont: #DCE8B4;
+  --m3-surface: #12110D; --m3-surf-1: #1A1914; --m3-surf-2: #22211B; --m3-surf-3: #2B2A23;
+  --m3-on-surface: #EDEBE3; --m3-on-surf-var: #A6A398; --m3-outline: rgba(255,255,255,.16); --m3-outline-var: rgba(255,255,255,.08);
+  --m3-kpi-surf: #1A1914; --m3-kpi-surf-hov: #22211B; --m3-r-xl: 16px; --m3-r-lg: 14px; --m3-r-md: 12px; --m3-r-sm: 10px;
+}
+
+/* ── Fond : papier uni, plus de lueurs ni de dégradés ── */
+html, body, .app, .main, .main-content { background: var(--bg) !important; background-image: none !important; }
+:root:not(.sky-on) .dash-panel { background: transparent !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; }
+body { color: var(--m3-on-surface); -webkit-font-smoothing: antialiased; }
+
+/* ── Titres ── */
+.page-title, .gm-scope .page-title { font-family: var(--serif) !important; font-weight: 400 !important; font-size: clamp(32px, 3.2vw, 44px) !important;
+  letter-spacing: -.01em !important; line-height: 1.05 !important; color: var(--m3-on-surface) !important; }
+.page-sub { color: var(--m3-on-surf-var) !important; font-size: 14.5px !important; }
+#dash-quote { font-family: var(--serif) !important; font-style: normal !important; font-size: clamp(26px, 2.6vw, 36px) !important; }
+.hm-title { font-family: var(--serif); font-weight: 400; font-size: 30px; letter-spacing: 0; }
+.org-card h3, .config-card h3, .d-card-title, .box h2 { letter-spacing: -.01em; }
+.sidebar-section, .hm-cat-g, .org-table th, .hm-tbl th, table thead th { font-family: var(--mono) !important; font-weight: 500 !important;
+  letter-spacing: .08em !important; text-transform: uppercase; font-size: 10.5px !important; }
+
+/* ── Barre latérale ── */
+.app .sidebar { background: var(--sb-bg) !important; border-right: 1px solid var(--sb-border) !important; box-shadow: none !important; }
+.sidebar-brand-name { font-family: var(--serif) !important; font-weight: 400 !important; font-size: 22px !important; letter-spacing: 0 !important; }
+.sidebar-mono { background: #000 !important; color: #fff !important; border-radius: 7px !important; }
+.nav-item { border-radius: 9px !important; }
+.nav-item.active { background: var(--sb-active-bg) !important; color: var(--sb-active-fg) !important; }
+.nav-item.active .nav-icon { color: var(--pear-green-d) !important; }
+.nav-mode-switch { background: rgba(0,0,0,.05) !important; border-radius: 10px !important; }
+.nav-mode-btn.is-active { background: #fff !important; color: #000 !important; box-shadow: 0 1px 2px rgba(0,0,0,.08) !important; }
+[data-theme="dark"] .nav-mode-btn.is-active { background: #2B2A23 !important; color: #fff !important; }
+.sb-powered b { font-family: var(--serif); font-weight: 400; font-size: 14px; }
+
+/* ── Barre du haut ── */
+.app .topbar { background: var(--tb-bg) !important; box-shadow: none !important; }
+.tb-search { background: var(--m3-surf-1) !important; border: 1px solid var(--m3-outline-var) !important; border-radius: 12px !important; box-shadow: none !important; }
+
+/* ── Boutons : noir plein, pilule ── */
+.btn-primary, .hm-btn.pri, .gsla-fab, .gann-fab { background: #000 !important; color: #fff !important; border-color: #000 !important; border-radius: 999px !important; box-shadow: none !important; }
+.btn-primary:hover, .hm-btn.pri:hover { background: #222 !important; }
+[data-theme="dark"] .btn-primary, [data-theme="dark"] .hm-btn.pri { background: #F4F2EA !important; color: #12110D !important; border-color: #F4F2EA !important; }
+.btn, .hm-btn { border-radius: 999px !important; }
+.btn-ghost { border-color: var(--m3-outline-var) !important; }
+
+/* ── Cartes : blanches, filet fin, sans ombre lourde ── */
+.hm-w, .org-card, .org-kpi, .config-card, .d-card, .d-kpi, .card, .gsla-card, .panel, .stat-card {
+  background: var(--m3-surf-1) !important; border: 1px solid var(--m3-outline-var) !important; box-shadow: none !important; border-radius: 14px !important; }
+.hm-w.bare { background: none !important; border: 0 !important; }
+.hm-v, .org-kpi strong, .d-kpi-value { font-weight: 400 !important; letter-spacing: -.03em !important; }
+.hm-w-t, .org-kpi small, .d-kpi-label { font-family: var(--mono); font-size: 10.5px !important; letter-spacing: .08em; text-transform: uppercase; }
+.hm-w-t i { background: var(--pear-green) !important; }
+.hm-w-t i.team { background: var(--pear-yellow) !important; }
+.hm-w-t i.performance { background: var(--pear-orange) !important; }
+.hm-w-t i.operations { background: #9DB84E !important; }
+.hm-prog i, .org-seatbar i, .hm-pbar .b i { background: var(--pear-green) !important; }
+.hm-spark i { background: rgba(126,154,53,.35) !important; } .hm-spark i.cur { background: var(--pear-green) !important; }
+.hm-trend .bar { background: rgba(126,154,53,.38) !important; } .hm-trend .bar.cur { background: var(--pear-green) !important; }
+.hm-delta.up { color: #4E6A1C !important; background: #EEF2DE !important; }
+.hm-delta.down { color: #A4561B !important; background: #FBEBDC !important; }
+.hm-src, .org-plan-chip, .org-role { background: var(--m3-surf-2) !important; font-family: var(--mono); font-size: 10.5px !important; letter-spacing: .06em; text-transform: uppercase; }
+.hm-seg, .org-seg { background: rgba(0,0,0,.05) !important; border-radius: 10px !important; }
+[data-theme="dark"] .hm-seg, [data-theme="dark"] .org-seg { background: rgba(255,255,255,.06) !important; }
+.hm-seg button.on, .org-seg button.on { background: var(--m3-surf-1) !important; color: var(--m3-on-surface) !important; }
+.org-tab.on { border-bottom-color: #000 !important; }
+[data-theme="dark"] .org-tab.on { border-bottom-color: #fff !important; }
+.org-plan.on { border-color: var(--m3-on-surface) !important; box-shadow: none !important; }
+.hm-link, .org-kpi em a { color: var(--pear-green-d) !important; }
+[data-theme="dark"] .hm-link { color: #A9C35A !important; }
+
+/* ── Champs ── */
+.form-control, input[type="text"], input[type="email"], input[type="search"], input[type="number"], input[type="date"], select, textarea {
+  border-radius: 10px; }
+.form-control:focus { border-color: var(--m3-on-surface) !important; box-shadow: 0 0 0 3px rgba(0,0,0,.06) !important; }
+
+/* ── Badges de priorité / statut : tons poire ── */
+.badge-resolved, .badge-closed { background: #EEF2DE !important; color: #4E6A1C !important; }
+.badge-inprogress { background: #FBEBDC !important; color: #A4561B !important; }
+[data-theme="dark"] .badge-resolved, [data-theme="dark"] .badge-closed { background: #2A3216 !important; color: #C9DC8E !important; }
+[data-theme="dark"] .badge-inprogress { background: #33220F !important; color: #F0B27A !important; }
+
+/* ── Écran de connexion d'un espace ── */
+.tg-main h1 { font-family: 'Geist', sans-serif !important; font-weight: 300 !important; letter-spacing: -.04em !important; font-size: 40px !important; }
+.tg-btn { background: #000 !important; color: #fff !important; border-radius: 999px !important; }
+
+/* ── Fonds : l'emportent sur le verre et les halos de sky.css ── */
+:root:not(.sky-on)[data-theme] body, :root.sky-on[data-theme] body { background: var(--bg) !important; }
+:root:not(.sky-on)[data-theme] .app .sidebar { background: var(--sb-bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:root[data-theme="light"] .hm-w, :root[data-theme="light"] .org-card, :root[data-theme="light"] .org-kpi, :root[data-theme="light"] .config-card,
+:root[data-theme="light"] .d-card, :root[data-theme="light"] .d-kpi, :root[data-theme="light"] .gsla-card { background: #FFFFFF !important; }
+:root[data-theme="dark"] .hm-w, :root[data-theme="dark"] .org-card, :root[data-theme="dark"] .org-kpi, :root[data-theme="dark"] .config-card,
+:root[data-theme="dark"] .d-card, :root[data-theme="dark"] .d-kpi, :root[data-theme="dark"] .gsla-card { background: #1A1914 !important; }
+:root[data-theme="light"] .tb-search { background: #FFFFFF !important; }

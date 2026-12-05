@@ -175,7 +175,7 @@ function pageSimple(titre, texte) {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="/js/core/i18n-fr.js"></script><script src="/js/core/i18n-en.js"></script><script src="/js/core/i18n.js"></script>
 <title>${esc(titre)} · Pear</title><link rel="icon" type="image/svg+xml" href="/img/pear-icon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="/css/fonts.css">
 <style>body{font-family:'Geist',Helvetica,Arial,sans-serif;background:#FBFAF6;color:rgba(0,0,0,.86);display:grid;place-items:center;min-height:100vh;margin:0;padding:24px}
 main{max-width:480px}a.wm{font-family:'Instrument Serif',Georgia,serif;font-size:40px;color:#000;text-decoration:none}
 h1{font-weight:300;font-size:44px;letter-spacing:-.04em;line-height:1.05;margin:10px 0 12px}p{margin:0 0 26px;color:rgba(0,0,0,.6);line-height:1.6;font-size:16px}

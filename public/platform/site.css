@@ -59,7 +59,9 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
     radial-gradient(30% 38% at 78% 22%, var(--pear-4), transparent 70%),
     radial-gradient(45% 50% at 62% 70%, var(--pear-3), transparent 72%),
     radial-gradient(35% 40% at 30% 80%, #B5C95A, transparent 70%),
-    linear-gradient(160deg, #CBD772, #A9C055); }
+    radial-gradient(34% 40% at 92% 62%, #E58A45, transparent 70%),
+    radial-gradient(26% 30% at 70% 8%, #F2B566, transparent 70%),
+    linear-gradient(160deg, #CFDA78 0%, #B3C85A 55%, #D9A55A 100%); }
 .hero .wash i { position: absolute; border-radius: 50%; filter: blur(40px); opacity: .55; }
 .hero .grain { position: absolute; inset: 0; z-index: -1; opacity: .18; mix-blend-mode: soft-light;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -228,6 +230,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 
 /* ── Connexion ── */
+.auth-side .auth-card { max-width: 400px; }
 .auth { min-height: 100vh; display: grid; place-items: center; padding: 110px 20px 60px; }
 .auth-card { width: 100%; max-width: 420px; }
 .auth-card .wm { font-family: var(--serif); font-size: 40px; color: #000; display: block; margin-bottom: 6px; }

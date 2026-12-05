@@ -3,7 +3,6 @@
    Quicksand, noir pur / blanc, panneaux en verre, lueurs turquoise et
    ambre, arrondis 28 / 20 / 16. Thème partagé avec l'app (clé fo-theme). */
 @import url('/css/fonts.css');
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif&display=swap');
 
 :root, :root[data-theme="dark"] {
   --bg: #000000;

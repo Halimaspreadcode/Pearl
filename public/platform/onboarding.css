@@ -132,7 +132,7 @@ body.ob { min-height: 100vh; }
 /* Aperçu : nappe vert poire, fenêtre claire */
 .ob-right { margin: 12px; border-radius: 18px; background:
   radial-gradient(45% 50% at 20% 25%, #E9E39B, transparent 70%), radial-gradient(40% 45% at 80% 20%, #F2D57A, transparent 70%),
-  radial-gradient(55% 60% at 65% 80%, #9DB84E, transparent 72%), linear-gradient(160deg, #CBD772, #A9C055); }
+  radial-gradient(55% 60% at 65% 80%, #9DB84E, transparent 72%), radial-gradient(40% 45% at 88% 70%, #E58A45, transparent 70%), linear-gradient(160deg, #CFDA78 0%, #B3C85A 55%, #D9A55A 100%); }
 .pv { background: #fff; color: rgba(0,0,0,.86); border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 40px 80px -40px rgba(50,60,10,.55);
   transform: none; border: 1px solid rgba(0,0,0,.06); }
 .pv:hover { transform: none; }

@@ -1,6 +1,9 @@
 // ── THEME ────────────────────────────────────────────────────
 (function() {
-  const saved = localStorage.getItem('fo-theme') || 'dark';
+  // Nouveau thème Pear : clair par défaut, une fois pour tout le monde ;
+  // ensuite le choix de chacun est respecté.
+  try { if (localStorage.getItem('pear-ui') !== '2') { localStorage.setItem('fo-theme', 'light'); localStorage.setItem('pear-ui', '2'); } } catch (e) {}
+  const saved = localStorage.getItem('fo-theme') || 'light';
   document.documentElement.setAttribute('data-theme', saved);
   document.addEventListener('DOMContentLoaded', () => syncThemeIcon(saved));
 })();
