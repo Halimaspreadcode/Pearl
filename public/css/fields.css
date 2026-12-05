@@ -4,20 +4,19 @@
    poire et un léger soulèvement. Partagé par le site, les écrans de
    connexion, l'inscription et l'application (chargé en dernier).
    ══════════════════════════════════════════════════════════════ */
-:root { --field-bg: #FFFFFF; --field-line: rgba(0,0,0,.08); --field-line-h: rgba(0,0,0,.14); --field-ring: rgba(126,154,53,.16); --field-focus: rgba(126,154,53,.55); }
-:root[data-theme="dark"] { --field-bg: #1F1E18; --field-line: rgba(255,255,255,.08); --field-line-h: rgba(255,255,255,.16); --field-ring: rgba(169,195,90,.18); --field-focus: rgba(169,195,90,.6); }
+:root { --field-bg: #FFFFFF; --field-line: rgba(0,0,0,.08); --field-line-h: rgba(0,0,0,.14); --field-ring: rgba(126,154,53,.07); --field-focus: rgba(126,154,53,.32); }
+:root[data-theme="dark"] { --field-bg: #1F1E18; --field-line: rgba(255,255,255,.08); --field-line-h: rgba(255,255,255,.16); --field-ring: rgba(169,195,90,.08); --field-focus: rgba(169,195,90,.35); }
 input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]),
 textarea, select, .form-control, .f-input, .ob-big {
   background-color: var(--field-bg); border: 1px solid var(--field-line) !important; border-radius: 14px;
   box-shadow: 0 1px 2px rgba(0,0,0,.03) !important;
-  transition: border-color .2s ease, box-shadow .25s ease, transform .2s ease, background-color .2s ease;
+  transition: border-color .45s ease, box-shadow .5s ease, background-color .45s ease;
 }
 input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]):hover, textarea:hover, select:hover, .form-control:hover {
   border-color: var(--field-line-h) !important; }
 input:focus, textarea:focus, select:focus, .form-control:focus, .f-input:focus, .ob-big:focus {
   outline: none !important; border-color: var(--field-focus) !important;
-  box-shadow: 0 0 0 4px var(--field-ring), 0 6px 18px -10px rgba(70,90,20,.35) !important; }
-.ob-big:focus, .f-input:focus { transform: translateY(-1px); }
+  box-shadow: 0 0 0 5px var(--field-ring), 0 4px 14px -10px rgba(70,90,20,.18) !important; }
 input::placeholder, textarea::placeholder { color: rgba(0,0,0,.34); }
 :root[data-theme="dark"] input::placeholder, :root[data-theme="dark"] textarea::placeholder { color: rgba(255,255,255,.3); }
 @media (prefers-reduced-motion: reduce) { .ob-big:focus, .f-input:focus { transform: none; } }

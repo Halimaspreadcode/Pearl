@@ -252,3 +252,13 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .space b { font-weight: 500; display: block; }
 .space small { color: var(--ink-3); font-size: 12.5px; }
 .space .go { margin-left: auto; color: var(--ink-3); }
+
+/* ── Appel principal : deux boutons, une ligne discrète ── */
+.cta-row { display: inline-flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.b-ghost { display: inline-flex; align-items: center; justify-content: center; height: 50px; padding: 0 28px; border-radius: 999px;
+  color: var(--ink); background: rgba(255,255,255,.7); border: 1px solid var(--rule); font: 500 15.5px var(--sans);
+  transition: background .4s ease, border-color .4s ease; }
+.b-ghost:hover { text-decoration: none; background: #fff; border-color: var(--rule-2); }
+.b-black { transition: background .4s ease; }
+.b-black:hover { transform: none; }
+.cta-note { margin: 18px 0 0; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }

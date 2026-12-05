@@ -532,6 +532,7 @@ window.PEAR_I18N = window.PEAR_I18N || {};
     'Assez précis pour commencer': 'Detailed enough to start', 'Claude prépare votre espace, quelques secondes.': 'Claude is setting up your workspace, just a few seconds.',
     'Je lis votre description…': 'Reading your description…', 'Je repère vos sites…': 'Spotting your sites…', 'Je choisis vos modules…': 'Choosing your modules…',
     'Je prépare vos indicateurs…': 'Preparing your indicators…', 'Je compose votre tableau de bord…': 'Building your dashboard…', 'Presque prêt…': 'Almost ready…',
+    'Essai gratuit · 14 jours · Sans carte': 'Free trial · 14 days · No card',
     // ── Misc fragments ──
     'Les': 'The', 'le': 'the', 'les': 'the', 'et': 'and', 'ou': 'or', 'dans': 'in', 'sur': 'on', 'au': 'to', 'un': 'a', 'aucun': 'no', 'tout': 'all', 'même': 'same', 'votre': 'your',
     'du jour': 'of the day', 'sans': 'without', 'équipe,': 'team,', 'Le suivi se fait dans': 'Tracking happens in', 'Accès badge': 'Badge access', 'Activité': 'Activity', 'CE': 'CE',

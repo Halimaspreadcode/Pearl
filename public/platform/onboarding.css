@@ -240,8 +240,38 @@ body.ob { min-height: 100vh; }
 .ob-ring circle { fill: none; stroke: #7E9A35; stroke-width: 3; stroke-dasharray: 190; stroke-dashoffset: 190; animation: ring .9s cubic-bezier(.2,.8,.2,1) .1s forwards; }
 .ob-ring path { fill: none; stroke: #7E9A35; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: ring .5s cubic-bezier(.2,.8,.2,1) .8s forwards; }
 @keyframes ring { to { stroke-dashoffset: 0; } }
-#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
 
 @media (prefers-reduced-motion: reduce) {
   .ob-step.on > *, .ob-pchips span, .ob-pblock, .ob-chip, .ob-pears i, .ob-think-msg span { animation: none !important; }
 }
+
+/* ══ Sobriété : mouvements courts, lents et fluides (l'emporte sur ce qui précède) ══ */
+:root { --ease-soft: cubic-bezier(.22, 1, .36, 1); }
+.ob-step.on { animation: obFade .7s var(--ease-soft) both; }
+.ob-step.back.on { animation-name: obFade; }
+@keyframes obFade { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+.ob-step.on > * { animation: obRise .9s var(--ease-soft) both; }
+.ob-step.on > *:nth-child(1) { animation-delay: .04s; } .ob-step.on > *:nth-child(2) { animation-delay: .1s; }
+.ob-step.on > *:nth-child(3) { animation-delay: .16s; } .ob-step.on > *:nth-child(4) { animation-delay: .22s; }
+.ob-step.on > *:nth-child(5) { animation-delay: .28s; } .ob-step.on > *:nth-child(6) { animation-delay: .34s; }
+.ob-step.on > *:nth-child(n+7) { animation-delay: .4s; }
+@keyframes obRise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.btn.primary, .btn.primary:hover, .btn.primary:active { transform: none !important; box-shadow: none !important; transition: background .4s ease, opacity .4s ease; }
+.btn.primary:hover { background: #222 !important; }
+.ob-ideas button, .ob-ideas button:hover, .ob-pack, .ob-pack:hover { transform: none !important; transition: border-color .4s ease, background .4s ease, color .4s ease; }
+.ob-ideas button:hover { border-color: rgba(0,0,0,.22); }
+.ob-pack.on { box-shadow: 0 0 0 4px rgba(126,154,53,.07); border-color: rgba(126,154,53,.35) !important; }
+.sw { transition: transform .5s var(--ease-soft); } .sw:hover { transform: scale(1.06); } .sw.on { animation: none; }
+.ob-chip, .ob-pchips span { animation: chipFade .7s var(--ease-soft) both; }
+@keyframes chipFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.ob-pblock { animation: obRise .9s var(--ease-soft) both; }
+.ob-pears i { animation: pearFloat 2.6s ease-in-out infinite; }
+.ob-pears i:nth-child(2) { animation-delay: .35s; } .ob-pears i:nth-child(3) { animation-delay: .7s; }
+@keyframes pearFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.ob-think-msg span { animation: msgFade .8s var(--ease-soft) both; }
+@keyframes msgFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.pv.pulse { animation: none; }
+.pv-rail .logo.bump { animation: none; }
+.pv.building .pv-kpi strong, .pv.building .pv-mods span { animation-duration: 1.8s; }
+.ob-progress i { transition: width 1s var(--ease-soft); }
+.ob-later { background: none; }
