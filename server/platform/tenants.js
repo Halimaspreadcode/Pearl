@@ -123,7 +123,17 @@ function tenantMiddleware() {
     }
     const t = r.tenant;
     req.tenant = t;
+    // Espace suspendu : seul le nécessaire pour reprendre l'abonnement
+    // passe (connexion du propriétaire, paiement). Si la suspension vient de
+    // l'abonnement, la page de réactivation remplace le simple message.
+    const SUSPENDED_OK = /^\/(api\/team\/account-log(in|out)|api\/platform\/(brand|billing(\/checkout|\/portal)?)|auth\/handoff|platform\/[a-z0-9-]+\.(css|js))$/;
+    const billingStop = ['canceled', 'unpaid', 'incomplete_expired'].includes(((t.billing || {}).payment_status) || '');
+    if (t.status === 'suspended' && !STATIQUE.test(req.path) && billingStop && (SUSPENDED_OK.test(req.path) || req.path === '/reactiver')) {
+      if (req.path === '/reactiver') return res.sendFile(require('path').join(__dirname, '../../public/platform/reactiver.html'));
+      return runAsTenant(t.slug, () => next());
+    }
     if (t.status === 'suspended' && !STATIQUE.test(req.path)) {
+      if (billingStop && !wantsJson(req)) return res.redirect(302, '/reactiver');
       return wantsJson(req)
         ? res.status(402).json({ error: 'Espace suspendu' })
         : res.status(402).type('html').send(pageSimple('Espace suspendu', "Cet espace est suspendu. Contactez l'administrateur de votre organisation."));

@@ -113,3 +113,24 @@ test('paiement en échec puis résiliation : espace suspendu', async () => {
   assert.equal(t.status, 'suspended');
   assert.equal(t.billing.payment_status, 'canceled');
 });
+
+test('espace suspendu par résiliation : le propriétaire peut repayer depuis /reactiver', async () => {
+  const org = cookiesOf(await fetch(`${base}/o/acme`, { redirect: 'manual' }));
+  const home = await fetch(`${base}/`, { headers: { cookie: org }, redirect: 'manual' });
+  assert.equal(home.status, 302);
+  assert.equal(home.headers.get('location'), '/reactiver');
+  assert.equal((await fetch(`${base}/reactiver`, { headers: { cookie: org } })).status, 200);
+  assert.equal((await fetch(`${base}/api/tickets`, { headers: { cookie: owner } })).status, 402, 'le reste reste fermé');
+  const lr = await fetch(`${base}/api/team/account-login`, j(org, 'POST', { email: 'own@acme.test', password: 'motdepasse-acme' }));
+  assert.equal(lr.status, 200);
+  const c2 = `${org}; ${cookiesOf(lr)}`;
+  const b = await (await fetch(`${base}/api/platform/billing`, { headers: { cookie: c2 } })).json();
+  assert.equal(b.payment_status, 'canceled');
+  const n = calls.length;
+  const co = await fetch(`${base}/api/platform/billing/checkout`, j(c2, 'POST', { plan: 'business', seats: 8, interval: 'month' }));
+  assert.equal(co.status, 200);
+  assert.match(calls.slice(n).find(x => x.url.startsWith('/v1/checkout/sessions')).body, /success_url=http:\/\/127\.0\.0\.1:\d+\/o\/acme\/reactiver\?billing=ok/);
+  // Paiement confirmé : l'espace rouvre.
+  await webhook({ id: 'evt_9', type: 'checkout.session.completed', data: { object: { mode: 'subscription', subscription: 'sub_1', customer: 'cus_1', client_reference_id: 'acme', metadata: { tenant: 'acme' } } } });
+  assert.equal((await fetch(`${base}/`, { headers: { cookie: c2 }, redirect: 'manual' })).status, 200);
+});

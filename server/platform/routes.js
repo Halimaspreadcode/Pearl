@@ -691,7 +691,7 @@ tenantRouter.post('/api/platform/billing/checkout', requireOwner, wrap(async (re
   const interval = b.interval === 'year' ? 'year' : 'month';
   const session = await stripe.createCheckout({
     tenant: t, plan, seats, interval, email: req.account.email, customer: t.billing && t.billing.stripe_customer,
-    successUrl: tenantUrl(req, t.slug, '/?billing=ok'), cancelUrl: tenantUrl(req, t.slug, '/?billing=cancel'),
+    successUrl: tenantUrl(req, t.slug, t.status === 'suspended' ? '/reactiver?billing=ok' : '/?billing=ok'), cancelUrl: tenantUrl(req, t.slug, t.status === 'suspended' ? '/reactiver' : '/?billing=cancel'),
   });
   await activity.log(t.slug, req.account.email, 'billing.checkout', { plan: plan.id, seats, interval });
   res.json({ ok: true, url: session.url });
@@ -701,7 +701,7 @@ tenantRouter.post('/api/platform/billing/checkout', requireOwner, wrap(async (re
 tenantRouter.post('/api/platform/billing/portal', requireOwner, wrap(async (req, res) => {
   const cus = req.tenant.billing && req.tenant.billing.stripe_customer;
   if (!cus) return res.status(400).json({ error: "Aucun moyen de paiement enregistré pour l'instant." });
-  const p = await stripe.portal({ customer: cus, returnUrl: tenantUrl(req, req.tenant.slug, '/') });
+  const p = await stripe.portal({ customer: cus, returnUrl: tenantUrl(req, req.tenant.slug, req.tenant.status === 'suspended' ? '/reactiver?billing=ok' : '/') });
   res.json({ ok: true, url: p.url });
 }));
 

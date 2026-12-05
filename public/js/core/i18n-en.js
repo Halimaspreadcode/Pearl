@@ -533,6 +533,13 @@ window.PEAR_I18N = window.PEAR_I18N || {};
     'Je lis votre description…': 'Reading your description…', 'Je repère vos sites…': 'Spotting your sites…', 'Je choisis vos modules…': 'Choosing your modules…',
     'Je prépare vos indicateurs…': 'Preparing your indicators…', 'Je compose votre tableau de bord…': 'Building your dashboard…', 'Presque prêt…': 'Almost ready…',
     'Essai gratuit · 14 jours · Sans carte': 'Free trial · 14 days · No card',
+    'Réactiver votre espace · Pear': 'Reactivate your workspace · Pear', 'Votre abonnement est arrêté': 'Your subscription has ended',
+    "L'espace et toutes ses données sont conservés. Le propriétaire peut le rouvrir en reprenant l'abonnement.": 'The workspace and all its data are kept. The owner can reopen it by resuming the subscription.',
+    'Email du propriétaire': 'Owner email', 'Reprendre l\'abonnement': 'Resume the subscription', "Reprendre l'abonnement": 'Resume the subscription',
+    'Choisissez votre offre et le nombre de sièges, puis payez par carte sur la page sécurisée de Stripe.': "Choose your plan and number of seats, then pay by card on Stripe's secure page.",
+    "Payer et rouvrir l'espace": 'Pay and reopen the workspace', 'Paiement reçu': 'Payment received', 'Nous rouvrons votre espace, quelques secondes…': "We're reopening your workspace, just a few seconds…",
+    "Seul le propriétaire de l'espace peut reprendre l'abonnement.": 'Only the workspace owner can resume the subscription.', 'On reprend': 'Picking up', 'là où vous en étiez.': 'where you left off.',
+    'Paiement indisponible.': 'Payment unavailable.', 'Connexion impossible.': 'Could not sign in.',
     // ── Misc fragments ──
     'Les': 'The', 'le': 'the', 'les': 'the', 'et': 'and', 'ou': 'or', 'dans': 'in', 'sur': 'on', 'au': 'to', 'un': 'a', 'aucun': 'no', 'tout': 'all', 'même': 'same', 'votre': 'your',
     'du jour': 'of the day', 'sans': 'without', 'équipe,': 'team,', 'Le suivi se fait dans': 'Tracking happens in', 'Accès badge': 'Badge access', 'Activité': 'Activity', 'CE': 'CE',

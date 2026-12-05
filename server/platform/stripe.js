@@ -70,6 +70,9 @@ async function createCheckout({ tenant, plan, seats, interval, email, customer, 
     mode: 'subscription',
     customer: customer || undefined,
     customer_email: customer ? undefined : email,
+    // Client déjà connu (reprise d'abonnement) : Stripe met à jour son nom
+    // et son adresse depuis la page de paiement (exigé avec la collecte TVA).
+    customer_update: customer ? { name: 'auto', address: 'auto' } : undefined,
     client_reference_id: tenant.slug,
     line_items: [{ quantity: seats, price_data: linePrice(plan, interval) }],
     subscription_data: { metadata: { tenant: tenant.slug, plan: plan.id, interval } },
