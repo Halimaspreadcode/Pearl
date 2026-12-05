@@ -529,6 +529,9 @@ window.PEAR_I18N = window.PEAR_I18N || {};
     'Les plus demandés': 'Most requested', 'demandes': 'requests', 'demande': 'request', 'Besoin': 'Need', 'Nouveau': 'New', 'Prévu': 'Planned', 'Livré': 'Shipped', 'Écarté': 'Declined',
     'Description du client': "Customer's description", 'Inscription non terminée': 'Sign-up not finished', 'Statut mis à jour': 'Status updated', 'Backlog mis à jour': 'Backlog updated', 'Backlog': 'Backlog',
     'Mise en place assistée indisponible': 'Assisted setup unavailable', 'Mise en place assistée en échec': 'Assisted setup failed',
+    'Assez précis pour commencer': 'Detailed enough to start', 'Claude prépare votre espace, quelques secondes.': 'Claude is setting up your workspace, just a few seconds.',
+    'Je lis votre description…': 'Reading your description…', 'Je repère vos sites…': 'Spotting your sites…', 'Je choisis vos modules…': 'Choosing your modules…',
+    'Je prépare vos indicateurs…': 'Preparing your indicators…', 'Je compose votre tableau de bord…': 'Building your dashboard…', 'Presque prêt…': 'Almost ready…',
     // ── Misc fragments ──
     'Les': 'The', 'le': 'the', 'les': 'the', 'et': 'and', 'ou': 'or', 'dans': 'in', 'sur': 'on', 'au': 'to', 'un': 'a', 'aucun': 'no', 'tout': 'all', 'même': 'same', 'votre': 'your',
     'du jour': 'of the day', 'sans': 'without', 'équipe,': 'team,', 'Le suivi se fait dans': 'Tracking happens in', 'Accès badge': 'Badge access', 'Activité': 'Activity', 'CE': 'CE',

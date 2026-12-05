@@ -12,6 +12,7 @@
 <script src="/platform/platform.js"></script>
 <link rel="stylesheet" href="/platform/platform.css">
 <link rel="stylesheet" href="/platform/onboarding.css">
+<link rel="stylesheet" href="/css/fields.css">
 </head>
 <body class="ob">
 <div class="ob-wrap">
@@ -33,10 +34,15 @@
         <h1 class="ob-q">Parlez-nous de votre activité</h1>
         <p class="ob-h">Votre métier, vos équipes, vos sites, ce que vous voulez suivre. Claude prépare votre espace sur mesure en quelques secondes.</p>
         <textarea class="ob-big ob-desc" id="desc" rows="5" maxlength="2000" placeholder="Ex. Nous sommes 4 boulangeries à Lyon, 30 employés. Nous voulons suivre le chiffre d'affaires par boutique, les plannings, les absences et les réclamations clients."></textarea>
+        <div class="ob-count" id="count"><b>Assez précis pour commencer</b><span id="count-n">0 / 2000</span></div>
         <div class="ob-ideas" id="ideas"></div>
         <div class="ob-err" id="err0" role="alert"></div>
         <div class="ob-actions"><button class="btn primary" type="submit" id="ai-go">Préparer mon espace</button><button class="ob-back" type="button" id="ai-skip">Je préfère tout régler moi-même</button></div>
-        <div class="ob-thinking" id="thinking" hidden><i></i><i></i><i></i><span>Claude prépare votre espace…</span></div>
+        <div class="ob-think" id="think" aria-live="polite">
+          <div class="ob-pears" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="ob-think-msg" id="think-msg"></div>
+          <div class="ob-think-sub">Claude prépare votre espace, quelques secondes.</div>
+        </div>
       </section>
 
       <!-- 0b. Proposition -->
@@ -99,6 +105,7 @@
 
       <!-- Terminé -->
       <section class="ob-step ob-done" data-step="5">
+        <svg class="ob-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M20 33l8 8 16-17"/></svg>
         <h1 class="ob-q">Votre espace est prêt.</h1>
         <p class="ob-h" id="done-url"></p>
         <div class="bar"><i></i></div>
@@ -280,8 +287,8 @@ $('f').addEventListener('submit', async e => {
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'Création impossible pour le moment.');
       $('done-url').innerHTML = `Rendez-vous sur <b>/o/${esc(j.tenant.slug)}</b>. On vous y emmène…`;
-      go(5);
-      setTimeout(() => { location.href = j.url; }, 1700);
+      go(5); confetti();
+      setTimeout(() => { location.href = j.url; }, 2600);
     } catch (er) {
       $('err4').textContent = er.message; $('create').disabled = false; $('create').textContent = 'Créer mon espace';
     }
@@ -306,21 +313,21 @@ $('pr-ok').onclick = () => go(1);
 async function proposeSetup() {
   const description = $('desc').value.trim();
   if (description.length < 15) { $('err0').textContent = T('Décrivez votre activité en une ou deux phrases.'); return; }
-  $('err0').textContent = ''; $('ai-go').disabled = true; $('thinking').hidden = false;
+  $('err0').textContent = ''; $('ai-go').disabled = true; thinking(true);
   try {
     const r = await fetch('/api/platform/setup/propose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || 'Erreur');
     if (!j.available) {
       // Assistant indisponible : on continue normalement, la description est notée.
-      S.prop = null; $('thinking').hidden = true; $('ai-go').disabled = false;
+      S.prop = null; thinking(false); $('ai-go').disabled = false;
       $('err0').textContent = ''; go(1);
       return;
     }
     S.prop = j.proposal; S.propId = j.id;
     applyProposal(); renderProposal(); go(6);
   } catch (er) { $('err0').textContent = T(er.message); }
-  finally { $('thinking').hidden = true; $('ai-go').disabled = false; }
+  finally { thinking(false); $('ai-go').disabled = false; }
 }
 
 function applyProposal() {
@@ -333,7 +340,8 @@ function applyProposal() {
 
 function renderProposal() {
   const p = S.prop;
-  const chips = (arr, f = x => x) => `<div class="ob-pchips">${arr.map(x => `<span>${esc(T(f(x)))}</span>`).join('')}</div>`;
+  let ci = 0;
+  const chips = (arr, f = x => x) => `<div class="ob-pchips">${arr.map(x => `<span style="--i:${ci++}">${esc(T(f(x)))}</span>`).join('')}</div>`;
   const WL = { metric: 'Indicateur', 'metric-trend': 'Évolution d’un indicateur', 'metrics-table': 'Tous les indicateurs', 'team-today': 'Équipe aujourd’hui', absences: 'Absences',
     'upcoming-absences': 'Absences à venir', tasks: 'Tâches de l’équipe', 'team-performance': 'Performance par personne', training: 'Formation', tickets: 'Demandes et tickets',
     'tickets-detail': 'Détail des tickets', note: 'Note', shortcuts: 'Raccourcis' };
@@ -349,6 +357,74 @@ function renderProposal() {
       <ul>${p.unsupported.map(u => `<li><b>${esc(u.need)}</b></li>`).join('')}</ul>
       <p>${esc(T('Noté pour notre équipe : nous vous préviendrons quand ce sera disponible.'))}</p></div>` : ''}
     <p class="ob-legal">${esc(T('Tout reste modifiable ensuite dans votre espace.'))}</p>`;
+  $('prop').querySelectorAll('.ob-pblock').forEach((b, i) => b.style.setProperty('--b', i));
+  const pv = document.querySelector('.pv'); pv.classList.remove('pulse'); void pv.offsetWidth; pv.classList.add('pulse');
+}
+
+
+// ── Petits plaisirs : compteur, exemple qui s'écrit, réflexion animée, confettis ──
+const MSGS = ['Je lis votre description…', 'Je repère vos sites…', 'Je choisis vos modules…', 'Je prépare vos indicateurs…', 'Je compose votre tableau de bord…', 'Presque prêt…'];
+let thinkTimer = null;
+function thinking(on) {
+  const step = document.querySelector('.ob-step[data-step="0"]');
+  step.classList.toggle('busy', on); $('think').classList.toggle('on', on);
+  document.querySelector('.pv').classList.toggle('building', on);
+  clearInterval(thinkTimer);
+  if (!on) return;
+  let i = 0;
+  const show = () => { $('think-msg').innerHTML = `<span>${esc(T(MSGS[Math.min(i++, MSGS.length - 1)]))}</span>`; };
+  show(); thinkTimer = setInterval(show, 1500);
+}
+$('desc').addEventListener('input', () => {
+  const n = $('desc').value.length;
+  $('count-n').textContent = `${n} / 2000`;
+  $('count').classList.toggle('ok', n >= 60);
+  $('err0').textContent = '';
+});
+// L'exemple s'écrit dans le champ tant qu'il est vide.
+(function typePlaceholder() {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+  const ex = IDEAS.map(t => T(t));
+  let k = 0, pos = 0, dir = 1, wait = 0;
+  setInterval(() => {
+    const d = $('desc');
+    if (d.value || document.activeElement === d && pos === 0) return;
+    if (wait > 0) { wait--; return; }
+    const t = ex[k % ex.length];
+    pos += dir * 2;
+    if (pos >= t.length) { pos = t.length; dir = -1; wait = 45; }
+    if (pos <= 0) { pos = 0; dir = 1; k++; wait = 6; }
+    d.placeholder = t.slice(0, pos) + (dir > 0 ? '▍' : '');
+  }, 45);
+})();
+// Logo de l'aperçu : petit rebond quand l'initiale change.
+let lastInitial = 'P';
+$('org').addEventListener('input', () => {
+  const c = ($('org').value.trim() || 'P').charAt(0).toUpperCase();
+  if (c !== lastInitial) { lastInitial = c; const l = $('pv-logo'); l.classList.remove('bump'); void l.offsetWidth; l.classList.add('bump'); }
+});
+// Confettis aux couleurs de la poire.
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = document.createElement('canvas'); cv.id = 'confetti'; document.body.appendChild(cv);
+  const ctx = cv.getContext('2d'), W = cv.width = innerWidth * devicePixelRatio, H = cv.height = innerHeight * devicePixelRatio;
+  cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+  const C = ['#7E9A35', '#A9C055', '#E3BD3A', '#F2D57A', '#E0843A', '#C9672C'];
+  const P = Array.from({ length: 160 }, () => ({ x: W * (.25 + Math.random() * .5), y: H * .55, vx: (Math.random() - .5) * 26 * devicePixelRatio, vy: -(12 + Math.random() * 20) * devicePixelRatio,
+    s: (6 + Math.random() * 8) * devicePixelRatio, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: C[Math.floor(Math.random() * C.length)], pear: Math.random() < .25 }));
+  let t = 0;
+  (function frame() {
+    ctx.clearRect(0, 0, W, H); t++;
+    for (const p of P) {
+      p.vy += .6 * devicePixelRatio; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.globalAlpha = Math.max(0, 1 - t / 140);
+      if (p.pear) { ctx.beginPath(); ctx.ellipse(0, p.s * .35, p.s * .55, p.s * .6, 0, 0, Math.PI * 2); ctx.ellipse(0, -p.s * .25, p.s * .35, p.s * .42, 0, 0, Math.PI * 2); ctx.fill(); }
+      else ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      ctx.restore();
+    }
+    if (t < 140) requestAnimationFrame(frame); else cv.remove();
+  })();
 }
 
 // ── Démarrage ──

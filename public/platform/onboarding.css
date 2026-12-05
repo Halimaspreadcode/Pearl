@@ -170,3 +170,78 @@ body.ob { min-height: 100vh; }
 .ob-step[data-step="6"] .ob-h { font-size: 15px; margin-bottom: 14px; }
 .ob-step[data-step="6"] .ob-prop { max-height: 40vh; }
 .ob-step[data-step="6"] .ob-actions { margin-top: 18px; }
+
+/* ══ Inscription vivante ══════════════════════════════════════ */
+/* Chaque élément d'une étape arrive à son tour. */
+.ob-step.on > * { animation: obRise .6s cubic-bezier(.2,.8,.2,1) both; }
+.ob-step.on > *:nth-child(1) { animation-delay: .02s; } .ob-step.on > *:nth-child(2) { animation-delay: .08s; }
+.ob-step.on > *:nth-child(3) { animation-delay: .14s; } .ob-step.on > *:nth-child(4) { animation-delay: .2s; }
+.ob-step.on > *:nth-child(5) { animation-delay: .26s; } .ob-step.on > *:nth-child(6) { animation-delay: .32s; }
+.ob-step.on > *:nth-child(7) { animation-delay: .38s; } .ob-step.on > *:nth-child(n+8) { animation-delay: .44s; }
+@keyframes obRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Barre de progression aux couleurs de la poire */
+.ob-progress { height: 3px; background: rgba(0,0,0,.06); }
+.ob-progress i { background: linear-gradient(90deg, #7E9A35, #E3BD3A, #E0843A) !important; transition: width .7s cubic-bezier(.2,.8,.2,1); }
+
+/* Boutons : un peu de ressort */
+.btn.primary { transition: transform .18s cubic-bezier(.3,1.6,.5,1), box-shadow .2s, background .2s; }
+.btn.primary:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -12px rgba(0,0,0,.45); }
+.btn.primary:active { transform: translateY(0) scale(.97); }
+.ob-ideas button { transition: transform .2s cubic-bezier(.3,1.6,.5,1), border-color .2s, background .2s; }
+.ob-ideas button:hover { transform: translateY(-2px) rotate(-.6deg); background: #FBFAF4; }
+.ob-pack { transition: transform .2s cubic-bezier(.3,1.6,.5,1), border-color .2s, background .2s; }
+.ob-pack:hover { transform: translateY(-2px); }
+.ob-pack.on { border-color: rgba(126,154,53,.6) !important; box-shadow: 0 0 0 4px rgba(126,154,53,.12); }
+.sw { transition: transform .25s cubic-bezier(.3,1.8,.5,1); }
+.sw:hover { transform: scale(1.15) rotate(-6deg); }
+.sw.on { animation: swPop .45s cubic-bezier(.3,1.8,.5,1); }
+@keyframes swPop { 40% { transform: scale(1.3); } }
+.ob-chip { animation: chipIn .45s cubic-bezier(.3,1.7,.5,1) both; }
+@keyframes chipIn { from { opacity: 0; transform: scale(.6) translateY(6px); } }
+
+/* Compteur de la description */
+.ob-count { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12.5px; color: rgba(0,0,0,.42); }
+.ob-count b { font-weight: 500; color: #5E7A22; opacity: 0; transition: opacity .3s; }
+.ob-count.ok b { opacity: 1; }
+
+/* Pendant que Claude réfléchit : poires qui dansent et messages qui défilent */
+.ob-think { display: none; flex-direction: column; align-items: flex-start; gap: 18px; margin-top: 6px; }
+.ob-think.on { display: flex; animation: obRise .5s ease both; }
+.ob-pears { display: flex; gap: 10px; height: 56px; align-items: flex-end; }
+.ob-pears i { width: 34px; height: 44px; border-radius: 50% 50% 46% 46% / 62% 62% 40% 40%; position: relative; animation: pearHop 1.1s ease-in-out infinite; }
+.ob-pears i::after { content: ''; position: absolute; top: -7px; left: 50%; width: 3px; height: 9px; border-radius: 2px; background: #5B4A2A; transform: translateX(-50%) rotate(12deg); }
+.ob-pears i:nth-child(1) { background: radial-gradient(circle at 35% 35%, #D9E58C, #7E9A35); }
+.ob-pears i:nth-child(2) { background: radial-gradient(circle at 35% 35%, #F6E39A, #E3BD3A); animation-delay: .15s; }
+.ob-pears i:nth-child(3) { background: radial-gradient(circle at 35% 35%, #F7C08A, #E0843A); animation-delay: .3s; }
+@keyframes pearHop { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-16px) rotate(-8deg); } 55% { transform: translateY(0) rotate(4deg) scaleY(.92); } }
+.ob-think-msg { font-family: 'Instrument Serif', Georgia, serif; font-size: 30px; line-height: 1.1; color: rgba(0,0,0,.86); min-height: 34px; }
+.ob-think-msg span { display: inline-block; animation: msgIn .5s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes msgIn { from { opacity: 0; transform: translateY(10px); filter: blur(3px); } }
+.ob-think-sub { font-size: 14px; color: rgba(0,0,0,.5); }
+.ob-step.busy > :not(.ob-think) { display: none; }
+
+/* Proposition : chaque pastille surgit à son tour */
+.ob-pchips span { animation: chipIn .5s cubic-bezier(.3,1.7,.5,1) both; animation-delay: calc(var(--i, 0) * 45ms + .15s); }
+.ob-pblock { animation: obRise .55s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--b, 0) * 90ms); }
+.ob-later { background: repeating-linear-gradient(-45deg, transparent 0 10px, rgba(227,189,58,.06) 10px 20px); }
+
+/* Aperçu : il se reconstruit sous les yeux */
+.pv { transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.pv.pulse { animation: pvPulse .7s cubic-bezier(.3,1.6,.5,1); }
+@keyframes pvPulse { 40% { transform: scale(1.025) rotate(-.4deg); } }
+.pv-rail .logo.bump { animation: swPop .45s cubic-bezier(.3,1.8,.5,1); }
+.pv.building .pv-kpi strong, .pv.building .pv-mods span { color: transparent !important; background: linear-gradient(90deg, #F1EFE6 0%, #FAF8F0 50%, #F1EFE6 100%); background-size: 200% 100%; animation: shimmer 1.1s linear infinite; border-radius: 6px; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Fin : grand « c'est prêt » et confettis */
+.ob-done .ob-q { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(46px, 6vw, 72px); letter-spacing: 0; }
+.ob-ring { width: 64px; height: 64px; margin-bottom: 18px; }
+.ob-ring circle { fill: none; stroke: #7E9A35; stroke-width: 3; stroke-dasharray: 190; stroke-dashoffset: 190; animation: ring .9s cubic-bezier(.2,.8,.2,1) .1s forwards; }
+.ob-ring path { fill: none; stroke: #7E9A35; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: ring .5s cubic-bezier(.2,.8,.2,1) .8s forwards; }
+@keyframes ring { to { stroke-dashoffset: 0; } }
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-step.on > *, .ob-pchips span, .ob-pblock, .ob-chip, .ob-pears i, .ob-think-msg span { animation: none !important; }
+}

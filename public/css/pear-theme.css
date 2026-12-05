@@ -107,7 +107,6 @@ body { color: var(--m3-on-surface); -webkit-font-smoothing: antialiased; }
 /* ── Champs ── */
 .form-control, input[type="text"], input[type="email"], input[type="search"], input[type="number"], input[type="date"], select, textarea {
   border-radius: 10px; }
-.form-control:focus { border-color: var(--m3-on-surface) !important; box-shadow: 0 0 0 3px rgba(0,0,0,.06) !important; }
 
 /* ── Badges de priorité / statut : tons poire ── */
 .badge-resolved, .badge-closed { background: #EEF2DE !important; color: #4E6A1C !important; }
