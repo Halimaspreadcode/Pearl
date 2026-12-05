@@ -3,6 +3,7 @@
    Quicksand, noir pur / blanc, panneaux en verre, lueurs turquoise et
    ambre, arrondis 28 / 20 / 16. Thème partagé avec l'app (clé fo-theme). */
 @import url('/css/fonts.css');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif&display=swap');
 
 :root, :root[data-theme="dark"] {
   --bg: #000000;
@@ -234,3 +235,28 @@ tbody tr:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
   .form-panel { padding: 20px; border-radius: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+
+/* ══ Style éditorial (même langage que le site, site.css) ══
+   Papier chaud, encre noire, filets fins, Geist / Instrument Serif.
+   Les pages de la plateforme restent toujours claires. */
+:root, :root[data-theme="dark"], :root[data-theme="light"] {
+  --bg: #FBFAF6; --panel: #FFFFFF; --panel-solid: #FFFFFF; --card: #F4F2EC; --card-hov: #EFEDE6;
+  --ink: rgba(0,0,0,.86); --mute: rgba(0,0,0,.5); --line: rgba(0,0,0,.08); --line-2: rgba(0,0,0,.14);
+  --primary: #4D5FD6; --on-primary: #fff; --mint: #6E8A2E; --amber: #A06A1C;
+  --ok: #3F7A3A; --warn: #9A6408; --err: #B0432F; --input: #FFFFFF;
+  --page-glow: none; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 18px 40px -24px rgba(40,40,20,.25);
+  color-scheme: light;
+}
+body { font-family: 'Geist', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 400; background: var(--bg); }
+.brand { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 28px; letter-spacing: 0; color: #000; }
+.btn { font-family: inherit; font-weight: 500; border-color: var(--line-2); }
+.btn.primary { background: #000; border-color: #000; color: #fff; }
+.btn.primary:hover { background: #1c1c1c; opacity: 1; }
+.form-panel { background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.form-panel h2 { font-family: 'Geist', sans-serif; font-weight: 300; letter-spacing: -.035em; font-size: 32px; }
+input, select, textarea { font-family: inherit; font-weight: 400; border-radius: 10px; border-color: var(--line-2); }
+input:focus, select:focus, textarea:focus { border-color: #000; box-shadow: 0 0 0 3px rgba(0,0,0,.06); }
+label { font-weight: 500; }
+#theme-btn, #theme-btn-2 { display: none !important; }
+.pill { font-weight: 500; }

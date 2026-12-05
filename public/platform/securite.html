@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/js/core/i18n-fr.js"></script>
+<script src="/js/core/i18n-en.js"></script>
+<script src="/js/core/i18n.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sécurité · Pear</title>
+<meta name="description" content="Comment Pear protège les données de votre entreprise : isolation par organisation, comptes et accès, traçabilité, hébergement, export.">
+<link rel="icon" type="image/svg+xml" href="/img/pear-icon.svg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/img/pear-icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="/platform/site.css">
+</head>
+<body>
+
+<nav class="pill-nav" aria-label="Navigation principale">
+  <a class="wm" href="/" translate="no">Pear</a>
+  <a class="l opt" href="/#produit">Produit</a>
+  <a class="l opt" href="/#tarifs">Tarifs</a>
+  <a class="l on" href="/securite">Sécurité</a>
+  <span data-lang-switch></span>
+  <a class="cta" href="/signup">Commencer</a>
+</nav>
+
+<div class="wrap">
+  <header class="page-top">
+    <a class="wm" href="/" translate="no">Pear</a>
+    <h1>Sécurité</h1>
+  </header>
+
+  <div class="doc">
+    <nav class="toc" aria-label="Sommaire">
+      <a href="#principes" class="on">Nos principes</a>
+      <a href="#isolation">Isolation des données</a>
+      <a href="#acces">Comptes et accès</a>
+      <a href="#trace">Traçabilité</a>
+      <a href="#hebergement">Hébergement</a>
+      <a href="#vos-donnees">Vos données vous appartiennent</a>
+      <a href="#faq">Questions fréquentes</a>
+    </nav>
+
+    <div>
+      <section id="principes">
+        <h2>Nos principes</h2>
+        <p>Pear rassemble ce qu'une entreprise a de plus sensible : ses chiffres, ses équipes, leurs absences et leur performance. Protéger ces informations fait partie du produit, au même titre que le tableau de bord.</p>
+        <p>Notre ligne est simple : vos données servent à votre organisation, et à rien d'autre. Elles ne sont ni vendues, ni utilisées pour de la publicité, ni partagées avec d'autres clients.</p>
+        <p>Concrètement, voici ce que nous faisons :</p>
+      </section>
+
+      <section id="isolation">
+        <h2>Isolation des données</h2>
+        <h3>Un espace par organisation</h3>
+        <p>Chaque entreprise a son propre espace. Chaque requête est rattachée à une seule organisation : un compte d'une organisation ne peut ni lire ni modifier les données d'une autre.</p>
+        <h3>Contrôle jusque dans la base</h3>
+        <p>La sécurité au niveau des lignes (RLS) est activée sur toutes les tables. Les clés publiques de la base n'ont accès à rien : seul le serveur de Pear lit et écrit, organisation par organisation.</p>
+        <h3>Ce qui est désactivé par défaut</h3>
+        <ul>
+          <li>Aucun accès public aux données : chaque écran demande une connexion</li>
+          <li>Aucun partage entre organisations, même au sein de la plateforme</li>
+          <li>Aucun outil publicitaire ni traceur tiers dans l'application</li>
+        </ul>
+      </section>
+
+      <section id="acces">
+        <h2>Comptes et accès</h2>
+        <h3>Mots de passe</h3>
+        <p>Les mots de passe ne sont jamais conservés en clair : ils sont chiffrés à sens unique. Les tentatives de connexion répétées sont freinées automatiquement.</p>
+        <h3>Sessions</h3>
+        <p>Les sessions reposent sur des cookies signés, inaccessibles aux scripts de la page, et expirent d'elles-mêmes après 12 heures.</p>
+        <h3>Rôles</h3>
+        <p>Cinq rôles séparent clairement les droits : propriétaire, administrateur, manager, membre et lecture seule. L'abonnement reste réservé au propriétaire, la gestion des membres aux administrateurs.</p>
+        <h3>Invitations</h3>
+        <p>On rejoint un espace par un lien personnel, valable 7 jours, que l'administrateur peut révoquer à tout moment. Un membre retiré perd l'accès immédiatement.</p>
+      </section>
+
+      <section id="trace">
+        <h2>Traçabilité</h2>
+        <p>Les actions qui comptent sont inscrites dans le journal d'activité de l'organisation : connexions, invitations envoyées ou acceptées, changements de rôle, membres retirés, modifications de l'abonnement, de la marque et des modules.</p>
+        <p>Les modifications des données métier, par exemple sur les tickets, gardent aussi leur historique : qui a changé quoi, et quand.</p>
+      </section>
+
+      <section id="hebergement">
+        <h2>Hébergement</h2>
+        <p>Toutes les connexions sont chiffrées en HTTPS. Les pages sont servies avec des en-têtes de sécurité stricts, qui empêchent notamment le chargement de scripts extérieurs non prévus.</p>
+        <p>Les données sont stockées dans une base PostgreSQL managée, chiffrée au repos par l'hébergeur, et l'application est déployée sur une infrastructure cloud. Les accès d'administration à la plateforme sont nominatifs et tracés.</p>
+      </section>
+
+      <section id="vos-donnees">
+        <h2>Vos données vous appartiennent</h2>
+        <p>Vous pouvez exporter l'ensemble de vos données à tout moment : rapports, plannings, absences, tickets, et une sauvegarde complète au format JSON, depuis Rapports › Exports.</p>
+        <p>Si vous quittez Pear, l'espace de votre organisation et toutes ses données peuvent être supprimés définitivement.</p>
+        <h3>Nous contacter</h3>
+        <p>Une question, ou quelque chose que nous devrions regarder ? Écrivez-nous à <a href="mailto:contact@pear.app">contact@pear.app</a>. Si vous pensez avoir trouvé une faille, merci de nous la signaler avant de la rendre publique : nous vous répondrons rapidement.</p>
+      </section>
+
+      <section id="faq" class="faq">
+        <h2>Questions fréquentes</h2>
+        <details><summary>Où vivent mes données ?</summary><p>Dans une base PostgreSQL managée, dans l'espace de votre organisation. Elles ne sont jamais copiées dans l'espace d'un autre client.</p></details>
+        <details><summary>Est-ce que Pear vend mes données ?</summary><p>Non. Vos données servent uniquement à faire fonctionner votre espace. Elles ne sont ni vendues, ni utilisées pour de la publicité.</p></details>
+        <details><summary>Qui, chez nous, peut voir quoi ?</summary><p>Cela dépend du rôle. Les membres voient leur travail et celui de l'équipe ; les administrateurs gèrent les membres et le paramétrage ; le propriétaire gère l'abonnement. Un compte en lecture seule ne modifie rien.</p></details>
+        <details><summary>Comment retirer l'accès à quelqu'un qui part ?</summary><p>Dans Organisation › Membres, retirez la personne : l'accès est coupé tout de suite. Les invitations en attente peuvent aussi être révoquées.</p></details>
+        <details><summary>Que se passe-t-il si un mot de passe fuite ?</summary><p>La personne change son mot de passe, ou l'équipe Pear en génère un provisoire. Les sessions expirent d'elles-mêmes après 12 heures.</p></details>
+        <details><summary>L'assistant IA lit-il mes données ?</summary><p>Seulement si le module est activé, et seulement ce qu'il faut pour répondre à la question posée : ces extraits sont alors transmis au fournisseur d'IA configuré pour votre espace. Le module se désactive en un clic dans Organisation › Modules.</p></details>
+        <details><summary>Puis-je récupérer toutes mes données ?</summary><p>Oui, à tout moment, avec l'export complet au format JSON et les exports Excel par rubrique.</p></details>
+        <details><summary>Puis-je utiliser mon propre domaine ?</summary><p>Oui, avec l'offre Business ou Entreprise : votre espace peut répondre à une adresse comme pilotage.votre-entreprise.com.</p></details>
+      </section>
+    </div>
+  </div>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div><h4>Produit</h4><ul><li><a href="/#produit">Fonctionnement</a></li><li><a href="/#tarifs">Tarifs</a></li><li><a href="/signup">Essai gratuit</a></li><li><a href="/console">Console</a></li></ul></div>
+      <div><h4>Métiers</h4><ul id="foot-packs"></ul></div>
+      <div><h4>Ressources</h4><ul><li><a href="/securite">Sécurité</a></li><li><a href="#faq">Questions fréquentes</a></li><li><a href="mailto:contact@pear.app">Contact</a></li></ul></div>
+      <div><h4>Mon espace</h4><ul><li><a href="/signup">Créer un espace</a></li><li><a href="/">Ouvrir mon espace</a></li><li><a href="/o/-">Changer d'espace</a></li></ul></div>
+      <div class="seal" translate="no">Pear</div>
+    </div>
+    <div class="foot-bottom">
+      <span>Copyright &nbsp; © <span id="year"></span></span>
+      <span>Conçu et développé par Pear</span>
+      <nav><a href="#">Mentions légales</a><a href="#">Confidentialité</a><a href="#">Conditions</a></nav>
+    </div>
+  </div>
+</footer>
+
+<script src="/platform/site.js"></script>
+</body>
+</html>

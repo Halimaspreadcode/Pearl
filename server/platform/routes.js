@@ -78,6 +78,8 @@ platform.get(/^\/o\/([^/]+)(\/.*)?$/, wrap(async (req, res) => {
   res.redirect(cible + qs);
 }));
 platform.get('/signup', (req, res) => res.sendFile(path.join(PLATFORM_DIR, 'signup.html')));
+platform.get(['/securite', '/security'], (req, res) => res.sendFile(path.join(PLATFORM_DIR, 'securite.html')));
+platform.get('/api/platform/plans', (req, res) => res.json(billing.PLANS.map(({ id, label, price, desc, features }) => ({ id, label, price, desc, features }))));
 platform.get('/console', (req, res) => res.sendFile(path.join(PLATFORM_DIR, 'console.html')));
 platform.get('/platform/:file', (req, res, next) => {
   if (!/^[a-z0-9-]+\.(css|js|svg)$/.test(req.params.file)) return next();

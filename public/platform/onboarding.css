@@ -117,3 +117,35 @@ body.ob { min-height: 100vh; }
   .ob-step.on, .ob-chip, .pv-mods span, .ob-done .pear { animation: none !important; }
   .pv { transform: none !important; }
 }
+
+/* ══ Style éditorial (voir site.css) ══ */
+.ob-progress { height: 2px; background: rgba(0,0,0,.08); }
+.ob-progress i, .ob-done .bar i { background: #000; }
+.ob-k { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500; font-size: 12px; letter-spacing: .1em; color: rgba(0,0,0,.45); }
+.ob-q { font-family: 'Geist', sans-serif; font-weight: 300; letter-spacing: -.045em; font-size: clamp(34px, 4.4vw, 52px); line-height: 1.04; color: rgba(0,0,0,.86); }
+.ob-big { font-weight: 400; border-radius: 12px; }
+.ob-addr button, .ob-back { font-family: inherit; font-weight: 500; }
+.ob-pack { border-radius: 12px !important; }
+.ob-pack .pi { background: rgba(0,0,0,.05) !important; color: rgba(0,0,0,.7) !important; }
+.ob-pack.on { border-color: #000; }
+.ob-chip { background: rgba(0,0,0,.05); }
+/* Aperçu : nappe vert poire, fenêtre claire */
+.ob-right { margin: 12px; border-radius: 18px; background:
+  radial-gradient(45% 50% at 20% 25%, #E9E39B, transparent 70%), radial-gradient(40% 45% at 80% 20%, #F2D57A, transparent 70%),
+  radial-gradient(55% 60% at 65% 80%, #9DB84E, transparent 72%), linear-gradient(160deg, #CBD772, #A9C055); }
+.pv { background: #fff; color: rgba(0,0,0,.86); border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 40px 80px -40px rgba(50,60,10,.55);
+  transform: none; border: 1px solid rgba(0,0,0,.06); }
+.pv:hover { transform: none; }
+.pv-rail { background: #F6F5F0; }
+.pv-rail i { background: rgba(0,0,0,.06); }
+.pv-rail i.on { background: color-mix(in srgb, var(--brand, #9DB84E) 25%, #fff); box-shadow: inset 0 0 0 1.5px var(--brand, #9DB84E); }
+.pv-name { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 24px; color: #000; }
+.pv-name.empty { color: rgba(0,0,0,.3); }
+.pv-sites span { background: #F6F5F0; color: rgba(0,0,0,.7); font-weight: 500; }
+.pv-panel { background: #fff; border: 1px solid rgba(0,0,0,.08); border-radius: 10px; }
+.pv-panel h4 { color: rgba(0,0,0,.5); font-weight: 500; }
+.pv-kpi { background: #FBFAF6; border: 1px solid rgba(0,0,0,.06); border-radius: 8px; }
+.pv-kpi small { color: rgba(0,0,0,.45); }
+.pv-kpi strong { color: #000; }
+.pv-mods span { background: #F6F5F0; color: rgba(0,0,0,.7); font-weight: 500; }
+.pv-cap { color: rgba(255,255,255,.92); font-family: 'Instrument Serif', Georgia, serif; font-size: 22px; font-weight: 400; text-shadow: 0 1px 12px rgba(60,70,10,.3); }

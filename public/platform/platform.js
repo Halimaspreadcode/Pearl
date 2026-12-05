@@ -1,9 +1,8 @@
 // Commun aux pages de la plateforme : thème (partagé avec l'app, clé
 // fo-theme, sombre par défaut comme le tableau de bord), logo, échappement.
 (function () {
-  var t = 'dark';
-  try { t = localStorage.getItem('fo-theme') || 'dark'; } catch (e) {}
-  document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+  // Le site public est toujours clair (style éditorial).
+  document.documentElement.setAttribute('data-theme', 'light');
 })();
 
 window.esc = function (v) {
