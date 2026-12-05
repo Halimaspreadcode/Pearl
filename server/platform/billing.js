@@ -37,9 +37,17 @@ function billingOf(t) {
     seats: Math.max(1, Math.min(MAX_SEATS, Number(b.seats) || TRIAL_SEATS)),
     interval: b.interval === 'year' ? 'year' : 'month',
     currency: b.currency || 'EUR',
-    provider: process.env.PEARL_BILLING_PROVIDER || 'manual',
+    provider: process.env.STRIPE_SECRET_KEY ? 'stripe' : (process.env.PEARL_BILLING_PROVIDER || 'manual'),
     trial, trial_ends_at: (t && t.trial_ends_at) || null,
     history: Array.isArray(b.history) ? b.history.slice(0, 50) : [],
+    // Paiement en ligne (platform/stripe.js)
+    subscribed: !!b.stripe_subscription,
+    payment_status: b.payment_status || null,        // active | past_due | unpaid | canceled
+    current_period_end: b.current_period_end || null,
+    last_payment: b.last_payment || null,
+    cancel_at_period_end: !!b.cancel_at_period_end,
+    stripe_customer: b.stripe_customer || null,
+    stripe_subscription: b.stripe_subscription || null,
   };
 }
 
@@ -86,20 +94,23 @@ function applyChange(tenant, members, invites, change, by) {
     next.seats = s;
   }
   const changed = ['plan', 'seats', 'interval'].filter(k => next[k] !== cur[k]);
-  if (!changed.length) return { billing: stored(cur), changed };
+  if (!changed.length) return { billing: stored(cur, tenant), changed, next };
   const entry = { at: new Date().toISOString(), by: by || 'system' };
   for (const k of changed) entry[k] = [cur[k], next[k]];
   next.history = [entry, ...cur.history].slice(0, 50);
-  return { billing: stored(next), changed, entry };
+  return { billing: stored(next, tenant), changed, entry, next };
 }
-const stored = b => ({ plan: b.plan, seats: b.seats, interval: b.interval, currency: b.currency, history: b.history });
+// Ce qui est rangé dans pearl_tenants.billing : les champs de l'offre, plus
+// ce que le paiement en ligne y a déjà mis (client, abonnement, statut).
+const stored = (b, tenant) => ({ ...((tenant && tenant.billing) || {}), plan: b.plan, seats: b.seats, interval: b.interval, currency: b.currency, history: b.history });
 
 // Vue envoyée aux écrans (organisation et console).
 function summary(tenant, members, invites) {
   const b = billingOf(tenant);
   const usage = seatUsage(members, invites);
-  return { ...b, price: priceOf(b), usage, free_observers: (members || []).filter(x => x.role === 'observer').length,
+  const { stripe_customer, stripe_subscription, ...pub } = b;
+  return { ...pub, has_customer: !!stripe_customer, price: priceOf(b), usage, free_observers: (members || []).filter(x => x.role === 'observer').length,
     plans: PLANS.map(p => ({ ...p, year_unit: round(p.price * (1 - YEAR_DISCOUNT)) })), year_discount: YEAR_DISCOUNT };
 }
 
-module.exports = { PLANS, PAID_ROLES, TRIAL_SEATS, billingOf, priceOf, seatUsage, assertSeat, applyChange, summary, planOf };
+module.exports = { stored, PLANS, PAID_ROLES, TRIAL_SEATS, billingOf, priceOf, seatUsage, assertSeat, applyChange, summary, planOf };

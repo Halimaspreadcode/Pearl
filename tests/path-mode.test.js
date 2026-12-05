@@ -91,3 +91,14 @@ test('configuration automatique : intégration Vercel ↔ Supabase', () => {
     Object.assign(process.env, saved);
   }
 });
+
+test('connexion depuis le site : email + mot de passe → espace par jeton de transfert', async () => {
+  const bad = await fetch(`${base}/api/platform/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'boss@acme.test', password: 'faux-mot-de-passe' }) });
+  assert.equal(bad.status, 401);
+  const r = await (await fetch(`${base}/api/platform/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'boss@acme.test', password: 'motdepasse-acme' }) })).json();
+  assert.equal(r.spaces.length, 1);
+  assert.equal(r.spaces[0].slug, 'acme');
+  const u = new URL(r.spaces[0].url);
+  assert.match(u.pathname, /^\/o\/acme\/auth\/handoff$/);
+  assert.equal((await fetch(`${base}/connexion`)).status, 200);
+});

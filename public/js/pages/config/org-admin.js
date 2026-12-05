@@ -21,7 +21,7 @@ const ORG_ACTIONS = {
   'auth.login': 'Connexion', 'org.created': "Création de l'espace", 'org.branding': 'Marque modifiée', 'org.modules': 'Modules modifiés',
   'member.added': 'Membre ajouté', 'member.removed': 'Membre retiré', 'member.role': 'Rôle modifié',
   'invite.sent': 'Invitation envoyée', 'invite.accepted': 'Invitation acceptée', 'invite.revoked': 'Invitation révoquée', 'invite.renewed': 'Invitation renouvelée',
-  'billing.changed': 'Abonnement modifié',
+  'billing.changed': 'Abonnement modifié', 'billing.checkout': 'Page de paiement ouverte', 'billing.subscribed': 'Abonnement payé activé', 'billing.paid': 'Paiement reçu', 'billing.payment_failed': 'Paiement en échec', 'billing.canceled': 'Abonnement résilié',
 };
 const _org = { tab: 'membres', data: null, mods: null, logo: undefined, draft: null };
 
@@ -246,6 +246,7 @@ function _orgAbonnement(body) {
   const monthly = Math.round(unit * dr.seats * 100) / 100;
   const changed = dr.plan !== b.plan || dr.seats !== b.seats || dr.interval !== b.interval;
   const minSeats = Math.max(1, b.usage.used);
+  const stripeNoSub = b.provider === 'stripe' && (!b.subscribed || b.payment_status === 'canceled');
   body.innerHTML = `
     <div class="org-grid" style="margin-bottom:16px">
       <div class="org-kpi"><small>Offre actuelle</small><strong style="font-size:20px">${esc((b.plans.find(p => p.id === b.plan) || {}).label || b.plan)}</strong><em>${esc(_orgT(b.interval === 'year' ? 'annuel' : 'mensuel'))}</em></div>
@@ -253,6 +254,7 @@ function _orgAbonnement(body) {
       <div class="org-kpi"><small>Coût mensuel</small><strong>${esc(_orgMoney(b.price.monthly, b.currency))}</strong><em>HT</em></div>
       <div class="org-kpi"><small>${esc(_orgT(b.trial ? "Fin de l'essai" : 'Facturation'))}</small><strong style="font-size:18px">${esc(b.trial ? _orgDate(b.trial_ends_at) : _orgT(b.interval === 'year' ? 'Annuelle' : 'Mensuelle'))}</strong></div>
     </div>
+    ${_orgPayPanel(b, can)}
     <div class="org-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
         <div><h3>Choisir l'offre</h3><p class="org-sub" style="margin:0">Le prix s'entend par siège et par mois. Les comptes en lecture seule sont gratuits.</p></div>
@@ -285,9 +287,13 @@ function _orgAbonnement(body) {
       </div>
       ${can ? `<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
         ${changed ? `<button type="button" class="btn btn-ghost" onclick="_org.draft=null;renderOrganisation('abonnement')">Annuler</button>` : ''}
-        <button type="button" class="btn btn-primary" ${changed ? '' : 'disabled'} onclick="orgSaveBilling()">Appliquer le changement</button></div>`
+        ${stripeNoSub
+          ? `<button type="button" class="btn btn-primary" onclick="orgCheckout()">${esc(_orgT('Payer et activer l’abonnement'))}</button>`
+          : `<button type="button" class="btn btn-primary" ${changed ? '' : 'disabled'} onclick="orgSaveBilling()">Appliquer le changement</button>`}</div>`
         : `<div class="org-note">Seul le propriétaire de l'organisation peut modifier l'abonnement.</div>`}
       ${b.provider === 'manual' ? `<div class="org-note">Le changement s'applique tout de suite ; la facture correspondante vous est adressée par Pear.</div>` : ''}
+      ${b.provider === 'stripe' && b.subscribed && !stripeNoSub ? `<div class="org-note">Le changement s'applique tout de suite sur votre abonnement ; la différence est calculée au prorata sur la prochaine facture.</div>` : ''}
+      ${stripeNoSub ? `<div class="org-note">Paiement sécurisé par Stripe : carte bancaire. Vous recevez une facture à chaque échéance et pouvez résilier à tout moment.</div>` : ''}
     </div>
     <div class="org-card">
       <h3>Historique</h3>
@@ -295,6 +301,7 @@ function _orgAbonnement(body) {
         <span class="what">${[h.plan && `${_orgT('offre')} ${_orgPlanLabel(h.plan[0])} → ${_orgPlanLabel(h.plan[1])}`, h.seats && `${_orgT('sièges')} ${h.seats[0]} → ${h.seats[1]}`, h.interval && `${_orgT('paiement')} ${_orgT(h.interval[0] === 'year' ? 'annuel' : 'mensuel')} → ${_orgT(h.interval[1] === 'year' ? 'annuel' : 'mensuel')}`].filter(Boolean).map(esc).join(' · ')}</span></div></li>`).join('')}</ul>`
         : `<div class="org-empty">Aucun changement pour l'instant.</div>`}
     </div>`;
+  _orgLoadInvoices();
 }
 const _orgPlanLabel = id => ((_org.data.billing.plans.find(p => p.id === id) || {}).label || id);
 
@@ -306,6 +313,60 @@ function _orgDraft(patch) {
   _org.draft = dr;
   _orgAbonnement(document.getElementById('org-body'));
 }
+
+// État du paiement en ligne (Stripe) : actif, en échec, résiliation prévue.
+function _orgPayPanel(b, can) {
+  if (b.provider !== 'stripe') return '';
+  if (!b.subscribed || b.payment_status === 'canceled') {
+    return `<div class="org-card" style="border-color:var(--m3-primary)"><h3>${esc(_orgT(b.payment_status === 'canceled' ? 'Abonnement résilié' : 'Activer l’abonnement'))}</h3>
+      <p class="org-sub" style="margin:0">${esc(_orgT(b.trial ? 'Choisissez votre offre et vos sièges ci-dessous, puis payez par carte : votre espace reste actif sans interruption à la fin de l’essai.' : 'Choisissez votre offre et vos sièges ci-dessous, puis payez par carte pour réactiver votre espace.'))}</p></div>`;
+  }
+  const st = { active: ['Abonnement actif', ''], trialing: ['Abonnement actif', ''], past_due: ['Paiement en échec', 'warn'], unpaid: ['Paiement en échec', 'warn'], incomplete: ['Paiement en attente', 'warn'] }[b.payment_status] || ['Abonnement actif', ''];
+  const end = b.current_period_end ? _orgDate(b.current_period_end) : null;
+  return `<div class="org-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div><h3>${esc(_orgT(st[0]))}</h3><p class="org-sub" style="margin:0${st[1] ? ';color:var(--m3-error,#C2533F)' : ''}">
+        ${b.cancel_at_period_end && end ? `${esc(_orgT('Résiliation prévue le'))} ${esc(end)}` : end ? `${esc(_orgT('Prochaine échéance le'))} ${esc(end)}` : ''}
+        ${st[1] ? ` · ${esc(_orgT('Mettez à jour votre moyen de paiement pour éviter la suspension de l’espace.'))}` : ''}</p></div>
+      ${can ? `<button type="button" class="btn btn-primary" onclick="orgPortal()">${esc(_orgT('Gérer le paiement et les factures'))}</button>` : ''}
+    </div><div id="org-invoices"></div></div>`;
+}
+
+async function _orgLoadInvoices() {
+  const box = document.getElementById('org-invoices');
+  if (!box) return;
+  const list = await fetch('/api/platform/billing/invoices').then(r => (r.ok ? r.json() : [])).catch(() => []);
+  if (!list.length) return;
+  box.innerHTML = `<table class="org-table" style="margin-top:14px"><thead><tr><th>${esc(_orgT('Facture'))}</th><th>${esc(_orgT('Date'))}</th><th>${esc(_orgT('Montant'))}</th><th>${esc(_orgT('Statut'))}</th><th></th></tr></thead><tbody>
+    ${list.map(i => `<tr><td>${esc(i.number || i.id)}</td><td>${esc(_orgDate(i.created))}</td><td>${esc(_orgMoney(i.total, (i.currency || 'eur').toUpperCase()))}</td>
+      <td><span class="org-role">${esc(_orgT({ paid: 'Payée', open: 'À payer', void: 'Annulée', uncollectible: 'Impayée', draft: 'Brouillon' }[i.status] || i.status))}</span></td>
+      <td><div class="org-actions">${i.pdf ? `<a class="btn btn-ghost btn-sm" href="${esc(i.pdf)}" target="_blank" rel="noopener">PDF</a>` : ''}${i.status === 'open' && i.url ? `<a class="btn btn-primary btn-sm" href="${esc(i.url)}" target="_blank" rel="noopener">${esc(_orgT('Payer'))}</a>` : ''}</div></td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+async function orgCheckout() {
+  const dr = _org.draft || {};
+  try {
+    const j = await _orgSend('/api/platform/billing/checkout', 'POST', { plan: dr.plan, seats: dr.seats, interval: dr.interval });
+    location.href = j.url;
+  } catch (e) { toast(e.message, 'error'); }
+}
+async function orgPortal() {
+  try { const j = await _orgSend('/api/platform/billing/portal', 'POST'); location.href = j.url; }
+  catch (e) { toast(e.message, 'error'); }
+}
+
+// Retour de la page de paiement : message, puis l'onglet Abonnement.
+(function () {
+  const m = /[?&]billing=(ok|cancel)\b/.exec(location.search);
+  if (!m) return;
+  try { history.replaceState(null, '', location.pathname + location.hash); } catch (_) {}
+  const go = () => {
+    if (typeof toast === 'function') toast(_orgT(m[1] === 'ok' ? 'Paiement reçu : votre abonnement est en cours d’activation.' : 'Paiement annulé : rien n’a été débité.'), m[1] === 'ok' ? 'success' : 'info');
+    if (_orgPeut() && typeof renderPage === 'function') { renderPage('organisation'); renderOrganisation('abonnement'); }
+  };
+  const wait = () => (window.PearlOrg && window.PearlOrg.pret ? setTimeout(go, 600) : setTimeout(wait, 300));
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wait); else wait();
+})();
 
 async function orgSaveBilling() {
   const dr = _org.draft;

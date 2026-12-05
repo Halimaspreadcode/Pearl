@@ -21,6 +21,7 @@ const tenants = require('./tenants');
 const billing = require('./billing');
 const invites = require('./invites');
 const activity = require('./activity');
+const stripe = require('./stripe');
 
 const router = express.Router();
 const PLATFORM_DIR = path.join(__dirname, '../../public/platform');
@@ -78,6 +79,24 @@ platform.get(/^\/o\/([^/]+)(\/.*)?$/, wrap(async (req, res) => {
   res.redirect(cible + qs);
 }));
 platform.get('/signup', (req, res) => res.sendFile(path.join(PLATFORM_DIR, 'signup.html')));
+platform.get(['/connexion', '/login'], (req, res) => res.sendFile(path.join(PLATFORM_DIR, 'connexion.html')));
+// Connexion depuis le site : email + mot de passe, puis l'espace (ou le
+// choix entre plusieurs) avec un jeton de transfert à usage court.
+platform.post('/api/platform/login', authLimiter, wrap(async (req, res) => {
+  const u = await accounts.provider().signIn(req.body?.email, req.body?.password);
+  if (!u) return res.status(401).json({ error: 'Email ou mot de passe incorrect.' });
+  const mine = (await registry().membershipsOf(u.id)) || [];
+  const spaces = [];
+  for (const m of mine) {
+    const t = await registry().getTenant(m.tenant);
+    if (!t) continue;
+    const tok = accounts.signToken({ uid: u.id, email: u.email, tenant: t.slug, purpose: 'handoff' }, 5 * 60 * 1000);
+    spaces.push({ slug: t.slug, name: (t.branding && t.branding.name) || t.name, logo: (t.branding && t.branding.logo) || null, role: m.role,
+      suspended: t.status === 'suspended', url: tenantUrl(req, t.slug, `/auth/handoff?t=${encodeURIComponent(tok)}`) });
+  }
+  if (!spaces.length) return res.status(404).json({ error: "Ce compte n'est rattaché à aucun espace. Demandez une invitation à votre administrateur." });
+  res.json({ ok: true, spaces });
+}));
 platform.get(['/securite', '/security'], (req, res) => res.sendFile(path.join(PLATFORM_DIR, 'securite.html')));
 platform.get('/api/platform/plans', (req, res) => res.json(billing.PLANS.map(({ id, label, price, desc, features }) => ({ id, label, price, desc, features }))));
 platform.get('/console', (req, res) => res.sendFile(path.join(PLATFORM_DIR, 'console.html')));
@@ -619,12 +638,52 @@ tenantRouter.put('/api/platform/billing', requireOwner, wrap(async (req, res) =>
   const { t, members, inv } = await orgState(req.tenant.slug);
   const r = billing.applyChange(t, members, inv, req.body || {}, req.account.email);
   if (r.changed.length) {
+    // Abonnement payé en ligne : Stripe d'abord (au prorata) ; s'il refuse,
+    // rien ne change dans Pear.
+    const sub = t.billing && t.billing.stripe_subscription;
+    if (sub && stripe.enabled()) await stripe.updateSubscription(sub, { plan: billing.planOf(r.next.plan), seats: r.next.seats, interval: r.next.interval });
     await registry().updateTenant(req.tenant.slug, { billing: r.billing, plan: r.billing.plan });
     tenants.invalidate(req.tenant.slug);
     await activity.log(req.tenant.slug, req.account.email, 'billing.changed', r.entry);
   }
   const t2 = await registry().getTenant(req.tenant.slug);
   res.json({ ok: true, billing: billing.summary(t2, members, inv) });
+}));
+
+// ── Paiement en ligne (Stripe) ──
+// Page de paiement : offre, sièges et rythme choisis dans Organisation ›
+// Abonnement. Au retour, le webhook active l'abonnement.
+tenantRouter.post('/api/platform/billing/checkout', requireOwner, wrap(async (req, res) => {
+  if (!stripe.enabled()) return res.status(503).json({ error: "Le paiement en ligne n'est pas encore activé sur cette plateforme." });
+  const { t, members, inv } = await orgState(req.tenant.slug);
+  if (t.billing && t.billing.stripe_subscription && !['canceled', 'incomplete_expired'].includes(t.billing.payment_status))
+    return res.status(409).json({ error: 'Un abonnement est déjà en place : gérez-le depuis « Gérer le paiement ».' });
+  const b = req.body || {};
+  const plan = billing.planOf(b.plan) || billing.planOf(billing.billingOf(t).plan);
+  const seats = b.seats != null ? Math.floor(Number(b.seats)) : billing.billingOf(t).seats;
+  const used = billing.seatUsage(members, inv).used;
+  if (!Number.isFinite(seats) || seats < Math.max(1, used) || seats > 10000) return res.status(400).json({ error: `Nombre de sièges invalide : au moins ${Math.max(1, used)} (sièges occupés).` });
+  const interval = b.interval === 'year' ? 'year' : 'month';
+  const session = await stripe.createCheckout({
+    tenant: t, plan, seats, interval, email: req.account.email, customer: t.billing && t.billing.stripe_customer,
+    successUrl: tenantUrl(req, t.slug, '/?billing=ok'), cancelUrl: tenantUrl(req, t.slug, '/?billing=cancel'),
+  });
+  await activity.log(t.slug, req.account.email, 'billing.checkout', { plan: plan.id, seats, interval });
+  res.json({ ok: true, url: session.url });
+}));
+
+// Portail client Stripe : carte, factures, résiliation.
+tenantRouter.post('/api/platform/billing/portal', requireOwner, wrap(async (req, res) => {
+  const cus = req.tenant.billing && req.tenant.billing.stripe_customer;
+  if (!cus) return res.status(400).json({ error: "Aucun moyen de paiement enregistré pour l'instant." });
+  const p = await stripe.portal({ customer: cus, returnUrl: tenantUrl(req, req.tenant.slug, '/') });
+  res.json({ ok: true, url: p.url });
+}));
+
+tenantRouter.get('/api/platform/billing/invoices', requireOrgAdmin, wrap(async (req, res) => {
+  const cus = req.tenant.billing && req.tenant.billing.stripe_customer;
+  if (!cus || !stripe.enabled()) return res.json([]);
+  res.json(await stripe.listInvoices(cus));
 }));
 
 // ── Journal d'activité ──

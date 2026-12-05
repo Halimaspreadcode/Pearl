@@ -77,6 +77,9 @@ app.use(tls.hstsEtRedirection);
 
 app.use(corsMiddleware);
 
+// Webhook Stripe : corps brut (signature), donc avant express.json.
+app.use(require('./platform/stripe-webhook'));
+
 app.use(express.json({ limit: '10mb' }));
 
 app.use(requestLog);

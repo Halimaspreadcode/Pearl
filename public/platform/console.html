@@ -346,6 +346,10 @@ function dApercu(b) {
 function dAbonnement(b) {
   const t = C.cur, bi = t.billing;
   b.innerHTML = `
+    <div class="box"><h2>Paiement</h2><p class="sub" style="margin:0">${bi.provider === 'stripe'
+      ? (bi.subscribed ? `${esc(T('Abonnement Stripe'))} · <b>${esc(T({ active: 'actif', trialing: 'actif', past_due: 'paiement en échec', unpaid: 'impayé', canceled: 'résilié', incomplete: 'en attente' }[bi.payment_status] || bi.payment_status || ''))}</b>${bi.current_period_end ? ` · ${esc(T('prochaine échéance'))} ${esc(day(bi.current_period_end))}` : ''}${bi.last_payment ? ` · ${esc(T('dernier paiement'))} ${money(bi.last_payment.amount, (bi.last_payment.currency || 'eur').toUpperCase())}` : ''}`
+        : esc(T("Pas encore d'abonnement payé en ligne. Le propriétaire paie depuis Organisation › Abonnement.")))
+      : esc(T('Paiement en ligne non configuré : facturation manuelle.'))}</p></div>
     <div class="box"><h2>Offre et sièges</h2><p class="sub">${esc(T('Sièges occupés'))} : ${bi.usage.used} (${bi.usage.members} ${esc(T('membres'))} + ${bi.usage.invites} ${esc(T('invitations'))}) · ${bi.free_observers} ${esc(T('en lecture seule (gratuits)'))}</p>
       <div class="grid2">
         <div class="field"><label>Offre</label><select id="b-plan">${bi.plans.map(p => `<option value="${p.id}"${p.id === bi.plan ? ' selected' : ''}>${esc(T(p.label))} · ${money(p.price)}</option>`).join('')}</select></div>

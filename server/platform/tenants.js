@@ -173,10 +173,14 @@ async function forEachTenant(fn) {
 function pageSimple(titre, texte) {
   const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(titre)} · Pear</title><style>body{font-family:system-ui,sans-serif;background:#F6F7F9;color:#1B2430;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}
-main{max-width:440px;background:#fff;border-radius:14px;padding:28px;box-shadow:0 2px 12px rgba(0,0,0,.06)}h1{font-size:20px;margin:0 0 8px}p{margin:0;color:#4A5563;line-height:1.5}
-@media (prefers-color-scheme:dark){body{background:#12161C;color:#E6E9EE}main{background:#1B2129}p{color:#A9B1BC}}</style></head>
-<body><main><h1>${esc(titre)}</h1><p>${esc(texte)}</p></main></body></html>`;
+<script src="/js/core/i18n-fr.js"></script><script src="/js/core/i18n-en.js"></script><script src="/js/core/i18n.js"></script>
+<title>${esc(titre)} · Pear</title><link rel="icon" type="image/svg+xml" href="/img/pear-icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Instrument+Serif&display=swap">
+<style>body{font-family:'Geist',Helvetica,Arial,sans-serif;background:#FBFAF6;color:rgba(0,0,0,.86);display:grid;place-items:center;min-height:100vh;margin:0;padding:24px}
+main{max-width:480px}a.wm{font-family:'Instrument Serif',Georgia,serif;font-size:40px;color:#000;text-decoration:none}
+h1{font-weight:300;font-size:44px;letter-spacing:-.04em;line-height:1.05;margin:10px 0 12px}p{margin:0 0 26px;color:rgba(0,0,0,.6);line-height:1.6;font-size:16px}
+.b{display:inline-flex;align-items:center;height:46px;padding:0 26px;border-radius:999px;background:#000;color:#fff;text-decoration:none;font-weight:500}</style></head>
+<body><main><a class="wm" href="/" translate="no">Pear</a><h1>${esc(titre)}</h1><p>${esc(texte)}</p><a class="b" href="/">Retour à l'accueil</a></main></body></html>`;
 }
 
 module.exports = { ORG_COOKIE, orgCookie, tenantMiddleware, resolveTenant, parseHost, forEachTenant, getTenant, invalidate, isReservedSlug, baseDomain, pageSimple };

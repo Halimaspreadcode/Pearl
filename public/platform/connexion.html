@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/js/core/i18n-fr.js"></script>
+<script src="/js/core/i18n-en.js"></script>
+<script src="/js/core/i18n.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Se connecter · Pear</title>
+<link rel="icon" type="image/svg+xml" href="/img/pear-icon.svg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/img/pear-icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="/platform/site.css">
+</head>
+<body>
+<nav class="pill-nav" aria-label="Navigation principale">
+  <a class="wm" href="/" translate="no">Pear</a>
+  <a class="l opt" href="/#produit">Produit</a>
+  <a class="l opt" href="/#tarifs">Tarifs</a>
+  <a class="l opt" href="/securite">Sécurité</a>
+  <span data-lang-switch></span>
+  <a class="cta" href="/signup">Commencer</a>
+</nav>
+
+<main class="auth">
+  <div class="auth-card">
+    <form id="f" novalidate>
+      <h1>Se connecter</h1>
+      <p class="lead">Avec l'email et le mot de passe de votre compte Pear. Nous vous emmenons directement dans votre espace.</p>
+      <label class="f-label" for="email">Email</label>
+      <input class="f-input" id="email" type="email" autocomplete="username" required>
+      <label class="f-label" for="pw">Mot de passe</label>
+      <input class="f-input" id="pw" type="password" autocomplete="current-password" required>
+      <div class="f-err" id="err" role="alert"></div>
+      <button class="b-black" id="go" type="submit">Se connecter</button>
+      <p class="auth-alt">Pas encore d'espace ? <a href="/signup">Créer mon espace</a></p>
+    </form>
+    <div id="pick" hidden>
+      <h1>Choisir un espace</h1>
+      <p class="lead">Votre compte a accès à plusieurs organisations.</p>
+      <div class="spaces" id="spaces"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const T = s => (window.pearTr ? window.pearTr(s) : s);
+  const ROLE = { owner: 'Propriétaire', admin: 'Administrateur', manager: 'Manager', agent: 'Membre', observer: 'Lecture seule' };
+  $('f').addEventListener('submit', async e => {
+    e.preventDefault(); $('err').textContent = ''; $('go').disabled = true;
+    try {
+      const r = await fetch('/api/platform/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: $('email').value.trim(), password: $('pw').value }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Connexion impossible.');
+      if (j.spaces.length === 1) { location.href = j.spaces[0].url; return; }
+      $('f').hidden = true; $('pick').hidden = false;
+      $('spaces').innerHTML = j.spaces.map(s => `<a class="space" href="${esc(s.url)}">
+        <span class="av">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : esc(String(s.name || '?').charAt(0).toUpperCase())}</span>
+        <span><b>${esc(s.name)}</b><small>${esc(T(ROLE[s.role] || s.role))}${s.suspended ? ' · ' + esc(T('suspendu')) : ''}</small></span><span class="go">→</span></a>`).join('');
+    } catch (er) { $('err').textContent = T(er.message); $('go').disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>
