@@ -22,6 +22,7 @@ const billing = require('./billing');
 const invites = require('./invites');
 const activity = require('./activity');
 const stripe = require('./stripe');
+const assistant = require('./setup-assistant');
 
 const router = express.Router();
 const PLATFORM_DIR = path.join(__dirname, '../../public/platform');
@@ -119,15 +120,29 @@ platform.get('/api/platform/slug', wrap(async (req, res) => {
 
 // Inscription en libre-service : organisation + compte propriétaire, puis
 // transfert de session vers l'espace (le cookie est propre à chaque hôte).
+// Mise en place assistée : la description du client → un réglage proposé
+// par Claude (gardé 24 h côté serveur) ; les besoins non couverts vont au
+// backlog de la console.
+platform.get('/api/platform/setup/status', (req, res) => res.json({ available: assistant.enabled() }));
+platform.post('/api/platform/setup/propose', authLimiter, wrap(async (req, res) => {
+  const r = await assistant.propose({ description: req.body?.description, org_name: req.body?.org_name });
+  res.json(r);
+}));
+
 platform.post('/api/platform/signup', authLimiter, wrap(async (req, res) => {
   if (process.env.PEARL_SIGNUP === 'off') return res.status(403).json({ error: 'Les inscriptions sont fermées.' });
   const b = req.body || {};
+  // Proposition de l'assistant : la copie du serveur fait foi.
+  const rec = await assistant.takeProposal(b.proposal_id);
+  const prop = rec && rec.proposal;
   const r = await provisionTenant({
-    name: b.org_name, slug: b.slug, pack: b.pack, sites: b.sites, modules: b.modules,
+    name: b.org_name, slug: b.slug, pack: (prop && prop.pack) || b.pack, sites: b.sites, modules: (prop && prop.modules) || b.modules,
+    domains: prop ? prop.domains : undefined, home: prop ? assistant.homeFrom(prop) : undefined,
     branding: { primary: b.primary, logo: b.logo, tagline: b.tagline },
     owner: { email: b.email, password: b.password, name: b.full_name },
   });
-  await activity.log(r.tenant.slug, r.owner.email, 'org.created', { pack: r.tenant.pack });
+  await activity.log(r.tenant.slug, r.owner.email, 'org.created', { pack: r.tenant.pack, assisted: !!prop });
+  if (b.proposal_id) await assistant.linkBacklogToTenant(b.proposal_id, r.tenant.slug).catch(() => {});
   const handoff = accounts.signToken({ uid: r.owner.id, email: r.owner.email, tenant: r.tenant.slug, purpose: 'handoff' }, 5 * 60 * 1000);
   res.status(201).json({ ok: true, tenant: publicTenant(r.tenant), url: tenantUrl(req, r.tenant.slug, `/auth/handoff?t=${encodeURIComponent(handoff)}`) });
 }));
@@ -347,6 +362,16 @@ platform.delete('/api/platform/console/tenants/:slug/invites/:id', requirePlatfo
   await invites.revokeInvite(req.params.slug, req.params.id);
   await consoleLog(req, 'invite.revoked', { slug: req.params.slug });
   res.json({ ok: true });
+}));
+
+// ── Backlog : ce que les clients demandent et que Pear ne fait pas encore ──
+platform.get('/api/platform/console/backlog', requirePlatformAdmin, wrap(async (req, res) => {
+  res.json({ items: await assistant.readBacklog(), assistant: assistant.enabled() });
+}));
+platform.patch('/api/platform/console/backlog/:id', requirePlatformAdmin, wrap(async (req, res) => {
+  const it = await assistant.updateBacklog(req.params.id, req.body || {});
+  await consoleLog(req, 'backlog.updated', { need: it.need, status: it.status });
+  res.json({ ok: true, item: it });
 }));
 
 // ── Administrateurs de la plateforme ──

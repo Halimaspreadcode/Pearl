@@ -33,4 +33,4 @@ async function request(url, { method = 'GET', headers = {}, body, timeoutMs = 20
   return { status: r.statusCode, headers: r.headers, text, json };
 }
 
-module.exports = { request };
+module.exports = { request, dispatcher };

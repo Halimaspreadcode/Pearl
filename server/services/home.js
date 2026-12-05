@@ -359,4 +359,12 @@ function deleteEntry(id, date) {
   writeHome(h);
 }
 
-module.exports = { WIDGETS, build, saveLayout, resetLayout, upsertMetric, deleteMetric, addEntries, deleteEntry, periodBounds, ensureHome, readHome };
+// Espace créé avec une proposition (inscription assistée) : indicateurs et
+// disposition de l'organisation posés d'emblée.
+function seedFrom(spec, mods) {
+  const metrics = (spec.metrics || []).map(m => cleanMetric(m));
+  const org_layout = defaultLayout(mods, metrics, spec.layout && spec.layout.length ? spec.layout : null);
+  writeHome({ org_layout, users: {}, metrics, seeded_at: new Date().toISOString(), seeded_by: 'assistant' });
+}
+
+module.exports = { seedFrom, WIDGETS, build, saveLayout, resetLayout, upsertMetric, deleteMetric, addEntries, deleteEntry, periodBounds, ensureHome, readHome };

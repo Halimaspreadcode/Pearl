@@ -1,0 +1,90 @@
+// Mise en place assistée : proposition appliquée à l'inscription, besoins
+// non couverts au backlog de la console, repli sans clé d'API.
+const { useTempDataDir } = require('./helpers/data-dir');
+process.env.MULTI_TENANT = '1';
+process.env.PEARL_TENANT_URLS = 'path';
+process.env.PEARL_BASE_DOMAIN = 'pear-demo.vercel.app';
+process.env.PEARL_SESSION_SECRET = 'test';
+process.env.AUTH_PROVIDER = 'local';
+process.env.PEARL_SETUP_CODE = 'CODE-AI-1';
+delete process.env.ANTHROPIC_API_KEY;
+delete process.env.ANTHROPIC_AUTH_TOKEN;
+delete process.env.STORE;
+useTempDataDir({});
+
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { createApp } = require('../server/app');
+const { registry } = require('../server/core/backend');
+const assistant = require('../server/platform/setup-assistant');
+
+let srv, base;
+const post = (url, body, cookie = '') => fetch(`${base}${url}`, { method: 'POST', headers: { 'Content-Type': 'application/json', cookie }, body: JSON.stringify(body) });
+const cookiesOf = r => r.headers.getSetCookie().map(c => c.split(';')[0]).join('; ');
+
+before(async () => {
+  const app = createApp();
+  await new Promise(r => { srv = app.listen(0, '127.0.0.1', r); });
+  base = `http://127.0.0.1:${srv.address().port}`;
+});
+after(() => srv.close());
+
+test('nettoyage : seul ce que Pear sait faire est retenu', () => {
+  const p = assistant._clean({ summary: 'ok', org_name: 'X', pack: 'inconnu', modules: ['reporting', 'nimporte'], sites: [{ code: 'ly-on', name: 'Lyon' }, { code: 'A', name: 'trop court' }],
+    domains: ['A', 'B'], metrics: [{ label: 'CA', format: 'currency', unit: '€', agg: 'sum', freq: 'week', target: 1000, better: 'up' }],
+    dashboard: ['metric', 'tickets', 'n-existe-pas'], unsupported: [{ need: 'Caisse', detail: 'Relier la caisse' }] });
+  assert.equal(p.pack, 'generic');
+  assert.ok(p.modules.includes('tickets'), 'dépendance de « Rapports » ajoutée');
+  assert.ok(!p.modules.includes('nimporte'));
+  assert.deepEqual(p.sites.map(s => s.code), ['LYON']);
+  assert.deepEqual(p.dashboard, ['metric', 'tickets']);
+});
+
+test('sans clé : l’inscription continue, la description va au backlog', async () => {
+  const r = await (await post('/api/platform/setup/propose', { description: 'Nous gérons 3 hôtels et voulons suivre le taux d’occupation.' })).json();
+  assert.equal(r.available, false);
+  const b = await assistant.readBacklog();
+  assert.equal(b[0].kind, 'description');
+  assert.match(b[0].detail, /hôtels/);
+});
+
+test('proposition appliquée à l’inscription ; besoins rattachés à l’espace', async () => {
+  const proposal = assistant._clean({ summary: 'Réseau de boutiques.', org_name: 'Boulangeries Martin', pack: 'retail-network', modules: ['tickets', 'planning', 'absences'],
+    sites: [{ code: 'LYON', name: 'Lyon' }, { code: 'BRON', name: 'Bron' }], domains: ['Qualité', 'Accueil'],
+    metrics: [{ label: 'CA hebdomadaire', format: 'currency', unit: '€', agg: 'sum', freq: 'week', target: 18000, better: 'up' }],
+    dashboard: ['metric', 'team-today', 'tickets'], unsupported: [{ need: 'Connexion à la caisse', detail: 'Relier Lightspeed' }] });
+  await registry().setSetting('setup_proposal:prop-test-1', { proposal, description: 'd', at: new Date().toISOString(), expires: Date.now() + 60000 });
+  const list = await assistant.readBacklog();
+  await registry().setSetting('backlog', [{ id: 'b1', at: new Date().toISOString(), kind: 'need', need: 'Connexion à la caisse', detail: 'Relier Lightspeed', proposal_id: 'prop-test-1', tenant: null, status: 'new' }, ...list]);
+
+  const r = await post('/api/platform/signup', { org_name: 'Boulangeries Martin', slug: 'martin', pack: 'generic', sites: proposal.sites,
+    email: 'own@martin.test', password: 'motdepasse-martin', proposal_id: 'prop-test-1' });
+  assert.equal(r.status, 201);
+  const t = await registry().getTenant('martin');
+  assert.equal(t.pack, 'retail-network');
+  assert.ok(t.modules.includes('absences') && !t.modules.includes('academy'));
+  assert.equal(await registry().getSetting('setup_proposal:prop-test-1'), null, 'proposition consommée');
+
+  const org = cookiesOf(await fetch(`${base}/o/martin`, { redirect: 'manual' }));
+  const lr = await fetch(`${base}/api/team/account-login`, { method: 'POST', headers: { 'Content-Type': 'application/json', cookie: org }, body: JSON.stringify({ email: 'own@martin.test', password: 'motdepasse-martin' }) });
+  const cookie = `${org}; ${cookiesOf(lr)}`;
+  const h = await (await fetch(`${base}/api/home`, { headers: { cookie } })).json();
+  assert.equal(h.metrics[0].label, 'CA hebdomadaire');
+  assert.equal(h.metrics[0].target, 18000);
+  assert.equal(h.source, 'org');
+  assert.deepEqual(h.layout.map(x => x.w), ['metric', 'team-today', 'tickets']);
+  const cfg = await (await fetch(`${base}/api/config`, { headers: { cookie } })).json();
+  assert.deepEqual(cfg.domains, ['Qualité', 'Accueil']);
+  const b = (await assistant.readBacklog()).find(x => x.id === 'b1');
+  assert.equal(b.tenant, 'martin');
+});
+
+test('console : backlog lisible et statut modifiable', async () => {
+  const ok = await post('/api/platform/console/setup', { code: 'CODE-AI-1', email: 'root@pear.test', password: 'motdepasse-root' });
+  const cookie = cookiesOf(ok);
+  const j = await (await fetch(`${base}/api/platform/console/backlog`, { headers: { cookie } })).json();
+  assert.equal(j.assistant, false);
+  assert.ok(j.items.some(i => i.need === 'Connexion à la caisse'));
+  const r = await fetch(`${base}/api/platform/console/backlog/b1`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', cookie }, body: JSON.stringify({ status: 'planned' }) });
+  assert.equal((await r.json()).item.status, 'planned');
+});

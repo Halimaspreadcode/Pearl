@@ -27,9 +27,30 @@
 
     <form class="ob-stage" id="f" novalidate autocomplete="on">
 
-      <!-- 1. Nom -->
-      <section class="ob-step on" data-step="1">
+      <!-- 0. Décrire son activité (mise en place assistée par Claude) -->
+      <section class="ob-step on" data-step="0">
         <span class="ob-k">Bienvenue</span>
+        <h1 class="ob-q">Parlez-nous de votre activité</h1>
+        <p class="ob-h">Votre métier, vos équipes, vos sites, ce que vous voulez suivre. Claude prépare votre espace sur mesure en quelques secondes.</p>
+        <textarea class="ob-big ob-desc" id="desc" rows="5" maxlength="2000" placeholder="Ex. Nous sommes 4 boulangeries à Lyon, 30 employés. Nous voulons suivre le chiffre d'affaires par boutique, les plannings, les absences et les réclamations clients."></textarea>
+        <div class="ob-ideas" id="ideas"></div>
+        <div class="ob-err" id="err0" role="alert"></div>
+        <div class="ob-actions"><button class="btn primary" type="submit" id="ai-go">Préparer mon espace</button><button class="ob-back" type="button" id="ai-skip">Je préfère tout régler moi-même</button></div>
+        <div class="ob-thinking" id="thinking" hidden><i></i><i></i><i></i><span>Claude prépare votre espace…</span></div>
+      </section>
+
+      <!-- 0b. Proposition -->
+      <section class="ob-step" data-step="6">
+        <span class="ob-k">Proposition</span>
+        <h1 class="ob-q">Voici votre espace</h1>
+        <p class="ob-h" id="pr-summary"></p>
+        <div class="ob-prop" id="prop"></div>
+        <div class="ob-actions"><button class="btn primary" type="button" id="pr-ok">C'est parfait, continuer</button><button class="ob-back" type="button" id="pr-redo">Modifier ma description</button></div>
+      </section>
+
+      <!-- 1. Nom -->
+      <section class="ob-step" data-step="1">
+        <span class="ob-k">Votre espace</span>
         <h1 class="ob-q">Comment s'appelle votre équipe ?</h1>
         <p class="ob-h">Le nom de votre entreprise ou de votre service. Il apparaîtra partout.</p>
         <input class="ob-big" id="org" maxlength="80" placeholder="Acme Services" autocomplete="organization" aria-label="Nom de l'équipe">
@@ -113,7 +134,7 @@ const PACK_ICON = {
 };
 const PACK_COLOR = { generic: '#93AFCB', 'support-it': '#9EE6D5', 'call-center': '#F2A65A', 'field-maintenance': '#6DD58C', 'retail-network': '#C4A7E7' };
 const MOD_LABEL = { core: 'Socle', tickets: 'Tickets', planning: 'Planning', absences: 'Absences', objectives: 'Objectifs', academy: 'Formation', reporting: 'Rapports', mailing: 'Diffusion', ai: 'Assistant IA', ideas: 'Idées' };
-const S = { step: 1, packs: [], pack: null, color: COLORS[0], sites: [], slugTouched: false, slugOk: false, sitesTouched: false };
+const S = { step: 0, prop: null, propId: null, packs: [], pack: null, color: COLORS[0], sites: [], slugTouched: false, slugOk: false, sitesTouched: false };
 
 const slugify = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
 function siteCode(name) {
@@ -130,13 +151,17 @@ function go(n, back) {
     const on = Number(el.dataset.step) === n;
     el.classList.toggle('on', on); el.classList.toggle('back', !!back && on);
   });
-  $('bar').style.width = `${Math.min(4, n) * 25}%`;
-  $('step-of').textContent = n <= 4 ? `${n} sur 4` : '';
-  const focus = { 1: 'org', 3: 'site-in', 4: 'email' }[n];
+  $('bar').style.width = n === 0 ? '4%' : n === 6 ? '12%' : `${Math.min(4, n) * 25}%`;
+  $('step-of').textContent = n >= 1 && n <= 4 ? `${n} sur 4` : '';
+  const focus = { 0: 'desc', 1: 'org', 3: 'site-in', 4: 'email' }[n];
   if (focus) setTimeout(() => $(focus).focus(), 60);
   if (n === 2) setTimeout(() => { const b = document.querySelector('.ob-pack.on') || document.querySelector('.ob-pack'); if (b) b.focus(); }, 60);
 }
-document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => go(S.step - 1, true)));
+document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => {
+  // Avec une proposition, l'étape « métier » est déjà réglée : on la saute.
+  const prev = S.step === 3 && S.prop ? 1 : S.step === 1 ? (S.prop ? 6 : 0) : S.step - 1;
+  go(prev, true);
+}));
 
 // ── Aperçu en direct ──
 function preview() {
@@ -148,7 +173,12 @@ function preview() {
   $('pv-sites').innerHTML = S.sites.slice(0, 3).map(s => `<span><b></b>${esc(s.code)}</span>`).join('') + (S.sites.length > 3 ? `<span>+${S.sites.length - 3}</span>` : '');
   const p = S.packs.find(x => x.id === S.pack);
   $('pv-pack').textContent = p ? `Modules · ${p.label}` : 'Modules';
-  $('pv-mods').innerHTML = (p ? p.modules : ['core', 'tickets', 'planning', 'reporting']).map(m => `<span>${esc(MOD_LABEL[m] || m)}</span>`).join('');
+  const mods = S.prop ? S.prop.modules : (p ? p.modules : ['core', 'tickets', 'planning', 'reporting']);
+  $('pv-mods').innerHTML = mods.map(m => `<span>${esc(MOD_LABEL[m] || m)}</span>`).join('');
+  if (S.prop && S.prop.metrics.length) {
+    const k = S.prop.metrics.slice(0, 2).map(m => `<div class="pv-kpi"><small>${esc(m.label)}</small><strong>—</strong></div>`).join('');
+    document.querySelector('.pv-kpis').innerHTML = k + `<div class="pv-kpi"><small>${esc((window.pearTr || String)('Équipe'))}</small><strong>1</strong></div>`;
+  }
 }
 
 // ── Étape 1 : nom, adresse, couleur ──
@@ -223,13 +253,14 @@ $('password').addEventListener('input', () => {
 // ── Envoi (Entrée à chaque étape) ──
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
+  if (S.step === 0) return proposeSetup();
   if (S.step === 1) {
     if ($('org').value.trim().length < 2) { $('err1').textContent = 'Indiquez le nom de votre équipe.'; return; }
     $('slug').value = slugify($('slug').value || $('org').value);
     const j = await fetch(`/api/platform/slug?slug=${encodeURIComponent($('slug').value)}`).then(r => r.json()).catch(() => ({}));
     S.slugOk = j.valid && j.available;
     if (!S.slugOk) { $('err1').textContent = j.valid ? 'Cette adresse est déjà prise : modifiez-la.' : 'Adresse invalide : lettres, chiffres et tirets.'; $('slug-row').classList.add('on'); return; }
-    return go(2);
+    return go(S.prop ? 3 : 2);
   }
   if (S.step === 3) {
     addSite();
@@ -244,7 +275,7 @@ $('f').addEventListener('submit', async e => {
     try {
       const r = await fetch('/api/platform/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         org_name: $('org').value.trim(), slug: $('slug').value.trim(), pack: S.pack || 'generic', primary: S.color,
-        sites: S.sites, email, password, full_name: $('name').value.trim(),
+        sites: S.sites, email, password, full_name: $('name').value.trim(), proposal_id: S.prop ? S.propId : undefined,
       }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'Création impossible pour le moment.');
@@ -257,6 +288,69 @@ $('f').addEventListener('submit', async e => {
   }
 });
 
+
+// ── Étape 0 : mise en place assistée (Claude) ──
+const T = s => (window.pearTr ? window.pearTr(s) : s);
+const IDEAS = [
+  "Réseau de 5 agences immobilières, 40 conseillers. Suivre les mandats signés, le chiffre d'affaires par agence et les absences.",
+  "Centre de contact de 60 conseillers sur 2 plateaux. Suivre les appels traités, la satisfaction, les plannings et les formations.",
+  "Société de maintenance, 25 techniciens. Suivre les interventions, les délais, les astreintes et le chiffre d'affaires mensuel.",
+];
+$('ideas').innerHTML = IDEAS.map((t, i) => `<button type="button" data-i="${i}">${esc(t.split('.')[0])}</button>`).join('');
+$('ideas').querySelectorAll('button').forEach(b => b.onclick = () => { $('desc').value = IDEAS[Number(b.dataset.i)]; $('desc').focus(); });
+$('desc').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); proposeSetup(); } });
+$('ai-skip').onclick = () => { S.prop = null; go(1); };
+$('pr-redo').onclick = () => go(0, true);
+$('pr-ok').onclick = () => go(1);
+
+async function proposeSetup() {
+  const description = $('desc').value.trim();
+  if (description.length < 15) { $('err0').textContent = T('Décrivez votre activité en une ou deux phrases.'); return; }
+  $('err0').textContent = ''; $('ai-go').disabled = true; $('thinking').hidden = false;
+  try {
+    const r = await fetch('/api/platform/setup/propose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Erreur');
+    if (!j.available) {
+      // Assistant indisponible : on continue normalement, la description est notée.
+      S.prop = null; $('thinking').hidden = true; $('ai-go').disabled = false;
+      $('err0').textContent = ''; go(1);
+      return;
+    }
+    S.prop = j.proposal; S.propId = j.id;
+    applyProposal(); renderProposal(); go(6);
+  } catch (er) { $('err0').textContent = T(er.message); }
+  finally { $('thinking').hidden = true; $('ai-go').disabled = false; }
+}
+
+function applyProposal() {
+  const p = S.prop;
+  S.pack = p.pack;
+  if (p.sites.length) { S.sites = p.sites.map(x => ({ code: x.code, name: x.name })); S.sitesTouched = true; }
+  if (p.org_name && !$('org').value.trim()) { $('org').value = p.org_name; if (!S.slugTouched) { $('slug').value = slugify(p.org_name); checkSlug(); } }
+  renderPacks(); renderChips(); preview();
+}
+
+function renderProposal() {
+  const p = S.prop;
+  const chips = (arr, f = x => x) => `<div class="ob-pchips">${arr.map(x => `<span>${esc(T(f(x)))}</span>`).join('')}</div>`;
+  const WL = { metric: 'Indicateur', 'metric-trend': 'Évolution d’un indicateur', 'metrics-table': 'Tous les indicateurs', 'team-today': 'Équipe aujourd’hui', absences: 'Absences',
+    'upcoming-absences': 'Absences à venir', tasks: 'Tâches de l’équipe', 'team-performance': 'Performance par personne', training: 'Formation', tickets: 'Demandes et tickets',
+    'tickets-detail': 'Détail des tickets', note: 'Note', shortcuts: 'Raccourcis' };
+  const fmt = m => m.target != null ? `${m.label} · ${T('cible')} ${new Intl.NumberFormat(globalThis.PEAR_LOCALE || 'fr-FR').format(m.target)}${m.unit ? ' ' + m.unit : ''}` : m.label;
+  $('pr-summary').textContent = p.summary;
+  $('prop').innerHTML = `
+    <div class="ob-pblock"><small>${esc(T('Modules'))}</small>${chips(p.modules.filter(m => m !== 'core'), m => MOD_LABEL[m] || m)}</div>
+    ${p.sites.length ? `<div class="ob-pblock"><small>${esc(T('Sites'))}</small>${chips(p.sites, x => x.name)}</div>` : ''}
+    ${p.metrics.length ? `<div class="ob-pblock"><small>${esc(T('Indicateurs suivis'))}</small>${chips(p.metrics, fmt)}</div>` : ''}
+    ${p.domains.length ? `<div class="ob-pblock"><small>${esc(T('Catégories de demandes'))}</small>${chips(p.domains)}</div>` : ''}
+    ${p.dashboard.length ? `<div class="ob-pblock"><small>${esc(T('Tableau de bord'))}</small>${chips(p.dashboard, w => WL[w] || w)}</div>` : ''}
+    ${p.unsupported.length ? `<div class="ob-pblock ob-later"><small>${esc(T('Pas encore dans Pear'))}</small>
+      <ul>${p.unsupported.map(u => `<li><b>${esc(u.need)}</b></li>`).join('')}</ul>
+      <p>${esc(T('Noté pour notre équipe : nous vous préviendrons quand ce sera disponible.'))}</p></div>` : ''}
+    <p class="ob-legal">${esc(T('Tout reste modifiable ensuite dans votre espace.'))}</p>`;
+}
+
 // ── Démarrage ──
 fetch('/api/platform/packs').then(r => r.json()).then(list => {
   S.packs = list;
@@ -265,7 +359,8 @@ fetch('/api/platform/packs').then(r => r.json()).then(list => {
   renderPacks(); renderChips(); preview();
 });
 preview();
-setTimeout(() => $('org').focus(), 80);
+setTimeout(() => $('desc').focus(), 80);
+S.step = 0; go(0);
 </script>
 </body>
 </html>

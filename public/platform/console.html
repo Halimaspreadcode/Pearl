@@ -114,6 +114,7 @@
     <a class="brand" href="/" data-logo>Pear <span style="color:var(--mute);font-weight:600">Console</span></a>
     <button class="c-nav on" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Vue d'ensemble</button>
     <button class="c-nav" data-view="tenants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>Organisations<span class="c-badge" id="nb-tenants">0</span></button>
+    <button class="c-nav" data-view="backlog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Backlog<span class="c-badge" id="nb-backlog" hidden>0</span></button>
     <button class="c-nav" data-view="admins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>Administrateurs</button>
     <button class="c-nav" data-view="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Journal</button>
     <div class="c-side-foot">
@@ -148,7 +149,7 @@ const roleL = r => (ROLES.find(x => x[0] === r) || [r, r])[1];
 const ACTIONS = {
   'auth.login': 'Connexion', 'tenant.created': 'Organisation créée', 'tenant.updated': 'Organisation modifiée', 'tenant.deleted': 'Organisation supprimée',
   'member.role': 'Rôle modifié', 'member.removed': 'Membre retiré', 'member.password_reset': 'Mot de passe réinitialisé', 'invite.sent': 'Invitation envoyée',
-  'invite.revoked': 'Invitation révoquée', 'admin.added': 'Administrateur ajouté', 'admin.removed': 'Administrateur retiré', 'org.created': "Création de l'espace",
+  'invite.revoked': 'Invitation révoquée', 'backlog.updated': 'Backlog mis à jour', 'admin.added': 'Administrateur ajouté', 'admin.removed': 'Administrateur retiré', 'org.created': "Création de l'espace",
   'org.branding': 'Marque modifiée', 'org.modules': 'Modules modifiés', 'member.added': 'Membre ajouté', 'invite.accepted': 'Invitation acceptée',
   'invite.renewed': 'Invitation renouvelée', 'billing.changed': 'Abonnement modifié',
 };
@@ -164,7 +165,7 @@ async function start() {
     [C.mods, C.packs] = await Promise.all([api('/api/platform/modules'), api('/api/platform/packs')]);
     await refresh();
     const h = (location.hash || '').slice(1);
-    go(['overview', 'tenants', 'admins', 'activity'].includes(h) ? h : 'overview');
+    go(['overview', 'tenants', 'backlog', 'admins', 'activity'].includes(h) ? h : 'overview');
   } catch (e) {
     $('app').hidden = true; $('auth').hidden = false;
     const st = await api('/api/platform/console/setup').catch(() => ({ open: false }));
@@ -188,13 +189,15 @@ document.addEventListener('DOMContentLoaded', syncTheme);
 document.querySelectorAll('.c-nav').forEach(b => b.onclick = () => go(b.dataset.view));
 
 async function refresh() {
-  [C.tenants, C.stats] = await Promise.all([api('/api/platform/console/tenants'), api('/api/platform/console/stats')]);
+  [C.tenants, C.stats, C.backlog] = await Promise.all([api('/api/platform/console/tenants'), api('/api/platform/console/stats'), api('/api/platform/console/backlog').catch(() => ({ items: [] }))]);
   $('nb-tenants').textContent = C.tenants.length;
+  const fresh = (C.backlog.items || []).filter(i => i.status === 'new').length;
+  $('nb-backlog').textContent = fresh; $('nb-backlog').hidden = !fresh;
 }
 function go(v) {
   C.view = v; history.replaceState(null, '', '#' + v);
   document.querySelectorAll('.c-nav').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  ({ overview, tenants: tenantsView, admins: adminsView, activity: activityView })[v]();
+  ({ overview, tenants: tenantsView, backlog: backlogView, admins: adminsView, activity: activityView })[v]();
 }
 
 // ── Vue d'ensemble ──
@@ -473,6 +476,42 @@ function newTenant() {
       await refresh(); if (C.view !== 'admins' && C.view !== 'activity') go(C.view);
     } catch (e) { $('n-err').textContent = e.message; }
   };
+}
+
+
+// ── Backlog : besoins exprimés à l'inscription et non couverts par Pear ──
+const BSTAT = { new: 'Nouveau', planned: 'Prévu', done: 'Livré', declined: 'Écarté' };
+async function backlogView() {
+  try { C.backlog = await api('/api/platform/console/backlog'); } catch (e) { return toastErr(e); }
+  const items = C.backlog.items || [];
+  const f = C.bFilter || '';
+  const groups = {};
+  for (const i of items.filter(i => i.kind === 'need')) {
+    const k = i.need.toLowerCase().replace(/\s+/g, ' ').trim();
+    (groups[k] = groups[k] || { need: i.need, n: 0, orgs: new Set() }).n++;
+    groups[k].orgs.add(i.tenant || i.org_name || '—');
+  }
+  const top = Object.values(groups).sort((a, b) => b.n - a.n).slice(0, 8);
+  const shown = items.filter(i => !f || i.status === f);
+  $('view').innerHTML = `
+    <div class="c-head"><div><h1>Backlog</h1><p>${esc(T('Ce que les clients demandent à l’inscription et que Pear ne fait pas encore.'))}</p></div>
+      <span class="pill ${C.backlog.assistant ? 'active' : 'suspended'}">${esc(T(C.backlog.assistant ? 'Assistant actif' : 'Assistant non configuré (ANTHROPIC_API_KEY)'))}</span></div>
+    <div class="box"><h2>Les plus demandés</h2>
+      ${top.length ? `<table class="t"><tbody>${top.map(g => `<tr><td><b>${esc(g.need)}</b><small>${esc([...g.orgs].slice(0, 4).join(', '))}</small></td><td class="num">${g.n} ${esc(T(g.n > 1 ? 'demandes' : 'demande'))}</td></tr>`).join('')}</tbody></table>` : `<div class="empty">${esc(T("Rien pour l'instant."))}</div>`}</div>
+    <div class="box">
+      <div class="toolbar"><select id="b-f"><option value="">${esc(T('Tous les statuts'))}</option>${Object.keys(BSTAT).map(k => `<option value="${k}"${f === k ? ' selected' : ''}>${esc(T(BSTAT[k]))}</option>`).join('')}</select></div>
+      ${shown.length ? `<table class="t"><thead><tr><th>Besoin</th><th>Organisation</th><th>Date</th><th>Statut</th></tr></thead><tbody>
+        ${shown.map(i => `<tr><td><b>${esc(i.need)}</b><small>${esc(i.detail || '')}</small>${i.description && i.kind === 'need' ? `<details style="margin-top:4px"><summary class="hint" style="cursor:pointer">${esc(T('Description du client'))}</summary><p class="note">${esc(i.description)}</p></details>` : ''}</td>
+          <td>${i.tenant ? `<a href="#" data-slug2="${esc(i.tenant)}">${esc(i.tenant)}</a>` : esc(i.org_name || T('Inscription non terminée'))}</td>
+          <td>${esc(when(i.at))}</td>
+          <td><select data-bid="${esc(i.id)}" style="height:36px;font-size:13px">${Object.keys(BSTAT).map(k => `<option value="${k}"${i.status === k ? ' selected' : ''}>${esc(T(BSTAT[k]))}</option>`).join('')}</select></td></tr>`).join('')}
+      </tbody></table>` : `<div class="empty">${esc(T("Rien pour l'instant."))}</div>`}
+    </div>`;
+  $('b-f').onchange = e => { C.bFilter = e.target.value; backlogView(); };
+  document.querySelectorAll('[data-bid]').forEach(x => x.onchange = async () => {
+    try { await api(`/api/platform/console/backlog/${x.dataset.bid}`, 'PATCH', { status: x.value }); flash('Statut mis à jour'); await refresh(); } catch (e) { toastErr(e); }
+  });
+  document.querySelectorAll('[data-slug2]').forEach(a => a.onclick = e => { e.preventDefault(); openTenant(a.dataset.slug2); });
 }
 
 // ── Administrateurs ──

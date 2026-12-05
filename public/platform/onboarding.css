@@ -149,3 +149,24 @@ body.ob { min-height: 100vh; }
 .pv-kpi strong { color: #000; }
 .pv-mods span { background: #F6F5F0; color: rgba(0,0,0,.7); font-weight: 500; }
 .pv-cap { color: rgba(255,255,255,.92); font-family: 'Instrument Serif', Georgia, serif; font-size: 22px; font-weight: 400; text-shadow: 0 1px 12px rgba(60,70,10,.3); }
+
+/* ── Mise en place assistée ── */
+.ob-desc { height: auto !important; min-height: 140px; padding: 16px 18px !important; font-size: 17px !important; line-height: 1.5; resize: vertical; font-family: inherit; }
+.ob-ideas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ob-ideas button { border: 1px solid rgba(0,0,0,.12); background: #fff; border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 13px; color: rgba(0,0,0,.65); cursor: pointer; text-align: left; }
+.ob-ideas button:hover { border-color: #000; color: #000; }
+.ob-thinking { display: flex; align-items: center; gap: 6px; margin-top: 18px; font-size: 14px; color: rgba(0,0,0,.6); }
+.ob-thinking i { width: 7px; height: 7px; border-radius: 50%; background: #7E9A35; animation: obDot 1s ease-in-out infinite; }
+.ob-thinking i:nth-child(2) { background: #E3BD3A; animation-delay: .15s; } .ob-thinking i:nth-child(3) { background: #E0843A; animation-delay: .3s; }
+.ob-thinking span { margin-left: 6px; }
+@keyframes obDot { 50% { transform: translateY(-5px); opacity: .5; } }
+.ob-prop { display: flex; flex-direction: column; gap: 14px; margin: 6px 0 4px; max-height: 52vh; overflow-y: auto; padding-right: 4px; }
+.ob-pblock small { display: block; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: rgba(0,0,0,.45); margin-bottom: 7px; }
+.ob-pchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ob-pchips span { font-size: 13.5px; padding: 6px 11px; border-radius: 999px; background: #fff; border: 1px solid rgba(0,0,0,.1); }
+.ob-later { border: 1px dashed rgba(0,0,0,.18); border-radius: 12px; padding: 12px 14px; }
+.ob-later ul { margin: 0; padding-left: 18px; font-size: 14px; } .ob-later p { margin: 8px 0 0; font-size: 13px; color: rgba(0,0,0,.55); }
+.ob-step[data-step="6"] .ob-q { font-size: clamp(30px, 3.4vw, 42px); }
+.ob-step[data-step="6"] .ob-h { font-size: 15px; margin-bottom: 14px; }
+.ob-step[data-step="6"] .ob-prop { max-height: 40vh; }
+.ob-step[data-step="6"] .ob-actions { margin-top: 18px; }
