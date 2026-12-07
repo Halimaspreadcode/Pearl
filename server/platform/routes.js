@@ -131,7 +131,7 @@ platform.get('/api/platform/slug', wrap(async (req, res) => {
 // backlog de la console.
 platform.get('/api/platform/setup/status', (req, res) => res.json({ available: assistant.enabled() }));
 platform.post('/api/platform/setup/propose', authLimiter, wrap(async (req, res) => {
-  const r = await assistant.propose({ description: req.body?.description, org_name: req.body?.org_name });
+  const r = await assistant.propose({ description: req.body?.description, org_name: req.body?.org_name, answers: req.body?.answers });
   res.json(r);
 }));
 
@@ -140,7 +140,8 @@ platform.post('/api/platform/signup', authLimiter, wrap(async (req, res) => {
   const b = req.body || {};
   // Proposition de l'assistant : la copie du serveur fait foi.
   const rec = await assistant.takeProposal(b.proposal_id);
-  const prop = rec && rec.proposal;
+  // Le client a pu cocher / décocher des modules proposés : validés côté serveur.
+  const prop = rec && rec.proposal && assistant.withModules(rec.proposal, b.modules);
   const r = await provisionTenant({
     name: b.org_name, slug: b.slug, pack: (prop && prop.pack) || b.pack, sites: b.sites, modules: (prop && prop.modules) || b.modules,
     domains: prop ? prop.domains : undefined, home: prop ? assistant.homeFrom(prop) : undefined,

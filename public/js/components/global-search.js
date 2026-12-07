@@ -1,6 +1,6 @@
 // ── BARRE DE COMMANDE (recherche globale) ─────────────────────
 // Un seul champ, dans la barre du haut, pour tout trouver et tout faire :
-//   · tickets SN et CI (numéro, titre, FO, BO, domaine, commentaires…) ;
+//   · tickets, si le module est activé (numéro, titre, responsable…) ;
 //   · pages du menu, actions (nouveau ticket, thème, périmètre…) ;
 //   · personnes (FO, Back Office) et observations.
 //
@@ -25,6 +25,9 @@
   const escH = s => (typeof esc === 'function' ? esc(String(s == null ? '' : s)) : String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
   const CLOS = t => t.status === 'Resolved' || t.status === 'Closed';
   const breached = t => !CLOS(t) && t.sla_status !== 'On Hold' && typeof t.time_left_ms === 'number' && t.time_left_ms < 0;
+  const T = x => (window.pearTr ? window.pearTr(x) : x);
+  // Les tickets ne sont proposés que si le module est activé pour l'organisation.
+  const ticketsOn = () => (typeof window.pearlModuleOn !== 'function' || window.pearlModuleOn('tickets')) && typeof siteCodes === 'function';
   const me = () => (window.TeamIdentity && TeamIdentity.user && TeamIdentity.user.name) || (typeof currentUser !== 'undefined' && currentUser && currentUser.name) || '';
 
   // ── Icônes (traits fins, 16 px) ──
@@ -87,6 +90,7 @@
   // ── Tickets : filtres puis pertinence ──
   function tickets(r) {
     const f = r.f, out = [];
+    if (!ticketsOn()) return out;
     siteCodes().map(c => c.toLowerCase()).forEach(site => {
       if (f.site && f.site !== site) return;
       ticketsOf(site).forEach(t => {
@@ -139,15 +143,20 @@
   function actions() {
     const A = [];
     const add = (label, sub, mots, run, ok = true) => { if (ok) A.push({ label, sub, mots, run }); };
-    siteList().forEach(s => add(`Nouveau ticket ${s.code}`, `Créer un ticket sur le site ${siteName(s.code)}`, `creer ajouter new ticket incident ${s.code} ${s.name} ${s.city}`.toLowerCase(), () => openNewTicket(s.code.toLowerCase()), typeof openNewTicket === 'function'));
-    add('Périmètre : Global', 'Voir SN et CI ensemble', 'global tous pays perimetre', () => setActiveCountry('ALL'), typeof setActiveCountry === 'function');
-    siteList().forEach(s => add(`Périmètre : ${siteLabel(s.code)}`, `Ne voir que ${siteName(s.code)}`, `${s.code} ${s.name} ${s.city} ${s.country} site perimetre`.toLowerCase(), () => setActiveCountry(s.code), typeof setActiveCountry === 'function'));
-    add('Changer de thème', 'Clair ou sombre', 'theme sombre clair dark light nuit', () => toggleTheme(), typeof toggleTheme === 'function');
+    const sites = ticketsOn() && typeof siteList === 'function' ? siteList() : [];
+    // Un seul « Nouveau ticket » (sur le site actif) ; les sites restent trouvables en tapant leur nom.
+    if (sites.length) add(T('Nouveau ticket'), T('Créer un ticket'), 'creer ajouter new ticket demande', () => openNewTicket(typeof activeSiteKey === 'function' ? activeSiteKey() : sites[0].code.toLowerCase()), typeof openNewTicket === 'function');
+    if (sites.length > 1) {
+      sites.forEach(s => add(`${T('Nouveau ticket')} · ${s.name || s.code}`, `${T('Créer un ticket sur le site')} ${s.name || s.code}`, `creer ajouter new ticket ${s.code} ${s.name} ${s.city}`.toLowerCase(), () => openNewTicket(s.code.toLowerCase()), typeof openNewTicket === 'function'));
+      add(T('Périmètre : tous les sites'), T('Voir tous les sites ensemble'), 'global tous sites perimetre', () => setActiveCountry('ALL'), typeof setActiveCountry === 'function');
+      sites.forEach(s => add(`${T('Périmètre')} : ${s.name || s.code}`, `${T('Ne voir que')} ${s.name || s.code}`, `${s.code} ${s.name} ${s.city} ${s.country} site perimetre`.toLowerCase(), () => setActiveCountry(s.code), typeof setActiveCountry === 'function'));
+    }
+    add(T('Changer de thème'), T('Clair ou sombre'), 'theme sombre clair dark light nuit', () => toggleTheme(), typeof toggleTheme === 'function');
     add(window.FoSky && FoSky.actif() ? 'Ciel en arrière-plan : désactiver' : 'Ciel en arrière-plan : activer', 'Fond animé selon l\'heure, ou fond uni', 'ciel fond nuages etoiles arriere plan decor sky', () => FoSky.basculer(), !!window.FoSky);
-    add('Replier ou déplier le menu', 'Ctrl+B', 'menu barre laterale replier deplier sidebar', () => toggleSidebarRail(), typeof toggleSidebarRail === 'function');
-    add('Exporter le daily en Excel', 'Rapport du jour', 'export excel daily rapport quotidien telecharger', () => exportDailyExcel(), typeof exportDailyExcel === 'function');
-    add('Mon profil', 'Nom, rôle, préférences', 'profil compte moi identite', () => openUserModal(), typeof openUserModal === 'function');
-    add('Se déconnecter', 'Fermer la session', 'deconnexion logout quitter', () => window.teamLogout(), typeof window.teamLogout === 'function' && !!(window.TeamIdentity && TeamIdentity.actif));
+    add(T('Replier ou déplier le menu'), 'Ctrl+B', 'menu barre laterale replier deplier sidebar', () => toggleSidebarRail(), typeof toggleSidebarRail === 'function');
+    add(T('Exporter le rapport du jour'), 'Excel', 'export excel daily rapport quotidien telecharger', () => exportDailyExcel(), typeof exportDailyExcel === 'function' && ticketsOn());
+    add(T('Mon profil'), T('Nom, rôle, préférences'), 'profil compte moi identite', () => openUserModal(), typeof openUserModal === 'function');
+    add(T('Se déconnecter'), T('Fermer la session'), 'deconnexion logout quitter', () => window.teamLogout(), typeof window.teamLogout === 'function' && !!(window.TeamIdentity && TeamIdentity.actif));
     return A;
   }
 
@@ -166,6 +175,7 @@
   }
 
   function personnes(r) {
+    if (!ticketsOn()) return [];
     const fo = ((state.config && state.config.fo_list) || []).map(n => ({ label: n, sub: 'Front Office', kind: 'user', run: () => trackerFiltre({ fo: n }) }));
     const bo = (state.boList || []).map(b => ({ label: b.name, sub: ['Back Office', b.phone].filter(Boolean).join(' · '), kind: 'bo', run: () => navigateToBoTickets(b.name) }));
     return [...fo, ...bo].map(p => ({ ...p, score: souple(p.label, p.sub, r.mots) })).filter(p => p.score && r.mots.length).sort((a, b) => b.score - a.score);
@@ -198,7 +208,7 @@
     }
     if (!r.mode || r.mode === '@') {
       const pp = personnes(r);
-      if (pp.length) G.push({ titre: 'Personnes', items: pp.slice(0, MAX_OTHER).map(x => ({ ic: x.kind, titre: x.label, sous: x.sub, run: x.run, hint: 'Ses tickets' })) });
+      if (pp.length) G.push({ titre: 'Personnes', items: pp.slice(0, MAX_OTHER).map(x => ({ ic: x.kind, titre: x.label, sous: x.sub, run: x.run, hint: T('Voir') })) });
     }
     if (!r.mode && r.mots.length) {
       const ob = (state.observations || []).filter(o => r.mots.every(m => norm([o.observations, o.source, o.status, o.priority].join(' ')).includes(m))).slice(0, MAX_OTHER);
@@ -211,12 +221,17 @@
   function accueil() {
     const G = [], rec = recents();
     if (rec.length) G.push({ titre: 'Récents', items: rec.map(x => ({ ic: 'clock', titre: x.titre, sous: x.sous, run: () => rejouer(x), hint: 'Ouvrir' })) });
-    const nb = r => tickets(lire(r)).length;
-    const raccourcis = [
-      ['Mes tickets ouverts', 'mes ouvert', !!me()], ['Tickets P1 ouverts', 'p1 ouvert', true], ['En dépassement SLA', 'breach', true], ['En attente (On Hold)', 'onhold', true],
-    ].filter(x => x[2]).map(([t, q]) => ({ ic: 'filter', titre: t, sous: q, compte: nb(q), run: () => { saisir(q); }, hint: 'Filtrer', garder: true }));
-    G.push({ titre: 'Filtres rapides', items: raccourcis });
-    G.push({ titre: 'Actions', items: actions().slice(0, 3).map(x => ({ ic: 'action', titre: x.label, sous: x.sub, run: x.run, hint: 'Lancer' })) });
+    // Pages du menu de l'organisation (seulement ses modules), puis actions.
+    const pg = pages().slice(0, 6);
+    if (pg.length) G.push({ titre: T('Aller à'), items: pg.map(x => ({ ic: 'page', titre: x.label, sous: x.sub, run: x.run, hint: T('Ouvrir') })) });
+    // Filtres tickets seulement s'il y a des tickets ouverts à filtrer.
+    if (ticketsOn()) {
+      const nb = r => tickets(lire(r)).length;
+      const raccourcis = [['Mes tickets ouverts', 'mes ouvert', !!me()], ['En retard', 'breach', true]]
+        .filter(x => x[2]).map(([t, q]) => ({ ic: 'filter', titre: T(t), sous: q, compte: nb(q), run: () => { saisir(q); }, hint: T('Filtrer'), garder: true })).filter(x => x.compte > 0);
+      if (raccourcis.length) G.push({ titre: T('Filtres rapides'), items: raccourcis });
+    }
+    G.push({ titre: T('Actions'), items: actions().slice(0, 3).map(x => ({ ic: 'action', titre: x.label, sous: x.sub, run: x.run, hint: 'Lancer' })) });
     return G;
   }
 
@@ -269,8 +284,8 @@
         }
       });
     });
-    if (!items.length) h += `<div class="cmd-vide">Rien trouvé pour « ${escH(input.value.trim())} ».<br><small>Essaie un numéro de ticket, un nom, ou un filtre comme <b>p1 ouvert</b> ou <b>statut:onhold</b>.</small></div>`;
-    h += `<div class="cmd-ft"><span><kbd>↑</kbd><kbd>↓</kbd> choisir</span><span><kbd>↵</kbd> ouvrir</span><span><kbd>Échap</kbd> fermer</span><span class="cmd-tips"><b>&gt;</b> actions · <b>#</b> numéro · <b>@</b> personne · <b>p1</b> · <b>ouvert</b> · <b>breach</b> · <b>mes</b> · <b>fo:</b>nom</span></div>`;
+    if (!items.length) h += `<div class="cmd-vide">${escH(T('Rien trouvé pour'))} « ${escH(input.value.trim())} ».<br><small>${escH(T('Essayez une page, une action ou un nom.'))}</small></div>`;
+    h += `<div class="cmd-ft"><span><kbd>↑</kbd><kbd>↓</kbd> choisir</span><span><kbd>↵</kbd> ouvrir</span><span><kbd>Échap</kbd> fermer</span><span class="cmd-tips"><b>&gt;</b> ${escH(T('actions'))} · <b>@</b> ${escH(T('personne'))}${ticketsOn() ? ` · <b>#</b> ${escH(T('numéro'))}` : ''}</span></div>`;
     panel.innerHTML = h;
     sel = Math.min(sel, Math.max(0, items.length - 1));
     marquer();

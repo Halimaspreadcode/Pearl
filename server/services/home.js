@@ -280,14 +280,15 @@ function ticketsData(b) {
   };
 }
 
-function build({ mods, period, userKey, isAdmin, packHome }) {
+function build({ mods, period, userKey, isAdmin, packHome, full }) {
   const h = ensureHome(packHome);
   const b = periodBounds(period);
   const today = b.to;
   const mine = userKey && h.users[userKey];
   const source = mine ? 'user' : (h.org_layout ? 'org' : 'default');
   const layout = cleanLayout(mine || h.org_layout || defaultLayout(mods, h.metrics, packHome && packHome.layout), h.metrics, mods);
-  const need = new Set(layout.map(x => x.w));
+  // full : toutes les données (studio de composition, qui montre chaque bloc).
+  const need = new Set(full ? WIDGETS.map(w => w.type) : layout.map(x => x.w));
   const data = {};
   if (need.has('team-today') || need.has('absences') || need.has('upcoming-absences')) data.team = teamData(mods, b, today);
   if ((need.has('tasks') || need.has('team-performance')) && mods.includes('planning')) data.tasks = tasksData(b, today);
@@ -295,6 +296,7 @@ function build({ mods, period, userKey, isAdmin, packHome }) {
   if (need.has('tickets') && mods.includes('tickets')) { try { data.tickets = ticketsData(b); } catch (e) { data.tickets = null; } }
   return {
     period, bounds: b, source, can_edit_org: !!isAdmin, layout,
+    suggested: cleanLayout(defaultLayout(mods, h.metrics, packHome && packHome.layout), h.metrics, mods),
     metrics: h.metrics.map(m => metricView(m, b)),
     catalog: WIDGETS.filter(w => mods.includes(w.module)).map(({ type, group, sizes, label, desc, needs }) => ({ type, group, sizes, label, desc, needs: needs || null })),
     groups: GROUPS, data,

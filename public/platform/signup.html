@@ -50,6 +50,7 @@
         <span class="ob-k">Proposition</span>
         <h1 class="ob-q">Voici votre espace</h1>
         <p class="ob-h" id="pr-summary"></p>
+        <div class="ob-ask" id="pr-ask" hidden></div>
         <div class="ob-prop" id="prop"></div>
         <div class="ob-actions"><button class="btn primary" type="button" id="pr-ok">C'est parfait, continuer</button><button class="ob-back" type="button" id="pr-redo">Modifier ma description</button></div>
       </section>
@@ -282,7 +283,7 @@ $('f').addEventListener('submit', async e => {
     try {
       const r = await fetch('/api/platform/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         org_name: $('org').value.trim(), slug: $('slug').value.trim(), pack: S.pack || 'generic', primary: S.color,
-        sites: S.sites, email, password, full_name: $('name').value.trim(), proposal_id: S.prop ? S.propId : undefined,
+        sites: S.sites, email, password, full_name: $('name').value.trim(), proposal_id: S.prop ? S.propId : undefined, modules: S.prop && S.mods ? [...S.mods] : undefined,
         currency: new URLSearchParams(location.search).get('currency') || (() => { try { return localStorage.getItem('pear_currency') || undefined; } catch (_) { return undefined; } })(),
       }) });
       const j = await r.json().catch(() => ({}));
@@ -311,23 +312,29 @@ $('ai-skip').onclick = () => { S.prop = null; go(1); };
 $('pr-redo').onclick = () => go(0, true);
 $('pr-ok').onclick = () => go(1);
 
-async function proposeSetup() {
+async function proposeSetup(answers) {
   const description = $('desc').value.trim();
   if (description.length < 15) { $('err0').textContent = T('Décrivez votre activité en une ou deux phrases.'); return; }
-  $('err0').textContent = ''; $('ai-go').disabled = true; thinking(true);
+  $('err0').textContent = ''; $('ai-go').disabled = true;
+  const refining = !!answers;
+  if (refining) { const b = $('pr-refine'); if (b) { b.disabled = true; b.innerHTML = `<i class="ob-spin"></i>${esc(T('Claude affine…'))}`; } }
+  else thinking(true);
   try {
-    const r = await fetch('/api/platform/setup/propose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description }) });
+    const r = await fetch('/api/platform/setup/propose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description, answers }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || 'Erreur');
     if (!j.available) {
       // Assistant indisponible : on continue normalement, la description est notée.
+      if (refining) { renderProposal(); return; }
       S.prop = null; thinking(false); $('ai-go').disabled = false;
       $('err0').textContent = ''; go(1);
       return;
     }
-    S.prop = j.proposal; S.propId = j.id;
-    applyProposal(); renderProposal(); go(6);
-  } catch (er) { $('err0').textContent = T(er.message); }
+    S.prop = j.proposal; S.propId = j.id; S.mods = new Set(j.proposal.modules.filter(m => m !== 'core'));
+    S.answers = refining ? answers : [];
+    applyProposal(); renderProposal();
+    if (refining) $('prop').scrollIntoView({ behavior: 'smooth', block: 'start' }); else go(6);
+  } catch (er) { if (refining) { renderProposal(); toastAsk(T(er.message)); } else $('err0').textContent = T(er.message); }
   finally { thinking(false); $('ai-go').disabled = false; }
 }
 
@@ -349,7 +356,7 @@ function renderProposal() {
   const fmt = m => m.target != null ? `${m.label} · ${T('cible')} ${new Intl.NumberFormat(globalThis.PEAR_LOCALE || 'fr-FR').format(m.target)}${m.unit ? ' ' + m.unit : ''}` : m.label;
   $('pr-summary').textContent = p.summary;
   $('prop').innerHTML = `
-    <div class="ob-pblock"><small>${esc(T('Modules'))}</small>${chips(p.modules.filter(m => m !== 'core'), m => MOD_LABEL[m] || m)}</div>
+    <div class="ob-pblock"><small>${esc(T('Modules proposés'))} <em>${esc(T('touchez pour activer ou retirer'))}</em></small>${modCards(p)}</div>
     ${p.sites.length ? `<div class="ob-pblock"><small>${esc(T('Sites'))}</small>${chips(p.sites, x => x.name)}</div>` : ''}
     ${p.metrics.length ? `<div class="ob-pblock"><small>${esc(T('Indicateurs suivis'))}</small>${chips(p.metrics, fmt)}</div>` : ''}
     ${p.domains.length ? `<div class="ob-pblock"><small>${esc(T('Catégories de demandes'))}</small>${chips(p.domains)}</div>` : ''}
@@ -359,9 +366,60 @@ function renderProposal() {
       <p>${esc(T('Noté pour notre équipe : nous vous préviendrons quand ce sera disponible.'))}</p></div>` : ''}
     <p class="ob-legal">${esc(T('Tout reste modifiable ensuite dans votre espace.'))}</p>`;
   $('prop').querySelectorAll('.ob-pblock').forEach((b, i) => b.style.setProperty('--b', i));
+  $('prop').querySelectorAll('.ob-mod').forEach(b => b.onclick = () => toggleMod(b.dataset.m));
+  renderAsk(p);
   const pv = document.querySelector('.pv'); pv.classList.remove('pulse'); void pv.offsetWidth; pv.classList.add('pulse');
 }
 
+
+// Modules : une carte par module, avec la raison donnée par Claude.
+const MOD_NEEDS = { reporting: ['tickets'], mailing: ['reporting', 'tickets'] };
+function modCards(p) {
+  const order = [...p.suggestions].sort((a, b) => (b.recommended - a.recommended));
+  return `<div class="ob-mods">${order.map((x, i) => `<button type="button" class="ob-mod${S.mods.has(x.module) ? ' on' : ''}" data-m="${x.module}" aria-pressed="${S.mods.has(x.module)}" style="--i:${i}">
+    <span class="ob-mod-h"><b>${esc(T(MOD_LABEL[x.module] || x.module))}</b>${x.recommended ? `<span class="ob-mod-tag">${esc(T('Conseillé'))}</span>` : ''}<i class="ob-sw" aria-hidden="true"></i></span>
+    ${x.why ? `<span class="ob-mod-why">${esc(x.why)}</span>` : ''}</button>`).join('')}</div>`;
+}
+function toggleMod(id) {
+  if (S.mods.has(id)) {
+    S.mods.delete(id);
+    for (const [m, needs] of Object.entries(MOD_NEEDS)) if (needs.includes(id)) S.mods.delete(m);
+  } else { S.mods.add(id); for (const d of MOD_NEEDS[id] || []) S.mods.add(d); }
+  document.querySelectorAll('.ob-mod').forEach(b => { const on = S.mods.has(b.dataset.m); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  S.prop = { ...S.prop, modules: ['core', ...S.mods] }; preview();
+}
+
+// Questions de Claude pour affiner : réponses toutes faites ou texte libre.
+function renderAsk(p) {
+  const box = $('pr-ask');
+  const qs = p.questions || [];
+  if (!qs.length) { box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  box.innerHTML = `<div class="ob-ask-h"><small>${esc(T('Pour mieux vous équiper'))}</small><span>${esc(T('Quelques précisions, si vous le voulez bien.'))}</span></div>
+    ${qs.map((q, i) => `<div class="ob-q2" data-q="${i}" style="--i:${i}"><p>${esc(q.question)}</p>
+      <div class="ob-opts">${q.options.map(o => `<button type="button" class="ob-opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}
+      <input class="ob-free" type="text" maxlength="120" placeholder="${esc(T('Autre…'))}"></div></div>`).join('')}
+    <div class="ob-ask-f"><button type="button" class="btn ghost" id="pr-refine" disabled>${esc(T('Affiner la proposition'))}</button><span class="ob-ask-msg" id="pr-ask-msg"></span></div>`;
+  const sync = () => { $('pr-refine').disabled = !collect().length; };
+  box.querySelectorAll('.ob-q2').forEach(q => {
+    q.querySelectorAll('.ob-opt').forEach(b => b.onclick = () => {
+      const was = b.classList.contains('on');
+      q.querySelectorAll('.ob-opt').forEach(x => x.classList.remove('on'));
+      if (!was) { b.classList.add('on'); q.querySelector('.ob-free').value = ''; }
+      sync();
+    });
+    q.querySelector('.ob-free').addEventListener('input', e => { if (e.target.value.trim()) q.querySelectorAll('.ob-opt').forEach(x => x.classList.remove('on')); sync(); });
+  });
+  $('pr-refine').onclick = () => proposeSetup(collect());
+}
+function collect() {
+  const qs = (S.prop && S.prop.questions) || [];
+  return [...document.querySelectorAll('#pr-ask .ob-q2')].map(q => {
+    const v = (q.querySelector('.ob-opt.on') || {}).dataset?.v || q.querySelector('.ob-free').value.trim();
+    return v ? { question: qs[Number(q.dataset.q)].question, answer: v } : null;
+  }).filter(Boolean);
+}
+function toastAsk(msg) { const m = $('pr-ask-msg'); if (m) m.textContent = msg; }
 
 // ── Petits plaisirs : compteur, exemple qui s'écrit, réflexion animée ──
 const MSGS = ['Je lis votre description…', 'Je repère vos sites…', 'Je choisis vos modules…', 'Je prépare vos indicateurs…', 'Je compose votre tableau de bord…', 'Presque prêt…'];

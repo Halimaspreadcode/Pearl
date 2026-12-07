@@ -275,3 +275,47 @@ body.ob { min-height: 100vh; }
 .pv.building .pv-kpi strong, .pv.building .pv-mods span { animation-duration: 1.8s; }
 .ob-progress i { transition: width 1s var(--ease-soft); }
 .ob-later { background: none; }
+
+/* ── Proposition : modules activables + questions de Claude ── */
+.ob-pblock small em { font-style: normal; text-transform: none; letter-spacing: 0; font-family: 'Geist', system-ui, sans-serif; font-size: 12px; color: rgba(0,0,0,.4); margin-left: 6px; }
+.ob-mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.ob-mod { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 5px; padding: 12px 14px; border-radius: 14px;
+  background: #fff; border: 1px solid rgba(0,0,0,.08); transition: border-color .25s, background .25s, box-shadow .25s, opacity .25s;
+  animation: obRise .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 40ms + .1s); }
+.ob-mod:hover { border-color: rgba(0,0,0,.16); }
+.ob-mod:focus-visible { box-shadow: 0 0 0 4px rgba(126,154,53,.18); border-color: rgba(126,154,53,.45); }
+.ob-mod:not(.on) { background: transparent; }
+.ob-mod:not(.on) b, .ob-mod:not(.on) .ob-mod-why { opacity: .6; }
+.ob-mod.on { border-color: rgba(126,154,53,.38); box-shadow: 0 0 0 4px rgba(126,154,53,.06); }
+.ob-mod-h { display: flex; align-items: center; gap: 8px; }
+.ob-mod-h b { font-weight: 500; font-size: 14.5px; transition: opacity .25s; }
+.ob-mod-tag { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #5E7A22; background: rgba(126,154,53,.12); border-radius: 999px; padding: 2px 7px; }
+.ob-sw { margin-left: auto; width: 28px; height: 16px; border-radius: 999px; background: rgba(0,0,0,.12); position: relative; flex: none; transition: background .3s cubic-bezier(.2,.8,.2,1); }
+.ob-sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.ob-mod.on .ob-sw { background: #7E9A35; }
+.ob-mod.on .ob-sw::after { transform: translateX(12px); }
+.ob-mod-why { font-size: 13px; line-height: 1.4; color: rgba(0,0,0,.58); transition: opacity .25s; }
+
+.ob-ask { margin: 4px 0 22px; padding: 18px 18px 14px; border-radius: 16px; background: linear-gradient(180deg, rgba(227,189,58,.07), rgba(126,154,53,.05)); border: 1px solid rgba(126,154,53,.16);
+  animation: obRise .55s cubic-bezier(.2,.8,.2,1) both; }
+.ob-ask-h { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; }
+.ob-ask-h small { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: rgba(0,0,0,.45); }
+.ob-ask-h span { font-family: 'Instrument Serif', Georgia, serif; font-size: 22px; line-height: 1.15; }
+.ob-q2 { padding: 10px 0; border-top: 1px solid rgba(0,0,0,.06); animation: obRise .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 70ms + .1s); }
+.ob-q2 p { margin: 0 0 8px; font-size: 14.5px; }
+.ob-opts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ob-opt { all: unset; cursor: pointer; font-size: 13.5px; padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid rgba(0,0,0,.1); transition: background .2s, border-color .2s, color .2s; }
+.ob-opt:hover { border-color: rgba(0,0,0,.2); }
+.ob-opt:focus-visible { box-shadow: 0 0 0 4px rgba(126,154,53,.18); }
+.ob-opt.on { background: #111; color: #FBFAF6; border-color: #111; }
+.ob-free { font: inherit; font-size: 13.5px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(0,0,0,.08); background: #fff; min-width: 120px; flex: 1 1 120px; max-width: 220px; outline: none; transition: border-color .2s, box-shadow .2s; }
+.ob-free:focus { border-color: rgba(126,154,53,.32); box-shadow: 0 0 0 5px rgba(126,154,53,.07); }
+.ob-ask-f { display: flex; align-items: center; gap: 12px; padding-top: 10px; border-top: 1px solid rgba(0,0,0,.06); }
+.ob-ask-f .btn { height: 38px; padding: 0 16px; font-size: 14px; border-radius: 999px; background: #fff; border: 1px solid rgba(0,0,0,.12); }
+.ob-ask-f .btn:disabled { opacity: .45; cursor: default; }
+.ob-ask-msg { font-size: 13px; color: #B9472A; }
+.ob-spin { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; border: 2px solid rgba(126,154,53,.25); border-top-color: #7E9A35; animation: obSpin .8s linear infinite; vertical-align: -1px; }
+@keyframes obSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ob-mod, .ob-ask, .ob-q2 { animation: none !important; } .ob-spin { animation-duration: 2s; } }
+.ob-opts input.ob-free[type="text"] { height: 32px; min-height: 0; padding: 0 12px; border-radius: 999px; font-size: 13.5px; box-shadow: none; }
+.ob-opts input.ob-free[type="text"]:focus { border-color: rgba(126,154,53,.32); box-shadow: 0 0 0 5px rgba(126,154,53,.07); }

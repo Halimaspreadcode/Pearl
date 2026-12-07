@@ -88,3 +88,23 @@ test('console : backlog lisible et statut modifiable', async () => {
   const r = await fetch(`${base}/api/platform/console/backlog/b1`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', cookie }, body: JSON.stringify({ status: 'planned' }) });
   assert.equal((await r.json()).item.status, 'planned');
 });
+
+test('suggestions et questions nettoyées, modules choisis validés', () => {
+  const p = assistant._clean({ summary: 's', org_name: '', pack: 'generic', modules: ['planning'], sites: [], domains: ['x'], metrics: [], dashboard: ['team-today', 'tickets'],
+    suggestions: [{ module: 'planning', why: 'Rotations.', recommended: false }, { module: 'inconnu', why: 'x', recommended: true }, { module: 'planning', why: 'doublon', recommended: true }],
+    questions: [{ question: 'Combien de personnes ?', options: ['10', '10', '50'] }, { question: '?', options: [] }, { question: 'Combien de sites ?', options: [] }, { question: 'Des plannings ?', options: [] }, { question: 'Des formations ?', options: [] }],
+    unsupported: [] });
+  const pl = p.suggestions.find(s => s.module === 'planning');
+  assert.equal(pl.recommended, true);
+  assert.equal(p.suggestions.filter(s => s.module === 'planning').length, 1);
+  assert.ok(!p.suggestions.some(s => s.module === 'inconnu'));
+  assert.ok(p.suggestions.some(s => s.module === 'tickets' && !s.recommended));
+  assert.deepEqual(p.questions[0].options, ['10', '50']);
+  assert.equal(p.questions.length, 3);
+  const w = assistant.withModules({ ...p, dashboard: ['team-today', 'tickets'], domains: ['x'] }, ['planning', 'reporting']);
+  assert.ok(w.modules.includes('tickets'));
+  assert.ok(w.modules.includes('reporting'));
+  const off = assistant.withModules({ ...p, dashboard: ['team-today', 'tickets'], domains: ['x'] }, ['planning']);
+  assert.deepEqual(off.dashboard, ['team-today']);
+  assert.deepEqual(off.domains, []);
+});

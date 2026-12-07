@@ -11,7 +11,8 @@ data/
 .env
 
 # Copies de travail des agents, réglages locaux
-.claude/
+.claude/*
+!.claude/skills/
 # Lien symbolique créé par le harnais de test
 node_modules
 

@@ -52,14 +52,9 @@ async function init() {
 }
 
 function showSkeletons() {
-  ['dc-total-val','dc-open-val','dc-breach-val','dc-sla-val','dc-res-val','dc-today-val'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = '<span class="skeleton" style="display:inline-block;width:56px;height:36px;border-radius:6px"></span>';
-  });
-  ['dc-domain-list','dc-prio-list','dc-status-list','dc-heatmap-body'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = Array(4).fill('<div class="skeleton" style="height:12px;width:100%;margin:7px 0;border-radius:4px"></div>').join('');
-  });
+  // Accueil composable : squelette générique (voir pages/dashboard/home.js).
+  const box = document.getElementById('home');
+  if (box && !box.innerHTML.trim() && typeof hmSkeleton === 'function') box.innerHTML = hmSkeleton();
 }
 
 async function loadAll() {

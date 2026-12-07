@@ -27,7 +27,7 @@ const who = req => (req.account && req.account.email) || (req.qui && req.qui.nam
 router.get('/api/home', (req, res) => {
   try {
     const period = ['week', 'month', 'quarter', 'year'].includes(req.query.period) ? req.query.period : 'month';
-    res.json({ ...home.build({ mods: modsOf(req), period, userKey: userKey(req), isAdmin: isAdmin(req), packHome: packHome(req) }), personal: !!userKey(req) });
+    res.json({ ...home.build({ mods: modsOf(req), period, userKey: userKey(req), isAdmin: isAdmin(req), packHome: packHome(req), full: req.query.full === '1' }), personal: !!userKey(req) });
   } catch (e) { send(res, e); }
 });
 

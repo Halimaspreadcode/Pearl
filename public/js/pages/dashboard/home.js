@@ -30,6 +30,7 @@ async function renderHome(period) {
   const box = document.getElementById('home');
   if (!box) return;
   if (period) HM.period = period;
+  if (!HM.data) box.innerHTML = hmSkeleton();
   try {
     const r = await fetch(`/api/home?period=${HM.period}`, { cache: 'no-store' });
     // Session pas encore ouverte (écran de connexion) : on réessaie.
@@ -43,6 +44,20 @@ async function renderHome(period) {
   }
   if (!HM.edit) HM.draft = null;
   _hmPaint();
+  if (typeof hsMaybeWelcome === 'function') hsMaybeWelcome();
+}
+
+// Chargement : des blocs vides à la forme d'un tableau de bord, sans chiffres
+// ni vocabulaire d'un métier (le contenu dépend de ce que l'organisation a choisi).
+function hmSkeleton() {
+  const b = (cls, inner) => `<div class="hm-w ${cls} hm-skel">${inner}</div>`;
+  const line = (w, h = 10) => `<i style="width:${w};height:${h}px"></i>`;
+  return `<div class="hm-bar"><div class="hm-bar-l">${'<span class="hm-skel-line" style="width:140px"></span>'}</div></div>
+    <div class="hm-grid" aria-busy="true" aria-label="${esc(_hmT('Chargement'))}">
+      ${[0, 1, 2, 3].map(() => b('s', line('46%') + line('62%', 26) + line('80%'))).join('')}
+      ${b('m', line('34%') + `<div class="hm-skel-bars">${[38, 54, 46, 70, 58, 82, 64].map(h => `<i style="height:${h}%"></i>`).join('')}</div>`)}
+      ${b('m', line('40%') + line('100%') + line('92%') + line('86%') + line('70%'))}
+    </div>`;
 }
 
 const _hmLayout = () => HM.draft || HM.data.layout;
