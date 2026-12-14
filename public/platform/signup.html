@@ -12,6 +12,7 @@
 <script src="/platform/platform.js"></script>
 <link rel="stylesheet" href="/platform/platform.css">
 <link rel="stylesheet" href="/platform/onboarding.css">
+<script src="/platform/bricks.js"></script>
 <link rel="stylesheet" href="/css/fields.css">
 </head>
 <body class="ob">
@@ -39,7 +40,7 @@
         <div class="ob-err" id="err0" role="alert"></div>
         <div class="ob-actions"><button class="btn primary" type="submit" id="ai-go">Préparer mon espace</button><button class="ob-back" type="button" id="ai-skip">Je préfère tout régler moi-même</button></div>
         <div class="ob-think" id="think" aria-live="polite">
-          <div class="ob-pears" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="ob-bricks" id="bricks" aria-hidden="true"></div>
           <div class="ob-think-msg" id="think-msg"></div>
           <div class="ob-think-sub">Claude prépare votre espace, quelques secondes.</div>
         </div>
@@ -332,6 +333,9 @@ async function proposeSetup(answers) {
     }
     S.prop = j.proposal; S.propId = j.id; S.mods = new Set(j.proposal.modules.filter(m => m !== 'core'));
     S.answers = refining ? answers : [];
+    // Les modules choisis tombent un à un avant d'afficher la proposition.
+    if (!refining) { clearInterval(thinkTimer); $('think-msg').innerHTML = `<span>${esc(T(MSG_BUILD))}</span>`; }
+    if (!refining) await PearBricks.build($('bricks'), ['core', ...S.mods].map(m => T(MOD_LABEL[m] || m)));
     applyProposal(); renderProposal();
     if (refining) $('prop').scrollIntoView({ behavior: 'smooth', block: 'start' }); else go(6);
   } catch (er) { if (refining) { renderProposal(); toastAsk(T(er.message)); } else $('err0').textContent = T(er.message); }
@@ -423,13 +427,15 @@ function toastAsk(msg) { const m = $('pr-ask-msg'); if (m) m.textContent = msg; 
 
 // ── Petits plaisirs : compteur, exemple qui s'écrit, réflexion animée ──
 const MSGS = ['Je lis votre description…', 'Je repère vos sites…', 'Je choisis vos modules…', 'Je prépare vos indicateurs…', 'Je compose votre tableau de bord…', 'Presque prêt…'];
+const MSG_BUILD = 'J’assemble votre espace…';
 let thinkTimer = null;
 function thinking(on) {
   const step = document.querySelector('.ob-step[data-step="0"]');
   step.classList.toggle('busy', on); $('think').classList.toggle('on', on);
   document.querySelector('.pv').classList.toggle('building', on);
   clearInterval(thinkTimer);
-  if (!on) return;
+  if (!on) { PearBricks.stop($('bricks')); return; }
+  PearBricks.start($('bricks'));
   let i = 0;
   const show = () => { $('think-msg').innerHTML = `<span>${esc(T(MSGS[Math.min(i++, MSGS.length - 1)]))}</span>`; };
   show(); thinkTimer = setInterval(show, 1500);

@@ -537,7 +537,7 @@ window.PEAR_I18N = window.PEAR_I18N || {};
     'Mise en place assistée indisponible': 'Assisted setup unavailable', 'Mise en place assistée en échec': 'Assisted setup failed',
     'Assez précis pour commencer': 'Detailed enough to start', 'Claude prépare votre espace, quelques secondes.': 'Claude is setting up your workspace, just a few seconds.',
     'Je lis votre description…': 'Reading your description…', 'Je repère vos sites…': 'Spotting your sites…', 'Je choisis vos modules…': 'Choosing your modules…',
-    'Je prépare vos indicateurs…': 'Preparing your indicators…', 'Je compose votre tableau de bord…': 'Building your dashboard…', 'Presque prêt…': 'Almost ready…',
+    'Je prépare vos indicateurs…': 'Preparing your indicators…', 'Je compose votre tableau de bord…': 'Building your dashboard…', 'Presque prêt…': 'Almost ready…', 'J’assemble votre espace…': 'Assembling your workspace…',
     'Essai gratuit · 14 jours · Sans carte': 'Free trial · 14 days · No card',
     'Réactiver votre espace · Pear': 'Reactivate your workspace · Pear', 'Votre abonnement est arrêté': 'Your subscription has ended',
     "L'espace et toutes ses données sont conservés. Le propriétaire peut le rouvrir en reprenant l'abonnement.": 'The workspace and all its data are kept. The owner can reopen it by resuming the subscription.',
