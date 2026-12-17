@@ -74,7 +74,7 @@ function _hmPaint() {
       <div class="hm-bar-l"><span class="hm-title">${esc(_hmT('Tableau de bord'))}</span><span class="hm-src">${esc(_hmT(src))}</span></div>
       <div class="hm-bar-r">
         <div class="hm-seg" role="group" aria-label="${esc(_hmT('Période'))}">${periods.map(([k, l]) => `<button type="button" class="${HM.period === k ? 'on' : ''}" onclick="renderHome('${k}')">${esc(_hmT(l))}</button>`).join('')}</div>
-        ${HM.edit ? '' : `<button type="button" class="hm-btn" onclick="hmStartEdit()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>${esc(_hmT('Personnaliser'))}</button>`}
+        ${HM.edit ? '' : `<button type="button" class="hm-btn" onclick="hmStartEdit()"><svg class="ion" viewBox="0 0 512 512" aria-hidden="true"><path d="M384 224v184a40 40 0 0 1-40 40H104a40 40 0 0 1-40-40V168a40 40 0 0 1 40-40h167.48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M459.94 53.25a16.06 16.06 0 0 0-23.22-.56L424.35 65a8 8 0 0 0 0 11.31l11.34 11.32a8 8 0 0 0 11.34 0l12.06-12c6.1-6.09 6.67-16.01.85-22.38M399.34 90 218.82 270.2a9 9 0 0 0-2.31 3.93L208.16 299a3.91 3.91 0 0 0 4.86 4.86l24.85-8.35a9 9 0 0 0 3.93-2.31L422 112.66a9 9 0 0 0 0-12.66l-9.95-10a9 9 0 0 0-12.71 0"/></svg>${esc(_hmT('Personnaliser'))}</button>`}
       </div>
     </div>
     ${HM.edit ? `<div class="hm-edit-bar">

@@ -134,24 +134,23 @@ function rcTile({ label, value, note, tone, delta }) {
 // Les tracés sont ceux du dashboard, pour que les mêmes idées portent les
 // mêmes signes d'une page à l'autre.
 const RC_ICONS = {
-  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/>',
-  trend: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
-  gauge: '<path d="M12 20a8 8 0 1 0-8-8"/><line x1="12" y1="12" x2="16.5" y2="8.5"/>',
-  layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
-  users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/>',
+  share: 'share-social-outline',
+  trend: 'trending-up-outline',
+  gauge: 'speedometer-outline',
+  layers: 'layers-outline',
+  users: 'people-outline',
   // Glyphes des cartes de constats.
-  'trend-up':   '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
-  'trend-down': '<polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/>',
-  shield:       '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>',
-  alert:        '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
-  clock:        '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>',
-  timer:        '<circle cx="12" cy="13" r="8"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="9" y1="2" x2="15" y2="2"/>',
+  'trend-up':   'trending-up-outline',
+  'trend-down': 'trending-down-outline',
+  shield:       'shield-checkmark-outline',
+  alert:        'warning-outline',
+  clock:        'time-outline',
+  timer:        'stopwatch-outline',
 };
 function rcIco(name, tone = 'dark') {
   const d = RC_ICONS[name];
   if (!d) return '';
-  return `<span class="rc-ico ${tone}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
+  return `<span class="rc-ico ${tone}">${ion(d, '', { size: 20 })}</span>`;
 }
 
 // Carte bento, au format `.bx` du dashboard : aplat plein très arrondi
@@ -180,9 +179,7 @@ function rcCard({ title, sub, body, variant, span, right, icon, iconTone }) {
 // net en badge. C'est la première lecture de la page.
 function rcHero({ label, value, delta, note }) {
   return `<div class="rc-figure-lbl">${esc(label)}
-      <span class="rc-arrow"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line
-        x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
+      <span class="rc-arrow"><svg class="ion" width="10" height="10" viewBox="0 0 512 512" aria-hidden="true"><path d="M384 224v184a40 40 0 0 1-40 40H104a40 40 0 0 1-40-40V168a40 40 0 0 1 40-40h167.48M336 64h112v112M224 288 440 72" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg></span>
     </div>
     <div class="rc-figure">${value}${
       delta ? `<span class="rc-delta ${delta.tone}">${esc(delta.text)}</span>` : ''}</div>
@@ -316,8 +313,7 @@ function rcInsights(list) {
     const glyph = RC_ICONS[h.icon] || RC_ICONS.layers;
     return `<div class="rc-insight t-${tone}">
       <span class="rc-ins-ico">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round">${glyph}</svg>
+        ${ion(glyph)}
       </span>
       <span class="rc-ins-body">
         <span class="rc-ins-top">

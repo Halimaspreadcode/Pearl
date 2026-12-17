@@ -78,10 +78,10 @@ function renderCountryToggle() {
   box.classList.add('site-picker');
   const opt = (scope, name, code) => `<button type="button" class="site-opt" role="option" data-scope="${esc(scope)}" onclick="pickSite('${esc(scope)}')">`
     + `<span class="so-name">${esc(name)}</span>${code ? `<span class="so-code">${esc(code)}</span>` : ''}`
-    + '<svg class="so-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>';
+    + '<svg class="ion so-check" aria-hidden="true" viewBox="0 0 512 512"><path d="M416 128 192 384l-96-96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg></button>';
   box.innerHTML = '<button type="button" class="site-pick" id="site-pick-btn" aria-haspopup="listbox" aria-expanded="false" onclick="toggleSitePicker(event)">'
     + '<span class="sp-k">Site</span><span class="sp-v" id="site-pick-v"></span>'
-    + '<svg class="sp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
+    + '<svg class="ion sp-chev" aria-hidden="true" viewBox="0 0 512 512"><path d="m112 184 144 144 144-144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48"/></svg></button>'
     + '<div class="site-menu" id="site-menu" role="listbox" aria-label="Site" hidden>'
     + opt('ALL', 'All sites', '')
     + sites.map(s => { const n = siteName(s.code); return opt(s.code, n, n !== s.code ? s.code : ''); }).join('')

@@ -9,10 +9,12 @@
 <title>Créer votre espace · Pear</title>
 <link rel="icon" type="image/svg+xml" href="/img/pear-icon.svg">
 <link rel="apple-touch-icon" href="/img/pear-icon-180.png">
+<script src="/js/core/ionicons.js"></script>
 <script src="/platform/platform.js"></script>
 <link rel="stylesheet" href="/platform/platform.css">
 <link rel="stylesheet" href="/platform/onboarding.css">
 <link rel="stylesheet" href="/css/fields.css">
+<link rel="stylesheet" href="/css/ionicons.css">
 </head>
 <body class="ob">
 <div class="ob-wrap">
@@ -111,7 +113,7 @@
 
       <!-- Terminé -->
       <section class="ob-step ob-done" data-step="5">
-        <svg class="ob-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M20 33l8 8 16-17"/></svg>
+        <svg class="ion ob-ring" aria-hidden="true" viewBox="0 0 512 512"><path d="M448 256c0-106-86-192-192-192S64 150 64 256s86 192 192 192 192-86 192-192Z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M352 176 217.6 336 160 272" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
         <h1 class="ob-q">Votre espace est prêt.</h1>
         <p class="ob-h" id="done-url"></p>
         <div class="bar"><i></i></div>
@@ -140,11 +142,11 @@ const T = s => (window.pearTr ? window.pearTr(s) : s);
 const $ = id => document.getElementById(id);
 const COLORS = ['#7E9A35', '#1F2937', '#4D5FD6', '#B4572E', '#8A5CC2', '#2F7D6B'];
 const PACK_ICON = {
-  generic: '<path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/>',
-  'support-it': '<path d="M2 9a3 3 0 0 0 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 0 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/>',
-  'call-center': '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',
-  'field-maintenance': '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
-  'retail-network': '<path d="M3 9l1-5h16l1 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>',
+  generic: 'grid-outline',
+  'support-it': 'ticket-outline',
+  'call-center': 'headset-outline',
+  'field-maintenance': 'build-outline',
+  'retail-network': 'storefront-outline',
 };
 const PACK_COLOR = { generic: '#93AFCB', 'support-it': '#9EE6D5', 'call-center': '#F2A65A', 'field-maintenance': '#6DD58C', 'retail-network': '#C4A7E7' };
 const MOD_LABEL = { core: 'Socle', tickets: 'Tickets', planning: 'Planning', absences: 'Absences', objectives: 'Objectifs', academy: 'Formation', reporting: 'Rapports', mailing: 'Diffusion', ai: 'Assistant IA', ideas: 'Idées' };
@@ -227,7 +229,7 @@ COLORS.forEach((c, i) => {
 // ── Étape 2 : métier, un clic avance ──
 function renderPacks() {
   $('packs').innerHTML = S.packs.map(p => `<button type="button" class="ob-pack${S.pack === p.id ? ' on' : ''}" data-id="${esc(p.id)}" style="--c:${PACK_COLOR[p.id] || '#93AFCB'}">
-    <span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PACK_ICON[p.id] || PACK_ICON.generic}</svg></span>
+    <span class="pi">${ion(PACK_ICON[p.id] || PACK_ICON.generic)}</span>
     <span>${esc(p.label)}<small>${esc(p.desc)}</small></span><span class="ar">→</span></button>`).join('');
   document.querySelectorAll('.ob-pack').forEach(b => b.addEventListener('click', () => {
     S.pack = b.dataset.id;

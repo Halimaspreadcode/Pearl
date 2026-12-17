@@ -298,7 +298,7 @@ function _bxRenderRecent(tickets) {
         onclick="navigateToTicket('${esc((t.tracker || '').toLowerCase())}','${esc(t.id)}')"
         title="${esc(t.title || '')}">
       <span class="bx-row-ico">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="7" y1="9" x2="13" y2="9"/><line x1="7" y1="13" x2="11" y2="13"/></svg>
+        <svg class="ion" width="17" height="17" viewBox="0 0 512 512" aria-hidden="true"><rect width="320" height="416" x="96" y="48" rx="48" ry="48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="32"/><path d="M176 128h160M176 208h160M176 288h80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
       </span>
       <span class="bx-row-main">
         <span class="bx-row-t">[${esc(t.tracker)}] ${esc(num)}</span>

@@ -230,8 +230,7 @@ function renderObjReview() {
          et les jalons — c'est-à-dire sur tout ce qui est affiché. -->
     <div class="or-filters">
       <div class="or-search">
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor"
-          d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14"/></svg>
+        <svg class="ion" width="16" height="16" aria-hidden="true" viewBox="0 0 512 512"><path d="M456.69 421.39 362.6 327.3a173.8 173.8 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.8 173.8 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3M97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8"/></svg>
         <input id="or-q" type="search" placeholder="Search an objective, an agent, a KPI…"
                value="${esc(ObjRev.q || '')}" oninput="objRevSearch(this.value)">
         <button class="or-search-x" onclick="objRevClearSearch()" aria-label="Clear"

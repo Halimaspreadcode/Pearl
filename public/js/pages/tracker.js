@@ -207,7 +207,7 @@ function renderTrackerRows(tracker) {
     const total = (_tkData(tracker) || []).length;
     tbody.innerHTML = `<tr><td colspan="${cols.length}">
       <div class="tk-empty">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <svg class="ion" viewBox="0 0 512 512" aria-hidden="true"><path d="M221.09 64a157.09 157.09 0 1 0 157.09 157.09A157.1 157.1 0 0 0 221.09 64Z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M338.29 338.29 448 448" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"/></svg>
         <div class="tk-empty-title">${total ? 'No ticket matches the filters' : 'No ticket in this tracker'}</div>
         ${total ? `<div class="tk-empty-sub">${total} ticket(s) in total — try widening the search.</div>
         <button class="btn btn-ghost btn-sm" onclick="resetTrackerFilters('${tracker}')">Reset filters</button>` : ''}
@@ -401,7 +401,7 @@ function renderGlobalTrackerRows() {
   if (!tickets.length) {
     tbody.innerHTML = `<tr><td colspan="${cols.length}">
       <div class="tk-empty">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <svg class="ion" viewBox="0 0 512 512" aria-hidden="true"><path d="M221.09 64a157.09 157.09 0 1 0 157.09 157.09A157.1 157.1 0 0 0 221.09 64Z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M338.29 338.29 448 448" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"/></svg>
         <div class="tk-empty-title">${total ? 'No ticket matches the filters' : 'No ticket'}</div>
         ${total ? `<div class="tk-empty-sub">${total} ticket(s) in total — try widening the search.</div>
         <button class="btn btn-ghost btn-sm" onclick="resetTrackerFilters('global')">Reset filters</button>` : ''}

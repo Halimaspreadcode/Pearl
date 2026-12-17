@@ -183,7 +183,7 @@
   border-radius:var(--m3-r-full);background:var(--m3-primary);
   width:32px;height:32px;
 }
-[data-theme="dark"] .sidebar-upgrade-icon svg{stroke:#690005}
+[data-theme="dark"] .sidebar-upgrade-icon svg{color:#690005}
 .sidebar-upgrade-text{font-size:13px;font-weight:500;color:var(--m3-on-surface)}
 .sidebar-upgrade-sub{font-size:11px;color:var(--m3-on-surf-var)}
 

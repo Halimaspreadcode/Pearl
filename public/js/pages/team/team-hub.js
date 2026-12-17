@@ -240,7 +240,7 @@ function _eqRenderRail() {
   const tracker = fo => personSite(fo);
   const ouvrir = fo => EqUI.view === 'agent' ? `eqOpenAgent(${_eqQ(fo)},'${EqUI.atab}')` : `eqOpenAgent(${_eqQ(fo)})`;
   el.innerHTML = `<button type="button" class="eq-rail-item is-team${EqUI.view === 'team' ? ' is-on' : ''}" onclick="eqBack()" aria-current="${EqUI.view === 'team' ? 'page' : 'false'}">
-      <span class="eq-rail-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg></span>
+      <span class="eq-rail-ic"><svg class="ion" viewBox="0 0 512 512" aria-hidden="true"><path d="M402 168c-2.93 40.67-33.1 72-66 72s-63.12-31.32-66-72c-3-42.31 26.37-72 66-72s69 30.46 66 72" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M336 304c-65.17 0-127.84 32.37-143.54 95.41-2.08 8.34 3.15 16.59 11.72 16.59h263.65c8.57 0 13.77-8.25 11.72-16.59C463.85 335.36 401.18 304 336 304Z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M200 185.94c-2.34 32.48-26.72 58.06-53 58.06s-50.7-25.57-53-58.06C91.61 152.15 115.34 128 147 128s55.39 24.77 53 57.94" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M206 306c-18.05-8.27-37.93-11.45-59-11.45-52 0-102.1 25.85-114.65 76.2-1.65 6.66 2.53 13.25 9.37 13.25H154" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"/></svg></span>
       <span class="eq-rail-t"><b>Toute l'équipe</b><small>${all.length} agent${all.length > 1 ? 's' : ''}</small></span>
       ${nAct ? `<span class="eq-rail-n">${nAct}</span>` : ''}
     </button>
@@ -277,7 +277,7 @@ function _eqRenderHead() {
     const all = _eqOrdered();
     const nAct = all.filter(s => s.actions).length;
     el.innerHTML = `${_eqCrumb()}<div class="eq-head eq-head-team">
-      <span class="eq-team-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg></span>
+      <span class="eq-team-ic" aria-hidden="true"><svg class="ion" viewBox="0 0 512 512" aria-hidden="true"><path d="M402 168c-2.93 40.67-33.1 72-66 72s-63.12-31.32-66-72c-3-42.31 26.37-72 66-72s69 30.46 66 72" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M336 304c-65.17 0-127.84 32.37-143.54 95.41-2.08 8.34 3.15 16.59 11.72 16.59h263.65c8.57 0 13.77-8.25 11.72-16.59C463.85 335.36 401.18 304 336 304Z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M200 185.94c-2.34 32.48-26.72 58.06-53 58.06s-50.7-25.57-53-58.06C91.61 152.15 115.34 128 147 128s55.39 24.77 53 57.94" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M206 306c-18.05-8.27-37.93-11.45-59-11.45-52 0-102.1 25.85-114.65 76.2-1.65 6.66 2.53 13.25 9.37 13.25H154" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"/></svg></span>
       <div>
         <h1 class="page-title">Toute l'équipe</h1>
         <div class="page-sub">${all.length} agents · ${nAct ? `${nAct} demande${nAct > 1 ? 'nt' : ''} une action` : 'tout le monde est à jour'} · choisis un agent à gauche pour ouvrir sa fiche</div>
@@ -304,11 +304,11 @@ function _eqRenderHead() {
       <span class="eq-fiche-step">
         <button type="button" class="eq-icon-btn" ${prev ? `onclick="eqOpenAgent(${_eqQ(prev)},'${EqUI.atab}')"` : 'disabled'}
                 aria-label="Agent précédent${prev ? ' : ' + esc(prev) : ''}" title="${prev ? esc(prev) : ''}">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>
+          <svg class="ion" width="18" height="18" aria-hidden="true" viewBox="0 0 512 512"><path d="M328 112 184 256l144 144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48"/></svg></button>
         <span class="eq-fiche-pos">${i + 1} / ${ordre.length}</span>
         <button type="button" class="eq-icon-btn" ${next ? `onclick="eqOpenAgent(${_eqQ(next)},'${EqUI.atab}')"` : 'disabled'}
                 aria-label="Agent suivant${next ? ' : ' + esc(next) : ''}" title="${next ? esc(next) : ''}">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+          <svg class="ion" width="18" height="18" aria-hidden="true" viewBox="0 0 512 512"><path d="m184 112 144 144-144 144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48"/></svg></button>
       </span>
     </div>
     <div class="eq-fiche">
@@ -623,9 +623,9 @@ function _eqRenderGrid() {
 }
 
 const EQ_DOT = {
-  urgent: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m1 15h-2v-2h2zm0-4h-2V7h2z"/></svg>',
-  todo:   '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16m.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>',
-  info:   '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16"/></svg>',
+  urgent: '<svg class="ion" width="16" height="16" aria-hidden="true" viewBox="0 0 512 512"><path d="M256 48C141.31 48 48 141.31 48 256s93.31 208 208 208 208-93.31 208-208S370.69 48 256 48m0 319.91a20 20 0 1 1 20-20 20 20 0 0 1-20 20m21.72-201.15-5.74 122a16 16 0 0 1-32 0l-5.74-121.94v-.05a21.74 21.74 0 1 1 43.44 0Z"/></svg>',
+  todo:   '<svg class="ion" width="16" height="16" aria-hidden="true" viewBox="0 0 512 512"><path d="M256 64C150 64 64 150 64 256s86 192 192 192 192-86 192-192S362 64 256 64Z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M256 128v144h96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>',
+  info:   '<svg class="ion" width="16" height="16" aria-hidden="true" viewBox="0 0 512 512"><path d="M248 64C146.39 64 64 146.39 64 248s82.39 184 184 184 184-82.39 184-184S349.61 64 248 64Z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M220 220h32v116" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M208 340h88" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"/><path fill="currentColor" d="M248 130a26 26 0 1 0 26 26 26 26 0 0 0-26-26"/></svg>',
 };
 const EQ_LVL_LABEL = { urgent: 'Échéance dépassée', todo: 'À faire', info: 'Information' };
 

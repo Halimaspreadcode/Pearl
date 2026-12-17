@@ -146,7 +146,7 @@ async function renderPage_daily() {
       `<div class="rd-kpi${alert ? ' is-alert' : ''}"><span>${l}</span><b>${v}</b></div>`).join('')}</div>${rptMetricsNote('today')}`;
 
   // Tableau vide : une ligne qui le dit, sans en-têtes de colonnes orphelins.
-  const rdEmpty = (txt, ok) => `<div class="rd-empty${ok ? ' is-ok' : ''}">${ok ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' : ''}${txt}</div>`;
+  const rdEmpty = (txt, ok) => `<div class="rd-empty${ok ? ' is-ok' : ''}">${ok ? '<svg class="ion" width="16" height="16" viewBox="0 0 512 512" aria-hidden="true"><path d="M416 128 192 384l-96-96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>' : ''}${txt}</div>`;
 
   const sec_today = !data.today_tickets.length ? rdEmpty('No ticket opened today') : `<div style="${RPT_SCROLL}"><table style="${RPT_TBL};margin-bottom:24px">
           <thead><tr>
@@ -289,7 +289,7 @@ async function renderPage_daily() {
       </nav>
       <div class="rd-body">
         ${ordered.map(([key, title]) => {
-          const tail = `${badge(key)}<button type="button" class="rd-fold" onclick="rdFold('${key}')" aria-label="Collapse section" aria-expanded="${!rdCol.includes(key)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>`;
+          const tail = `${badge(key)}<button type="button" class="rd-fold" onclick="rdFold('${key}')" aria-label="Collapse section" aria-expanded="${!rdCol.includes(key)}"><svg class="ion" width="16" height="16" viewBox="0 0 512 512" aria-hidden="true"><path d="m112 184 144 144 144-144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48"/></svg></button>`;
           const hidden = isSectionHidden('daily', key);
           return `<section class="rd-sec${rdCol.includes(key) ? ' is-col' : ''}" id="rd-sec-${key}">${rptBar('daily', key, rdLabels[key] || title, '', hidden ? '' : tail)}${hidden ? '' : `<div class="rd-sec-body">${bodies[key]}</div>`}</section>`;
         }).join('')}

@@ -38,25 +38,25 @@ const CFG_GROUPES = [
 ];
 // Icône de chaque rubrique (traits, comme le reste de l'appli).
 const CFG_ICO = {
-  equipe: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
-  'shift-approvals': '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
-  'cfg-annonces': '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 8a5 5 0 0 1 0 8"/>',
-  'cfg-goals': '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
-  'cfg-sla': '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
-  rapports: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-2"/>',
-  indicateurs: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
-  ai: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>',
-  'cfg-general': '<path d="M4 6h16M4 12h16M4 18h10"/>',
-  'cfg-rota': '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>',
-  'cfg-quiz': '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/>',
-  'organisation': '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>',
-  'cfg-glossary': '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>',
-  'cfg-parties': '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17.5" cy="9" r="2.4"/><path d="M15.5 14.2A5 5 0 0 1 21.5 19"/>',
-  'cfg-vues': '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
-  'cfg-security': '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
-  'cfg-sessions': '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
-  'cfg-data': '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
-  audit: '<path d="M12 8v4l3 2"/><path d="M3.05 11a9 9 0 1 1 .5 4M3 4v7h7"/>',
+  equipe: 'people-outline',
+  'shift-approvals': 'checkbox-outline',
+  'cfg-annonces': 'megaphone-outline',
+  'cfg-goals': 'locate-outline',
+  'cfg-sla': 'stopwatch-outline',
+  rapports: 'document-text-outline',
+  indicateurs: 'trending-up-outline',
+  ai: 'sparkles-outline',
+  'cfg-general': 'options-outline',
+  'cfg-rota': 'calendar-outline',
+  'cfg-quiz': 'help-circle-outline',
+  'organisation': 'business-outline',
+  'cfg-glossary': 'book-outline',
+  'cfg-parties': 'people-circle-outline',
+  'cfg-vues': 'eye-outline',
+  'cfg-security': 'lock-closed-outline',
+  'cfg-sessions': 'desktop-outline',
+  'cfg-data': 'server-outline',
+  audit: 'time-outline',
 };
 
 const CFG_RUBRIQUES = [
@@ -205,7 +205,7 @@ function renderConfigHub() {
   const ligne = r => {
     const e = etats.get(r.page);
     return `<button type="button" class="cfh-row" onclick="window.renderPage('${(e && e.go) || r.page}')">
-      <span class="cfh-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CFG_ICO[r.page] || CFG_ICO['cfg-general']}</svg></span>
+      <span class="cfh-ic">${ion(CFG_ICO[r.page] || CFG_ICO['cfg-general'])}</span>
       <span class="cfh-tx"><b>${esc(r.titre)}</b><small>${esc(r.desc)}</small></span>
       ${e ? `<span class="cfh-b${e.t ? ' is-' + e.t : ''}">${esc(e.txt)}</span>` : ''}
       <span class="cfh-go" aria-hidden="true">›</span>

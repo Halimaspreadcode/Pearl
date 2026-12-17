@@ -24,6 +24,7 @@
   .auth-card .f-hint { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-3, #8A8A84); }
   .auth-card .b-black { width: 100%; }
 </style>
+<link rel="stylesheet" href="/css/ionicons.css">
 </head>
 <body>
 <div class="auth-split">
@@ -43,7 +44,7 @@
       </form>
 
       <div id="sent" class="done" hidden>
-        <span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></span>
+        <span class="ic" aria-hidden="true"><svg class="ion" width="20" height="20" viewBox="0 0 512 512" aria-hidden="true"><rect width="416" height="320" x="48" y="96" rx="40" ry="40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="m112 160 144 112 144-112" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg></span>
         <h1>Regardez vos emails</h1>
         <p class="lead">Si un compte existe pour <b id="sent-to"></b>, un email vient de partir avec un lien pour choisir un nouveau mot de passe. Pensez à vérifier les indésirables.</p>
         <p class="auth-alt"><a href="/login">← Retour à la connexion</a></p>
@@ -63,7 +64,7 @@
       </form>
 
       <div id="ok" class="done" hidden>
-        <span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+        <span class="ic" aria-hidden="true"><svg class="ion" width="20" height="20" viewBox="0 0 512 512" aria-hidden="true"><path d="M416 128 192 384l-96-96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg></span>
         <h1>C'est fait</h1>
         <p class="lead">Votre mot de passe est changé. Vous pouvez vous connecter avec le nouveau.</p>
         <a class="b-black" href="/login">Se connecter</a>

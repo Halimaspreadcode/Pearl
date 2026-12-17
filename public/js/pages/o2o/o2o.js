@@ -315,7 +315,7 @@ function renderO2O() {
             ${s.due ? `<span class="ob-step-due">${esc(s.due)}</span>` : ''}
             <button class="o2o-icon ob-step-del" title="Delete milestone" aria-label="Delete milestone"
                     onclick="event.preventDefault();o2oDelStep('${q}','${o.id}','${s.id}')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+              <svg class="ion" width="14" height="14" viewBox="0 0 512 512" aria-hidden="true"><path d="m112 112 20 320c.95 18.49 14.4 32 32 32h184c17.67 0 30.87-13.51 32-32l20-320" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M80 112h352" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"/><path d="M192 112V72h0a23.93 23.93 0 0 1 24-24h80a23.93 23.93 0 0 1 24 24h0v40M256 176v224M184 176l8 224M328 176l-8 224" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
             </button>
           </label>`).join('')
         : '<p class="ob-empty">No milestone. Break the objective into verifiable steps.</p>'}
@@ -496,7 +496,7 @@ function renderO2O() {
             ${mood ? `<span class="o2o-mood-tag is-${m.mood}">${mood.label}</span>` : ''}
             <button class="o2o-icon" title="Delete meeting" aria-label="Delete meeting"
                     onclick="o2oDelMeeting('${q}','${m.id}')">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+              <svg class="ion" width="16" height="16" viewBox="0 0 512 512" aria-hidden="true"><path d="m112 112 20 320c.95 18.49 14.4 32 32 32h184c17.67 0 30.87-13.51 32-32l20-320" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M80 112h352" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"/><path d="M192 112V72h0a23.93 23.93 0 0 1 24-24h80a23.93 23.93 0 0 1 24 24h0v40M256 176v224M184 176l8 224M328 176l-8 224" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
             </button>
           </div>
           ${secs ? secs.map(s => `

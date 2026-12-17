@@ -180,7 +180,7 @@
 .fs-list li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid rgba(0,0,0,.06); }
 .fs-list li:first-child { border-top: 0; }
 .fs-check { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,.22); background: none; display: grid; place-items: center; cursor: pointer; padding: 0; }
-.fs-check svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.fs-check svg { width: 14px; height: 14px; color: #fff; opacity: 0; }
 .fs-list li.done .fs-check { background: #7E9A2E; border-color: #7E9A2E; }
 .fs-list li.done .fs-check svg { opacity: 1; }
 .fs-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }

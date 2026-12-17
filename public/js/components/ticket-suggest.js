@@ -175,7 +175,7 @@ const TicketSuggest = (() => {
     let html = '';
     if (dups.length) {
       html += `<div class="sp-note sp-note-alert ts-dups" role="status">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <svg class="ion" width="16" height="16" aria-hidden="true" viewBox="0 0 512 512"><path d="M85.57 446.25h340.86a32 32 0 0 0 28.17-47.17L284.18 82.58c-12.09-22.44-44.27-22.44-56.36 0L57.4 399.08a32 32 0 0 0 28.17 47.17" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="m250.26 195.39 5.74 122 5.73-121.95a5.74 5.74 0 0 0-5.79-6h0a5.74 5.74 0 0 0-5.68 5.95" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path fill="currentColor" d="M256 397.25a20 20 0 1 1 20-20 20 20 0 0 1-20 20"/></svg>
         <div><strong>Possible duplicate${dups.length > 1 ? 's' : ''}</strong>
         <ul class="ts-dup-list">${dups.map(d => `<li>
           <button type="button" class="ts-link" data-open="${h(d.id)}" aria-label="Open existing ticket ${h(d.sn_tt || d.id)}">${h(d.sn_tt || d.imoc_tt || d.id)}</button>

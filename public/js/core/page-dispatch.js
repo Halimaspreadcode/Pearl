@@ -115,7 +115,7 @@ function _admCrumb(page) {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'adm-crumb';
-  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Configuration';
+  b.innerHTML = '<svg class="ion" viewBox="0 0 512 512" aria-hidden="true"><path d="M328 112 184 256l144 144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48"/></svg>Configuration';
   b.addEventListener('click', () => window.renderPage('config'));
   el.prepend(b);
 }

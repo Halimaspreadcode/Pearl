@@ -256,12 +256,12 @@ function renderDashInsights(d) {
   el.style.display = 'flex';
 
   const ico = {
-    alert:'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
-    clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
-    chart:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
-    trend:'<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
-    user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-    check:'<polyline points="20 6 9 17 4 12"/>',
+    alert:'warning-outline',
+    clock:'time-outline',
+    chart:'bar-chart-outline',
+    trend:'trending-up-outline',
+    user: 'person-outline',
+    check:'checkmark',
   };
   out.sort((a,b) => a.prio - b.prio);
   // Une seule ligne : les alertes SLA en pastilles cliquables (elles
@@ -271,9 +271,9 @@ function renderDashInsights(d) {
   const infos = out.filter(i => !i.chip).slice(0, 3);
   el.innerHTML =
     chips.map(i => `<button type="button" class="d-chip ${i.tone}${i.open ? ' open' : ''}" onclick="${i.fn};renderDashInsightsAgain()" aria-expanded="${i.open}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico[i.icon]||''}</svg>
+      ${ion(ico[i.icon])}
       <span>${i.text}</span>
-      <svg class="d-chip-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      <svg class="ion d-chip-chev" viewBox="0 0 512 512" aria-hidden="true"><path d="m112 184 144 144 144-144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48"/></svg>
     </button>`).join('') +
     (infos.length ? `<div class="d-infos">${infos.map(i => `<span>${i.text}</span>`).join('<i>·</i>')}</div>` : '');
   _lastInsightData = d;
@@ -324,7 +324,7 @@ function renderDashboard() {
         <span class="breach-tt">[${esc(b.tracker)}] ${esc(b.sn_tt)}</span>
         <span style="color:var(--mid);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.title)}</span>
         <span class="breach-time">${formatTimeLeft(b.time_left_ms,'Open')}</span>
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--mute)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-left:4px"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        <svg class="ion" width="11" height="11" style="flex-shrink:0;margin-left:4px;color:var(--mute)" viewBox="0 0 512 512" aria-hidden="true"><path d="M384 224v184a40 40 0 0 1-40 40H104a40 40 0 0 1-40-40V168a40 40 0 0 1 40-40h167.48M336 64h112v112M224 288 440 72" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
       </div>`
     ).join('');
     const bcl = document.getElementById('breach-count-label');
@@ -348,7 +348,7 @@ function renderDashboard() {
         <span class="breach-tt">[${esc(b.tracker)}] ${esc(b.sn_tt)}</span>
         <span style="color:var(--mid);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.title)}</span>
         <span class="breach-time">${formatTimeLeft(b.time_left_ms,'Open')}</span>
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--mute)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-left:4px"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        <svg class="ion" width="11" height="11" style="flex-shrink:0;margin-left:4px;color:var(--mute)" viewBox="0 0 512 512" aria-hidden="true"><path d="M384 224v184a40 40 0 0 1-40 40H104a40 40 0 0 1-40-40V168a40 40 0 0 1 40-40h167.48M336 64h112v112M224 288 440 72" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
       </div>`
     ).join('');
     const nbcl = document.getElementById('near-breach-alert-count');

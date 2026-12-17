@@ -72,7 +72,7 @@
       <div class="fs-bar"><i style="width:${Math.round(n / list.length * 100)}%"></i></div>
       <ol class="fs-list">${list.map(s => `<li class="${s.done ? 'done' : ''}">
         <button type="button" class="fs-check" data-fs-tick="${s.id}" aria-pressed="${s.done}" aria-label="${esc(T(s.done ? 'Marquer comme à faire' : 'Marquer comme fait'))}">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg></button>
+          <svg class="ion" aria-hidden="true" viewBox="0 0 512 512"><path d="M416 128 192 384l-96-96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg></button>
         <div class="fs-t"><b>${esc(T(s.title))}</b><span>${esc(T(s.desc))}</span></div>
         ${s.done ? '' : `<button type="button" class="fs-go" data-fs-go="${s.id}">${esc(T(s.cta))} →</button>`}
       </li>`).join('')}</ol>

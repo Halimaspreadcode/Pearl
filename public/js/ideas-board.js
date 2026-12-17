@@ -64,7 +64,7 @@
       <footer>
         <span class="ib-who${i.author ? '' : ' is-anon'}">${who}</span>
         <button class="ib-like${i.liked ? ' on' : ''}" type="button" aria-pressed="${i.liked}" aria-label="Like (${i.likes})">
-          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 21l-7.8-7.5-1-1.1a5.5 5.5 0 0 1 7.8-7.8l1 1.1 1-1.1a5.5 5.5 0 0 1 7.8 7.8l-1 1.1z"/></svg>
+          <svg class="ion" width="16" height="16" viewBox="0 0 512 512" aria-hidden="true"><path d="M352.92 80C288 80 256 144 256 144s-32-64-96.92-64c-52.76 0-94.54 44.14-95.08 96.81-1.1 109.33 86.73 187.08 183 252.42a16 16 0 0 0 18 0c96.26-65.34 184.09-143.09 183-252.42-.54-52.67-42.32-96.81-95.08-96.81" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
           <b>${i.likes}</b></button>
       </footer>
       ${i.can_edit ? `<button class="ib-del" type="button" aria-label="Remove this note" title="Remove">×</button>` : ''}

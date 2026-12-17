@@ -36,11 +36,11 @@
 // Vues par profil, pages réservées, épingles). `sl` : libellé court
 // affiché sur téléphone quand le long ne tient pas.
 const MES_TABS = [
-  { id: 'today',       l: 'Today',       ico: '<path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/>' },
-  { id: 'tasks',       l: 'Tasks',       page: 'weekly-progress', ico: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>' },
-  { id: 'requests',    l: 'Requests',    page: 'my-requests',     ico: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>' },
-  { id: 'performance', l: 'Performance', sl: 'Perf', page: 'my-perf', ico: '<path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/>' },
-  { id: 'quiz',        l: 'Quiz',        page: 'quiz',            ico: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>' },
+  { id: 'today',       l: 'Today',       ico: 'sunny-outline' },
+  { id: 'tasks',       l: 'Tasks',       page: 'weekly-progress', ico: 'checkbox-outline' },
+  { id: 'requests',    l: 'Requests',    page: 'my-requests',     ico: 'document-text-outline' },
+  { id: 'performance', l: 'Performance', sl: 'Perf', page: 'my-perf', ico: 'bar-chart-outline' },
+  { id: 'quiz',        l: 'Quiz',        page: 'quiz',            ico: 'help-circle-outline' },
 ];
 
 // Ancienne page → onglet. Lue par page-dispatch.js (redirection), init.js
@@ -358,10 +358,10 @@ function _mesRenderTabs() {
     return `<button type="button" class="mes-tab${on ? ' is-on' : ''}" role="tab" id="mes-tab-${t.id}"
         aria-selected="${on}" aria-controls="mes-panel" tabindex="${on ? 0 : -1}"${tip ? ` title="${tip}"` : ''}
         onclick="mesTab('${t.id}',{scroll:false})" onkeydown="_eqTabKey(event)">
-        <svg class="mes-tab-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.ico}</svg>
+        ${ion(t.ico, 'mes-tab-i')}
         <span class="mes-tab-l${t.sl ? ' has-sl' : ''}">${esc(t.l)}</span>${t.sl ? `<span class="mes-tab-sl" aria-hidden="true">${esc(t.sl)}</span>` : ''}${n ? `<span class="mes-badge" aria-label="${tip}">${n > 9 ? '9+' : n}</span>`
           : lock ? `<span class="mes-tab-lock" aria-label="locked">
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>` : ''}
+              <svg class="ion" width="12" height="12" aria-hidden="true" viewBox="0 0 512 512"><path d="M336 208v-95a80 80 0 0 0-160 0v95" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><rect width="320" height="272" x="96" y="208" rx="48" ry="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg></span>` : ''}
       </button>`;
   }).join('');
   _mesEl('mes-panel')?.setAttribute('aria-labelledby', `mes-tab-${MesUI.tab}`);
@@ -520,26 +520,26 @@ function _mesScrollWhenReady(anchor, add) {
 
 // ── Today ─────────────────────────────────────────────────────
 const MES_ICO = {
-  task:     '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
-  assign:   '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>',
-  check:    '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/>',
-  ticket:   '<path d="M4 9V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 6v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-6z"/><path d="M13 5v14"/>',
-  quiz:     '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
-  handover: '<path d="M17 8l4 4-4 4"/><path d="M3 12h18"/>',
-  request:  '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
-  ok:       '<circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/>',
-  o2o:      '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/>',
-  goal:     '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
-  shift:    '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-  score:    '<path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/>',
-  lock:     '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
-  arrow:    '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
-  user:     '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  task:     'checkbox-outline',
+  assign:   'clipboard-outline',
+  check:    'checkbox-outline',
+  ticket:   'ticket-outline',
+  quiz:     'help-circle-outline',
+  handover: 'arrow-forward',
+  request:  'document-outline',
+  ok:       'checkmark-circle-outline',
+  o2o:      'people-outline',
+  goal:     'locate-outline',
+  shift:    'time-outline',
+  score:    'bar-chart-outline',
+  lock:     'lock-closed-outline',
+  arrow:    'arrow-forward',
+  user:     'person-outline',
 };
 const MES_LVL_LABEL = { late: 'Overdue', due: 'To do', info: 'For info' };
 
 function _mesSvg(k, size) {
-  return `<svg viewBox="0 0 24 24" width="${size || 20}" height="${size || 20}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MES_ICO[k] || MES_ICO.task}</svg>`;
+  return ion(MES_ICO[k] || MES_ICO.task, '', { size: size || 20 });
 }
 
 function _mesRenderToday() {
@@ -665,7 +665,7 @@ function _mxWeekCol(me) {
     </div>`;
   }).join('');
   const add = `<div class="mx-row is-add">
-      <span class="mx-ico">${'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'}</span>
+      <span class="mx-ico">${'<svg class="ion" width="18" height="18" viewBox="0 0 512 512" aria-hidden="true"><path d="M256 112v288M400 256H112" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>'}</span>
       <button type="button" class="mx-txt" onclick="mesTab('tasks',{tab:'tasks',add:true,week:_mesToday(),filtre:''})"><b>Add a task</b><small>What you plan to deliver this week</small></button>
     </div>`;
   return _mxCol('This week', mine.length ? `${done}/${mine.length}` : '', rows + add);

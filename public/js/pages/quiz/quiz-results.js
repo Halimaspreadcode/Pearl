@@ -208,7 +208,7 @@ function renderQuizHistory() {
 
   if (!results.length) {
     tableEl.innerHTML = `<div class="qz-empty">
-      <div class="qz-empty-ico"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 7 7v2a9 9 0 0 0 0-18m-1 5v5l4.25 2.52.75-1.23-3.5-2.07V8z"/></svg></div>
+      <div class="qz-empty-ico"><svg class="ion" width="26" height="26" aria-hidden="true" viewBox="0 0 512 512"><path d="M256 64C150 64 64 150 64 256s86 192 192 192 192-86 192-192S362 64 256 64Z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M256 128v144h96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg></div>
       <div class="qz-empty-t">${_quizTeamView() ? 'No attempt' : 'No result yet'}</div>
       <div class="qz-empty-d">${_quizTeamView()
         ? 'Nobody has taken a quiz in this period yet. Change the filters or start one from the Quiz tab.'
