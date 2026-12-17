@@ -11,6 +11,7 @@
 <link rel="icon" type="image/svg+xml" href="/img/pear-icon.svg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/img/pear-icon-180.png">
+<script src="/platform/theme.js"></script>
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/platform/site.css">
 <link rel="stylesheet" href="/css/fields.css">
@@ -24,6 +25,7 @@
   <a class="l opt" href="/securite">Sécurité</a>
   <a class="l" href="/connexion">Se connecter</a>
   <span data-lang-switch></span>
+  <button type="button" class="theme-t" data-theme-toggle aria-label="Mode sombre"></button>
   <a class="cta" href="/signup">Commencer</a>
 </nav>
 
@@ -138,14 +140,19 @@
 <!-- ═══ SÉCURITÉ ═══ -->
 <section class="sec-tight">
   <div class="wrap">
-    <div class="safe rv">
-      <span class="ic t" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>
-      <h2 class="h-serif">Vos données d'abord,</h2>
-      <div class="toggles" aria-hidden="true"><div class="tr" id="toggles"></div></div>
-      <h2 class="h-serif">et vous gardez la main</h2>
-      <p class="lead">Chaque organisation a ses données à elle, isolées des autres. Vous décidez qui voit quoi, chaque action importante est tracée, et vous pouvez tout exporter quand vous le voulez.</p>
-      <a class="b-soft" href="/securite">En savoir plus sur la sécurité →</a>
-      <span class="ic b" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/></svg></span>
+    <div class="trust rv">
+      <div class="trust-l">
+        <span class="tag-pill">Sécurité</span>
+        <h2 class="h-serif">Vos données d'abord, <em>et vous gardez la main.</em></h2>
+        <p class="lead">Chaque organisation a ses données à elle, isolées des autres. Vous décidez qui voit quoi, chaque action importante est tracée, et vous pouvez tout exporter quand vous le voulez.</p>
+        <a class="b-soft" href="/securite">En savoir plus sur la sécurité →</a>
+      </div>
+      <ul class="trust-r">
+          <li><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="7" rx="2"/><rect x="3.5" y="13" width="17" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span><span><b>Isolées par organisation</b><span>Chaque espace a ses propres données, jamais mélangées avec celles d’un autre.</span></span></li>
+          <li><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg></span><span><b>Accès par rôle</b><span>Propriétaire, administrateur, manager, membre ou lecture seule : chacun voit ce qu’il doit voir.</span></span></li>
+          <li><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.5"/></svg></span><span><b>Tout est tracé</b><span>Connexions, droits modifiés, exports : le journal d’activité en garde la trace.</span></span></li>
+          <li><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 16.5v1.5A2 2 0 0 0 6.5 20h11a2 2 0 0 0 2-2v-1.5"/></svg></span><span><b>Export à tout moment</b><span>Vos données vous appartiennent : exportez tout quand vous voulez. Jamais revendues.</span></span></li>
+      </ul>
     </div>
   </div>
 </section>
@@ -165,8 +172,10 @@
       <div><h4>Métiers</h4><ul id="foot-packs"></ul></div>
       <div><h4>Ressources</h4><ul><li><a href="/securite">Sécurité</a></li><li><a href="/securite#faq">Questions fréquentes</a></li><li><a href="mailto:contact@pear.app">Contact</a></li></ul></div>
       <div><h4>Mon espace</h4><ul><li><a href="/signup">Créer un espace</a></li><li><a href="/connexion">Se connecter</a></li><li><a href="/o/-">Changer d'espace</a></li></ul></div>
-      <div class="seal" translate="no">Pear</div>
     </div>
+  </div>
+  <div class="wordmark" aria-hidden="true" translate="no"><span>Pear</span></div>
+  <div class="wrap">
     <div class="foot-bottom">
       <span>Copyright &nbsp; © <span id="year"></span></span>
       <span>Conçu et développé par Pear</span>

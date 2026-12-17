@@ -1,5 +1,6 @@
 // Site public de Pear : étapes qui suivent le défilement, apparitions
-// douces, tarifs, métiers, ouverture d'un espace, sommaire de page.
+// douces, grand « Pear » du pied de page, tarifs, métiers, ouverture d'un
+// espace, sommaire de page.
 (function () {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const T = s => (window.pearTr ? window.pearTr(s) : s);
@@ -20,13 +21,19 @@
     steps.forEach(s => s.addEventListener('click', () => { const sc = $(`[data-screen="${s.dataset.step}"]`); if (sc) sc.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); }));
   }
 
-  // Interrupteurs de l'encadré sécurité (bande défilante)
-  const tg = $('#toggles');
-  if (tg) {
-    const items = [['Isolation par organisation', 'Activée'], ['Mots de passe chiffrés', 'Oui'], ['Journal d\'activité', 'Activé'], ['Sessions signées', '12 h'],
-      ['Export complet', 'Disponible'], ['Lecture seule', 'Gratuite'], ['Invitations', '7 jours'], ['Revente de données', 'Jamais']];
-    const html = items.map(([a, b]) => `<span class="tgl">${esc(T(a))}<b>${esc(T(b))}</b></span>`).join('');
-    tg.innerHTML = html + html;
+  // Grand « Pear » du pied de page : glisse doucement au défilement.
+  const wm = $('.wordmark span');
+  if (wm && !reduce) {
+    let tick = false;
+    const move = () => {
+      tick = false;
+      const r = wm.parentElement.getBoundingClientRect(), h = innerHeight;
+      if (r.top > h || r.bottom < 0) return;
+      const p = (h - r.top) / (h + r.height);          // 0 → 1 pendant la traversée
+      wm.style.transform = `translateY(${((1 - p) * 18).toFixed(2)}%)`;
+    };
+    addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
+    move();
   }
 
   // Tarifs
