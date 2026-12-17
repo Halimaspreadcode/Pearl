@@ -15,12 +15,6 @@
     severity: [['Critical', 'Critical'], ['Major', 'Major'], ['Minor', 'Minor'], ['Warning', 'Warning']],
     status:   [['Open', 'Open'], ['In Progress', 'In progress'], ['On Hold', 'On hold'], ['Resolved', 'Resolved'], ['Closed', 'Closed']],
   };
-  // Mêmes puces pour le formulaire d'observation.
-  const OBS_GROUPS = {
-    get source() { return siteList().map(s => [s.code, s.code]); },
-    priority: [['Critical', 'Critical'], ['High', 'High'], ['Medium', 'Medium'], ['Low', 'Low']],
-    status:   [['Open', 'Open'], ['In Progress', 'In progress'], ['Closed', 'Closed']],
-  };
   const form = () => document.getElementById('ticket-form');
   const modal = () => document.getElementById('ticket-modal');
   const isOpen = () => !!modal()?.classList.contains('open');
@@ -63,7 +57,7 @@
     });
     if (f === form()) sync();
   }
-  window.TicketQuick = { build, syncChips, OBS_GROUPS };
+  window.TicketQuick = { build, syncChips };
 
   // Les puces suivent la valeur du menu, qu'elle vienne d'un clic, d'une
   // suggestion, de l'ouverture d'un ticket existant ou d'un reset.
@@ -105,13 +99,6 @@
 
   function init() {
     build();
-    const of = document.getElementById('obs-form');
-    if (of) build(of, OBS_GROUPS);
-    const on = window.openNewObs;
-    if (typeof on === 'function' && !on.__tq) {
-      window.openNewObs = function () { const r = on.apply(this, arguments); if (of) syncChips(of); return r; };
-      window.openNewObs.__tq = true;
-    }
     hook('openNewTicket');
     hook('openEditTicket');
     // Les suggestions et le préremplissage posent des valeurs sans

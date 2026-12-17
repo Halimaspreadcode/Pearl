@@ -1,4 +1,4 @@
-const { readCfg, readWeeklyProgress, readObs, personSiteCodes, siteByCode, siteCodes } = require('../core/store');
+const { readCfg, readWeeklyProgress, personSiteCodes, siteByCode, siteCodes } = require('../core/store');
 
 // ══════════════════════════════════════════════════════════════
 // DONNÉES D'ÉQUIPE POUR L'ASSISTANT IA
@@ -186,20 +186,7 @@ function signauxOps(country = 'ALL') {
   const vieux = ouverts.filter(t => t.open_date && Date.now() - Date.parse(t.open_date) > 30 * J);
   if (vieux.length) push('todo', 'old-open', `${vieux.length} ticket(s) ouvert(s) depuis plus de 30 jours`, 'site', vieux.slice(0, 6).map(ref).join(', '));
   const sansDate = tickets.filter(t => ['Resolved', 'Closed'].includes(t.status) && !t.close_date);
-  if (sansDate.length) push('info', 'no-close-date', `${sansDate.length} ticket(s) fermé(s) sans Close Date (faussent le backlog)`, 'data-quality');
-  let resumePannes = 0;
-  try {
-    const obs = readObs().filter(o => o.status === 'Open');
-    const { isOutage } = require('./weekly-combined');
-    // Observations du site choisi seulement (celles sans site restent partout).
-    const site = country === 'ALL' ? null : siteByCode(country, cfg);
-    const noms = site ? [site.code, site.name, site.city].filter(Boolean).map(x => x.toLowerCase()) : [];
-    const duSite = o => country === 'ALL' || !o.site || noms.some(n => String(o.site).toLowerCase().includes(n));
-    const pannes = obs.filter(o => isOutage(o) && duSite(o));
-    resumePannes = pannes.length;
-    if (pannes.length) push('urgent', 'outage', `${pannes.length} panne(s) de plateforme en cours dans les observations`, 'observations', pannes.slice(0, 4).map(o => o.observation || o.text).join(' · ').slice(0, 300));
-    else if (obs.filter(duSite).length) push('info', 'obs-open', `${obs.filter(duSite).length} observation(s) ouverte(s)`, 'observations');
-  } catch {}
+  if (sansDate.length) push('info', 'no-close-date', `${sansDate.length} ticket(s) fermé(s) sans Close Date (faussent le backlog)`, 'site');
   try {
     const { buildWeeklyReport } = require('./reports');
     for (const site of (country === 'ALL' ? siteCodes(cfg) : [country])) {
@@ -208,7 +195,7 @@ function signauxOps(country = 'ALL') {
       if (b != null && a > b && a - b >= 5) push('todo', 'backlog-up', `Backlog ${site} en hausse : ${b} → ${a} cette semaine`, 'rapports');
     }
   } catch {}
-  const resume = { ouverts: ouverts.length, breach: breach.length, near: near.length, p12: p12.length, pannes: resumePannes, country };
+  const resume = { ouverts: ouverts.length, breach: breach.length, near: near.length, p12: p12.length, country };
   return { items: out, resume };
 }
 

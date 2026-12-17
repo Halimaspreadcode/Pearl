@@ -161,7 +161,7 @@ window.PEAR_I18N = window.PEAR_I18N || {};
 
     // ── Rapports, diffusion, exports ──
     'Report date': 'Date du rapport', 'Prepared by': 'Préparé par', 'PPTX preview': 'Aperçu PowerPoint', 'All-sites deck': 'Présentation tous sites',
-    'Weekly performance deck covering every site': 'Présentation hebdomadaire de tous les sites', 'Daily, weekly and monthly reports, Ops Review, mailing and exports': 'Rapports quotidiens, hebdomadaires et mensuels, revue, diffusion et exports',
+    'Weekly performance deck covering every site': 'Présentation hebdomadaire de tous les sites', 'Daily, weekly and monthly reports, mailing and exports': 'Rapports quotidiens, hebdomadaires et mensuels, revue, diffusion et exports',
     'Figures cover this day only · MTTD / MTTR in elapsed time (24/7) · SLA % over tickets opened in the period': "Chiffres de la journée seulement · délais de prise en charge et de résolution en temps écoulé (24 h/24) · respect des délais sur les tickets ouverts dans la période",
     'Figures cover this week only · MTTD / MTTR in elapsed time (24/7) · SLA % over tickets opened in the period': "Chiffres de la semaine seulement · délais de prise en charge et de résolution en temps écoulé (24 h/24) · respect des délais sur les tickets ouverts dans la période",
     'Figures cover this month only · MTTD / MTTR in elapsed time (24/7) · SLA % over tickets opened in the period': "Chiffres du mois seulement · délais de prise en charge et de résolution en temps écoulé (24 h/24) · respect des délais sur les tickets ouverts dans la période",

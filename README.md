@@ -234,7 +234,7 @@ PORT=8080 npm start
 ## Données
 
 Toutes les données sont stockées en fichiers JSON dans `data/` (un fichier par
-type : `sn.json`, `ci.json`, `observations.json`, `audit.json`, `config.json`,
+type : `sn.json`, `ci.json`, `audit.json`, `config.json`,
 etc.), avec écriture atomique et verrou par fichier pour éviter les
 corruptions en cas d'écritures concurrentes.
 
@@ -280,14 +280,9 @@ fuseau du poste de travail.
   sélecteur de période et Activité récente
 - Trackers par site (aujourd'hui deux sites, `SN` et `CI`, à rendre
   configurables : voir docs/SAAS-ARCHITECTURE.md) - saisie, filtres, export Excel
-- Observations - log opérationnel
 - Tableau d'équipe - statistiques, classement par agent et Trust Matrix
 - Rapports Daily / Weekly / Monthly avec sections auto-remplies
   (tickets en risque, breaches actifs) et export PowerPoint du Weekly
-- Handover Board - passage de relais entre shifts, avec détection des
-  shifts sautés
-- Data Quality - 20 règles de cohérence sur les tickets et score global
-  (accès administrateur)
 - Suivi des absences - saisie, calendrier, soldes de congés, préavis et
   détection des conflits avec le planning (mot de passe dédié)
 - Agenda de training - séances de formation de l'équipe
@@ -302,7 +297,7 @@ fuseau du poste de travail.
 L'application est prévue pour un **réseau local interne**. Les points d'accès
 sensibles sont malgré tout protégés :
 
-- **Configuration, Audit, Data Quality, Approbations** : mot de passe
+- **Configuration, Audit, Approbations** : mot de passe
   administrateur (`CONFIG_PW_HASH`).
 - **Absences** (données RH) : mot de passe distinct (`ABSENCE_PW_HASH`) +
   liste blanche d'identifiants déclarée dans la Configuration.
@@ -315,7 +310,7 @@ sensibles sont malgré tout protégés :
 - **Accès équipe** : dès qu'un mot de passe d'équipe est défini
   (Configuration → Sécurité → *Accès équipe*), toute l'API exige une
   connexion : mot de passe d'équipe, code personnel d'un agent ou mot de passe
-  admin. Sans lui, tickets, observations, planning… restent lisibles par tout
+  admin. Sans lui, tickets, planning… restent lisibles par tout
   poste du réseau. Le condensé vit dans `data/team-access.secret`, hors de git.
 - **Identité vérifiée** : avec l'accès équipe actif, on se connecte avec son ID
   employé et son **code personnel** (Configuration → Sécurité → Codes

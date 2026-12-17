@@ -199,39 +199,7 @@ function mesTodayItems(ctx) {
       cta: 'See tickets', go: { page: trPage },
     });
   }
-  if (actifs.has('ho-end')) {
-    const sh = NF._todayShift();
-    items.push({
-      id: 'ho-end', lvl: 'due', icon: 'handover',
-      t: 'Prepare your handover',
-      d: sh ? `Your shift ends in ${Math.max(1, sh.end - sh.cur)} min.` : 'Your shift ends soon.',
-      cta: 'Open handover', go: { page: 'fo-handover' },
-    });
-  }
-
-  // 4 ── Tâches assignées (Daily Check-up)
-  const tasks = (state.foTasks || []).filter(t =>
-    t.assigned_to === me && !(!t.is_occurrence && t.status === 'Recurring') && t.status !== 'Done');
-  const tkLate = tasks.filter(t => t.due_date && t.due_date < today).length;
-  const tkToday = tasks.filter(t => t.due_date === today).length;
-  const tkBlocked = tasks.filter(t => t.status === 'Blocked').length;
-  if (actifs.has('tk-late') && tkLate) items.push({
-    id: 'tk-late', lvl: 'late', icon: 'check',
-    t: `${_mesPlural(tkLate, 'assigned task')} past due`, d: 'Tick them once done, or tell your manager what blocks you.',
-    cta: 'Open', go: { page: 'fo-tasks' },
-  });
-  if (actifs.has('tk-today') && tkToday) items.push({
-    id: 'tk-today', lvl: 'due', icon: 'check',
-    t: `${_mesPlural(tkToday, 'assigned task')} due today`, d: 'Tick them once done.',
-    cta: 'Open', go: { page: 'fo-tasks' },
-  });
-  if (actifs.has('tk-blocked') && tkBlocked) items.push({
-    id: 'tk-blocked', lvl: 'due', icon: 'check',
-    t: `${_mesPlural(tkBlocked, 'task')} blocked`, d: 'A blocker nobody hears about stays blocked. Raise it with your manager.',
-    cta: 'Open', go: { page: 'fo-tasks' },
-  });
-
-  // 5 ── Quiz de la semaine
+  // 4 ── Quiz de la semaine
   if (actifs.has('qz-week')) {
     const res = (state.quizResults || []).filter(r => r.user === me).map(r => r.created_at).sort();
     const last = res.pop();

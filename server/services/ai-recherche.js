@@ -12,7 +12,7 @@
 // dans la question est remplacé avant l'envoi, puis remis dans la requête.
 // ══════════════════════════════════════════════════════════════
 
-const { readCfg, readShiftsPlan, readObs, readWeeklyProgress } = require('../core/store');
+const { readCfg, readShiftsPlan, readWeeklyProgress } = require('../core/store');
 
 const J = 86400000;
 const jour = v => (v ? String(v).slice(0, 10) : '');
@@ -117,14 +117,6 @@ const SOURCES = {
       }
       return out;
     },
-  },
-  observations: {
-    libelle: 'Observations et pannes',
-    champs: { date: { type: 'date' }, site: { type: 'texte' }, statut: { type: 'liste', valeurs: ['Open', 'Closed'] }, observation: { type: 'texte' }, impact: { type: 'texte' }, auteur: { type: 'texte' } },
-    lignes: () => (readObs() || []).map(x => ({
-      date: x.date || x.created_at || '', site: x.site || '', statut: x.status || '', observation: x.observation || x.text || '',
-      impact: x.impact || '', auteur: x.author || '',
-    })),
   },
 };
 

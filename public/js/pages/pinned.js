@@ -18,8 +18,8 @@
    dès que l'utilisateur épingle ou retire quoi que ce soit, son choix
    remplace le défaut et rien n'y revient. */
 const PIN_DEFAULTS = {
-  FO:       ['site', 'fo-dashboard', 'shift-planning', 'mon-espace'],
-  BO:       ['site', 'observations', 'shift-approvals', 'rapports'],
+  FO:       ['site', 'shift-planning', 'mon-espace'],
+  BO:       ['site', 'shift-approvals', 'rapports'],
   Observer: ['dashboard', 'site', 'rapports'],
 };
 
@@ -31,7 +31,9 @@ const PIN_DEFAULTS = {
 function _pinNormalize(list) {
   const legacy = typeof RP_LEGACY_PAGES !== 'undefined' ? RP_LEGACY_PAGES : {};
   const mes = typeof MES_LEGACY_PAGES !== 'undefined' ? MES_LEGACY_PAGES : {};
-  return [...new Set((list || []).map(p => legacy[p] ? 'rapports' : mes[p] ? 'mon-espace' : p))];
+  // Pages supprimées (ancienne version) : leur épingle disparaît.
+  const gone = typeof REMOVED_PAGES !== 'undefined' ? REMOVED_PAGES : [];
+  return [...new Set((list || []).filter(p => !gone.includes(p)).map(p => legacy[p] ? 'rapports' : mes[p] ? 'mon-espace' : p))];
 }
 
 // Libellés repris du menu : une seule source, sinon les deux divergent au

@@ -15,7 +15,7 @@
 // trois d'entre elles s'affichaient donc en mode Simple — exactement
 // l'inverse de ce qui était voulu. Une copie qu'il faut penser à mettre
 // à jour finit toujours par diverger ; on supprime la copie.
-const NAV_ADMIN_FALLBACK = ['organisation', 'config', 'audit', 'shift-approvals', 'data-quality', 'ops-review', 'export', 'mailing',
+const NAV_ADMIN_FALLBACK = ['organisation', 'config', 'audit', 'shift-approvals', 'export', 'mailing',
   'cfg-annonces', 'cfg-general', 'cfg-sla', 'cfg-goals', 'cfg-perf', 'cfg-rota',
   'cfg-security', 'cfg-data', 'cfg-quiz', 'cfg-glossary', 'cfg-sessions', 'cfg-training',
   'cfg-o2o', 'cfg-assign', 'cfg-myteam', 'cfg-objectifs', 'cfg-vues', 'equipe', 'ai', 'ai-cockpit'];

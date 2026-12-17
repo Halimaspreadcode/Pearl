@@ -1,6 +1,6 @@
 // ── REPORT DRAFT PERSISTENCE (local only — never touches server data) ──
 // Each report type/period gets its own draft key so editing one date/week/month
-// never clobbers another, and the underlying tickets/observations stay read-only.
+// never clobbers another, and the underlying tickets stay read-only.
 function _reportDraftKey(reportType, period) { return `pearl_${reportType}_draft_${period}`; }
 
 // customCols is intentionally excluded here — it's shared layout (server-side via
@@ -120,7 +120,7 @@ async function renderPage_daily() {
   saveDailyForm();
   const dyCountry = typeof getActiveCountry === 'function' ? getActiveCountry() : 'ALL';
   const data = await fetch(`${API}/api/reports/daily?date=${dailyAnchorDate}&country=${dyCountry}`).then(r => r.json());
-  seedHighlightsFromObs(data.observations_open || []);
+  ensureDailyHighlights();
   dailyForm.risks = seedRisksFromTickets(dailyForm.risks);
   lastDailyReport = data;
 

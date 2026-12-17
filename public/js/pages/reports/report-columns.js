@@ -76,18 +76,13 @@ function saveDailyForm() {
   saveDailyDraft();
 }
 
-function seedHighlightsFromObs(observations) {
-  const rows = Math.max(dailyForm.highlights.length, observations.length, 1);
-  dailyForm.highlights = Array(rows).fill(null).map((_, i) => {
-    const existing = dailyForm.highlights[i];
-    const customVals = {}; dailyForm.customCols.highlights.forEach(c => { customVals[c.id] = existing?.[c.id] || ''; });
-    const o = observations[i];
-    if (o) {
-      const text = o.author ? `[${o.author}] ${o.observation || ''}` : (o.observation || '');
-      return { source: o.source || '', observation: text, priority: o.priority || '', status: o.status || 'Open', ...customVals };
-    }
-    return existing || { source: '', observation: '', priority: '', status: '', ...customVals };
-  });
+// Observations du rapport : au moins une ligne à remplir, les lignes
+// vides en trop retirées.
+function ensureDailyHighlights() {
+  if (!dailyForm.highlights.length) {
+    const customVals = {}; dailyForm.customCols.highlights.forEach(c => { customVals[c.id] = ''; });
+    dailyForm.highlights = [{ source: '', observation: '', priority: '', status: '', ...customVals }];
+  }
   dailyForm.highlights = trimEmptyRows(dailyForm.highlights, RPT_EMPTY_ROW.highlights);
 }
 

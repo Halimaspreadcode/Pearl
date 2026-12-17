@@ -136,49 +136,6 @@ const orNA = v => {
 
    Renvoie null pour une semaine active, sinon :
    { title, lead, points: [texte], short } */
-/* Observations de la semaine qui peuvent expliquer un creux d'activité.
-   Pas toutes : seules celles qui touchent à ce qui fait remonter les
-   incidents (supervision, outils, accès, alarmes), au calendrier
-   (maintenance, gel, férié) ou à l'infrastructure. Chaque thème porte un
-   poids ; une observation doit atteindre un seuil pour être retenue, et
-   on en garde trois au plus, les plus parlantes d'abord.
-
-   Le thème « visibility » compte double dans la lecture : si la
-   supervision était dégradée, l'absence de ticket peut venir d'incidents
-   non détectés — le rapport doit alors le dire au lieu d'affirmer que la
-   semaine était calme. Mots-clés FR et EN, accents ignorés. */
-const QUIET_RE = {
-  // Ce qui fait remonter les incidents jusqu'au Front Office.
-  monitoring: /supervi|monitor|nms|u2020|mmc|alarm|alerte|remont|collect|sonde|probe|dashboard|tableau de bord|visibilit|detect/,
-  tooling:    /outil|tool|acces|access|vpn|login|connexion|credential|mot de passe|password|licen|certificat|certificate|serveur|server|script|plateforme|platform|portail|portal|tracker|messagerie|mail/,
-  // Un problème réel sur ce sujet : sans lui, « deux alarmes en double »
-  // ou « nouveau tableau de bord » n'expliquent en rien l'absence de ticket.
-  problem:    /panne|inaccessib|injoignable|unreachable|pas d.acces|no access|impossible d|indisponib|unavailab|\bdown\b|outage|coupure|coupe|interrompu|interruption|instable|unstable|crash|bloqu|block|hors service|\bhs\b|degrad|relanc|restart|redemarr|perte|perdu|\blost\b|loss|manqu|missing|aucune? (alarme|remontee|alerte)|pas d.(alarme|remontee|alerte)|no (alarm|alert)|expire|echec|fail|lent|slow|retard|delay|sature/,
-  calendar:   /maintenance|\bgel\b|freeze|change window|fenetre de|\bmop\b|migration|upgrade|mise a (jour|niveau)|ferie|holiday|tabaski|korite|magal|gamou|paques|noel|christmas|nouvel an|greve|strike|jour off|activite reduite|reduced activity/,
-  // Impact écarté par l'auteur lui-même : l'observation n'explique rien.
-  noImpact:   /sans (impact|incident|consequence)|no impact|without impact|bascule automatique ok|\bok\b\.?$/,
-};
-function quietObservations(data) {
-  const fold = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const scored = (data.activity_context?.week_observations || []).map(o => {
-    const txt = fold(o.observation);
-    const has = k => QUIET_RE[k].test(txt);
-    let score = 0, label = '', blind = false;
-    if ((has('monitoring') || has('tooling')) && has('problem') && !has('noImpact')) {
-      score = 4; blind = true;
-      label = has('monitoring') ? 'monitoring / alarm visibility' : 'tooling or access issue';
-    } else if (has('calendar')) {
-      score = 3; label = 'maintenance or calendar';
-    }
-    if (score && String(o.priority).toUpperCase() === 'P1') score += 1;
-    return { o, score, label, blind };
-  }).filter(x => x.score >= 3)
-    .sort((a, b) => b.score - a.score
-      || new Date(b.o.date || b.o.created_at) - new Date(a.o.date || a.o.created_at));
-  const items = scored.slice(0, 3);
-  return { items, visibility: items.some(x => x.blind) };
-}
-
 function quietWeek(data) {
   const k = data.kpis || {};
   const opened = k.opened_this_week ?? 0;
@@ -226,32 +183,14 @@ function quietWeek(data) {
 
   // 5. Travail hors tickets, pour ne pas laisser croire à une semaine vide.
   const done = (data.weekly_progress || []).filter(p => String(p.status || '').toLowerCase() === 'done').length;
-  const obs  = (data.observations_open || []).length;
-  if (done || obs) {
-    points.push(`Activity outside the ticket queue: ${[done ? `${done} item(s) completed in Weekly Progress` : '',
-      obs ? `${obs} open observation(s) tracked` : ''].filter(Boolean).join(', ')}.`);
-  }
+  if (done) points.push(`Activity outside the ticket queue: ${done} item(s) completed in Weekly Progress.`);
 
-  // Observations qui peuvent expliquer le creux : placées en tête des
-  // constats, ce sont les plus utiles au lecteur.
-  const qo = quietObservations(data);
-  const obsPoints = qo.items.map(({ o, label }) =>
-    `Observation logged on ${fmtDate(o.date || o.created_at)}${o.author ? ` by ${o.author}` : ''} `
-    + `(${label}${o.status === 'Closed' ? ', since closed' : ''}): "${String(o.observation).trim().replace(/\s+/g, ' ')}"`);
-  points.unshift(...obsPoints);
 
   return {
     title: 'Quiet week: no ticket activity',
-    // Supervision ou outillage dégradés : on ne peut pas affirmer que la
-    // semaine était calme, seulement que rien n'a été remonté.
-    lead: qo.visibility
-      ? 'No ticket was opened or closed on this scope during the week. Observations logged by the team '
-        + 'point to a monitoring or tooling issue, so incidents may have gone undetected: '
-        + 'this should be ruled out before reading the week as calm.'
-      : 'No ticket was opened or closed on this scope during the week. '
-        + 'This reflects the absence of incidents raised to the Front Office, not missing data.'
-        + (qo.items.length ? ' Observations logged this week give context below.' : ''),
-    visibility_risk: qo.visibility,
+    lead: 'No ticket was opened or closed on this scope during the week. '
+      + 'This reflects the absence of incidents raised to the Front Office, not missing data.',
+    visibility_risk: false,
     short: 'Quiet week: no ticket opened or closed, the zeros below are measured, not missing.',
     points,
   };
@@ -1489,17 +1428,8 @@ function buildPagedSections(data, form = {}) {
   const tone = p => p === 'Critical' || p === 'High' ? 'alert'
                   : p === 'Medium' ? 'warn' : 'info';
 
-  // Observations : celles saisies dans le rapport + le registre ouvert.
-  /* Observations : deux sources pour un même objet — les lignes saisies
-     dans le rapport (form.highlights) et le registre ouvert
-     (data.observations_open). Une observation saisie des deux côtés
-     sortait deux fois, sous deux mises en forme différentes, ce qui se
-     lisait comme deux faits distincts.
-
-     On dédoublonne sur le texte de l'observation, et une seule grammaire
-     de ligne subsiste : priorité, impact, auteur. Elle est plus riche que
-     l'autre (qui n'avait que priorité et statut) et c'est celle qui
-     répond aux questions posées en revue. */
+  /* Observations saisies dans le rapport (form.highlights), dédoublonnées
+     sur leur texte. Grammaire de ligne : priorité, impact, auteur. */
   const seenObs = new Set();
   const obsKey = t => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
   const obsRow = o => ({
@@ -1508,22 +1438,15 @@ function buildPagedSections(data, form = {}) {
     meta: [o.priority && `Priority ${o.priority}`,
            o.impact && `Impact: ${clip(o.impact)}`,
            (o.author || o.raised_by) && `Raised by ${o.author || o.raised_by}`,
-           // Le statut ne figure que s'il n'est pas « Open » : sur une
-           // slide d'observations ouvertes, le préciser partout est du
-           // bruit.
+           // Le statut ne figure que s'il n'est pas « Open ».
            o.status && o.status !== 'Open' && `Status ${o.status}`]
       .filter(Boolean).join('   ·   ') || null,
     tone: tone(o.priority),
   });
 
-  // Le registre passe en premier : il porte l'impact et l'auteur, donc en
-  // cas de doublon c'est sa version qu'on veut conserver.
   const hl = (form.highlights || [])
     .filter(r => r && r.observation && inScope(r.source));
-  const observations = [
-    ...(data.observations_open || []).filter(o => o && o.observation && inScope(o.source)),
-    ...hl,
-  ].filter(o => {
+  const observations = hl.filter(o => {
     const k = obsKey(o.observation);
     if (!k || seenObs.has(k)) return false;
     seenObs.add(k);
@@ -1731,8 +1654,6 @@ function scopeData(data) {
 
   d.week_tickets   = (d.week_tickets   || []).filter(keep);
   d.active_tickets = (d.active_tickets || []).filter(keep);
-  d.observations_open = (d.observations_open || [])
-    .filter(o => inScope(o && o.source));
   d.weekly_progress = (d.weekly_progress || [])
     .filter(p => inScope(p && p.tracker));
 
@@ -2562,10 +2483,8 @@ async function buildWeeklyPptx(rawData, form = {}) {
     differerPied(sDiv, { on: 'FFFFFF', mute: 'E8919C' });
   }
 
-  // Deux sources fusionnées dans buildPagedSections : ce que l'utilisateur
-  // a saisi dans le rapport (form.highlights) ET les observations ouvertes
-  // du registre (data.observations_open). La liste est rendue en entier,
-  // sur autant de slides que nécessaire.
+  // Ce que l'utilisateur a saisi dans le rapport (form.highlights),
+  // rendu en entier sur autant de slides que nécessaire.
   {
     const pages = PAGED.observations;
     const count = pages.reduce((n, p) => n + p.length, 0);

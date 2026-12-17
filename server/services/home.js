@@ -235,7 +235,10 @@ function teamData(mods, b, today) {
 }
 
 function tasksData(b, today) {
-  const tasks = store.readFOTasks().filter(t => t.status !== 'Recurring');
+  // Tâches de l'espace Tâches (weekly_progress) : la personne est celle
+  // qui la porte (modified_by).
+  const tasks = store.readWeeklyProgress().filter(t => t && typeof t === 'object')
+    .map(t => ({ ...t, assigned_to: t.modified_by, due_date: t.due_date || t.week_start }));
   const inP = tasks.filter(t => (t.due_date || String(t.created_at || '').slice(0, 10)) >= b.from && (t.due_date || String(t.created_at || '').slice(0, 10)) <= b.to);
   const done = inP.filter(t => t.status === 'Done').length;
   const overdue = tasks.filter(t => t.status !== 'Done' && t.due_date && t.due_date < today).length;

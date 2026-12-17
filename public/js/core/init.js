@@ -58,13 +58,11 @@ function showSkeletons() {
 }
 
 async function loadAll() {
-  const [st, obs, dash, bo, shiftsPlan, foTasks, rotaConfig, holidays, shiftRequests, quizzes, quizResults, weeklyProgress, quizProgress] = await Promise.all([
+  const [st, dash, bo, shiftsPlan, rotaConfig, holidays, shiftRequests, quizzes, quizResults, weeklyProgress, quizProgress] = await Promise.all([
     fetchSitesAndTickets().catch(() => ({ sites: [], tickets: {} })),
-    fetch(`${API}/api/observations`).then(r => r.json()),
     fetch(`${API}/api/dashboard`).then(r => r.json()),
     fetch(`${API}/api/bo`).then(r => r.json()),
     fetch(`${API}/api/shifts-plan`).then(r => r.json()),
-    fetch(`${API}/api/fo-tasks`).then(r => r.json()),
     fetch(`${API}/api/rota/config`).then(r => r.json()).catch(() => ({ sites: [] })),
     fetch(`${API}/api/holidays`).then(r => r.json()).catch(() => []),
     fetch(`${API}/api/shift-requests`).then(r => r.json()).catch(() => []),
@@ -80,8 +78,8 @@ async function loadAll() {
   for (const c of siteCodes()) state.tickets[c] = L(state.tickets[c]);
   fillSiteSelects();
   if (typeof renderCountryToggle === 'function') renderCountryToggle();
-  state.observations = L(obs); state.dashboard = dash; state.boList = L(bo);
-  state.shiftsPlan = L(shiftsPlan); state.foTasks = L(foTasks); state.rotaConfig = rotaConfig;
+  state.dashboard = dash; state.boList = L(bo);
+  state.shiftsPlan = L(shiftsPlan); state.rotaConfig = rotaConfig;
   state.holidays = L(holidays); state.shiftRequests = L(shiftRequests);
   state.quizzes = L(quizzes); state.quizResults = L(quizResults);
   state.weeklyProgress = L(weeklyProgress);
@@ -205,13 +203,9 @@ function renderPage(page) {
   if (page === 'dashboard')      { renderDashboard(); if (typeof renderHome === 'function') renderHome(); }
   if (page === 'site')           renderTracker(activeSiteKey());
   if (page === 'global')         renderGlobalTracker();
-  if (page === 'observations')   renderObservations();
-  if (page === 'fo-dashboard')   renderFoDashboard();
-  if (page === 'fo-tasks')       renderFOTasks();
   if (page === 'weekly-progress') renderWeeklyProgress();
   if (page === 'quiz')           renderQuiz();
   if (page === 'config')         renderConfig();
-  if (page === 'ops-review')     _renderOpsReviewPage();
   // report pages are handled by the override wrappers below - do NOT call them here
 }
 

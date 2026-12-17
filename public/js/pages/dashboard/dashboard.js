@@ -303,13 +303,6 @@ function renderDashboard() {
   if (siteEl) siteEl.textContent = ticketsOf(activeSiteKey()).length;
   const globalEl = document.getElementById('sb-count-global');
   if (globalEl) globalEl.textContent = allTicketsRaw().length;
-  // DQ badge — run checks silently to update count
-  const dqBadge = document.getElementById('sb-count-dq');
-  if (dqBadge) {
-    const dqN = _runDataQualityChecks().length;
-    dqBadge.textContent = dqN > 0 ? dqN : '';
-    dqBadge.style.display = dqN > 0 ? '' : 'none';
-  }
   const sbUser = document.getElementById('sb-user-name');
   if (sbUser && typeof currentUser !== 'undefined' && currentUser?.name)
     sbUser.textContent = currentUser.name.split(' ')[0];

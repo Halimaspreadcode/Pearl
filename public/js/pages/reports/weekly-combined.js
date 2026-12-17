@@ -135,12 +135,10 @@ function _wkcRender() {
     </div>
 
     <div class="wkc-sec-t">To explain <span>${req.length}</span></div>
-    <div class="wkc-sec-d">Activity peaks, absences and platform incidents must be explained before
-      the export, or marked as not needed. Suggestions come from the Observations of the week:
-      edit them freely.</div>
-    ${req.length ? req.map(it => field(it.key, it.title,
-        it.kind === 'outage' ? 'Platform incident from Observations' : '', true)).join('')
-      : '<div class="wkc-none">Nothing unusual this week: no peak, no absence, no platform incident.</div>'}
+    <div class="wkc-sec-d">Activity peaks and absences must be explained before
+      the export, or marked as not needed.</div>
+    ${req.length ? req.map(it => field(it.key, it.title, '', true)).join('')
+      : '<div class="wkc-none">Nothing unusual this week: no peak, no absence.</div>'}
 
     <div class="wkc-sec-t">Commentary <span>optional, can be skipped</span></div>
     ${_wkcOptional().map(([k, t, h]) => field(k, t, h, false)).join('')}

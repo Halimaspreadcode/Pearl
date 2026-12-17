@@ -2,7 +2,7 @@
    RAPPORTS (menu › Reporting › Rapports)
 
    Une seule entrée pour ce qui se produit, se diffuse et s'exporte :
-   Daily · Weekly · Monthly · Ops Review · Diffusion · Exports. Six
+   Daily · Weekly · Monthly · Diffusion · Exports. Cinq
    écrans répartis entre le menu Reporting, la Vue d'ensemble (Diffusion)
    et le groupe Admin (Export) sont réunis ici, en onglets.
 
@@ -16,7 +16,7 @@
        et les pages réservées, lus sur les ANCIENNES clés (daily-report,
        weekly-report, monthly-report) : les réglages déjà enregistrés
        gardent leur sens, sans migration ;
-     · Ops Review, Diffusion, Exports — session admin seulement : leurs
+     · Diffusion, Exports — session admin seulement : leurs
        écrans vivent dans le fragment admin, et le serveur garde ses
        propres verrous.
 
@@ -37,7 +37,6 @@ const RP_TABS = [
   { id: 'daily',      l: 'Daily',      page: 'daily-report',   render: 'renderPage_daily' },
   { id: 'weekly',     l: 'Weekly',     page: 'weekly-report',  render: 'renderPage_weekly' },
   { id: 'monthly',    l: 'Monthly',    page: 'monthly-report', render: 'renderMonthlyReport' },
-  { id: 'ops-review', l: 'Ops Review', page: 'ops-review',     render: '_renderOpsReviewPage', admin: true },
   { id: 'diffusion',  l: 'Diffusion',  page: 'mailing',        render: 'renderMailingPage',    admin: true },
   { id: 'exports',    l: 'Exports',    page: 'export',         admin: true },
 ];
@@ -174,7 +173,7 @@ function _rpRenderHead() {
   el.innerHTML = `<div class="rp-head">
     <h1 class="page-title">Reports</h1>
     <div class="page-sub">${admin
-      ? 'Daily, weekly and monthly reports, Ops Review, mailing and exports'
+      ? 'Daily, weekly and monthly reports, mailing and exports'
       : 'Daily, weekly and monthly reports'}</div>
   </div>`;
 }

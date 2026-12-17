@@ -3,7 +3,7 @@ const { useTempDataDir, readFixture } = require('./helpers/data-dir');
 const dir = useTempDataDir({
   'config.json': { fo_list: ['Jean DUPONT', 'Awa'], fo_trackers: { 'Jean DUPONT': 'SN' },
     fo_scorecards: { '2026-10': { 'Jean DUPONT': { sla: 90 }, Awa: { sla: 80 } } } },
-  'fo_tasks.json': [{ id: 't1', assigned_to: 'Jean DUPONT', title: 'Suivi Jean DUPONTUE' }],
+  'shift_requests.json': [{ id: 't1', assigned_to: 'Jean DUPONT', title: 'Suivi Jean DUPONTUE' }],
   'weekly_progress.json': [{ id: 'w1', admin_task: true, modified_by: 'jean dupont' }],
   'shifts_plan.json': [{ fo: 'Jean DUPONT - FO' }],
 });
@@ -19,7 +19,7 @@ test('le nom est corrigé dans tous les fichiers, clés comprises', async () => 
   assert.equal(cfg.fo_trackers['Jeanne DUPONT'], 'SN');
   assert.equal(cfg.fo_scorecards['2026-10']['Jeanne DUPONT'].sla, 90);
   assert.equal(cfg.fo_renames['Jean DUPONT'], 'Jeanne DUPONT');
-  const t = readFixture(dir, 'fo_tasks.json')[0];
+  const t = readFixture(dir, 'shift_requests.json')[0];
   assert.equal(t.assigned_to, 'Jeanne DUPONT');
   assert.equal(t.title, 'Suivi Jean DUPONTUE');          // autre nom : intact
   assert.equal(readFixture(dir, 'weekly_progress.json')[0].modified_by, 'Jeanne DUPONT');

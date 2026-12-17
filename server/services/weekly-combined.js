@@ -1,4 +1,4 @@
-const { readCfg, readObs, readSites, siteCodes, readHolidays } = require('../core/store');
+const { readCfg, readSites, readHolidays } = require('../core/store');
 const { buildWeeklyReport } = require('./reports');
 const {
   readAbsences, ABSENCE_TYPES, eachDay, holidaySetFor, defaultNotice, noticeOk,
@@ -10,9 +10,8 @@ const {
 // Le Weekly Report porte sur un site. Celui-ci présente la même
 // semaine aux deux équipes, côte à côte, avec une règle de plus : ce qui
 // sort de l'ordinaire doit être expliqué. Le serveur repère donc ce qui
-// appelle une explication — pics d'activité, absences, incidents
-// de plateforme — et propose ce que les Observations en disent déjà.
-// Le client complète, le deck affiche ; une explication manquante reste
+// appelle une explication — pics d'activité, absences — et le
+// client complète, le deck affiche ; une explication manquante reste
 // visible sur la slide au lieu de disparaître.
 //
 // Chaque point à expliquer porte une clé stable (`key`) : c'est par elle
@@ -21,13 +20,6 @@ const {
 
 // Sites de l'organisation (cfg.sites), « ville » = ville sinon nom.
 const sitesDe = cfg => readSites(cfg).map(s => ({ code: s.code, ville: s.city || s.name }));
-
-// Un incident de plateforme se reconnaît à son vocabulaire : les
-// Observations sont du texte libre, sans catégorie. Mots FR et EN,
-// accents ignorés.
-const OUTAGE_RE = /\b(outage|panne|down|indispon\w*|unavailab\w*|coupure|interruption|crash\w*|plant\w*|degrad\w*|instab\w*|lenteur|slow\w*|inaccessib\w*|bloqu\w*|ko\b|hs\b|perte de (?:supervision|connexion|liaison)|incident (?:plateforme|platform|majeur))/i;
-const sansAccent = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
-const isOutage = o => OUTAGE_RE.test(sansAccent(`${o.observation || ''} ${o.impact || ''}`));
 
 const day = d => (d ? new Date(d).toISOString().slice(0, 10) : '');
 
@@ -55,7 +47,7 @@ const PEAK_FLOOR  = 3;
 const WEEK_FACTOR = 1.5;
 const WEEK_FLOOR  = 5;
 
-function siteActivity(data, code, ville, obsBySite) {
+function siteActivity(data, code, ville) {
   const days = weekDays(data.week_start);
   const tickets = data.week_tickets || [];
   const closedPool = data.closed_week_tickets || (data.active_tickets || []).concat(tickets);
@@ -76,21 +68,16 @@ function siteActivity(data, code, ville, obsBySite) {
   const avgDay = avgWeek / 7;
   const seuil = Math.max(PEAK_FLOOR, Math.ceil(avgDay * PEAK_FACTOR));
 
-  const obsDuJour = d => (obsBySite[code] || []).filter(o => day(o.date || o.created_at) === d);
-  const suggestion = list => list.map(o => [o.observation, o.impact && `Impact: ${o.impact}`]
-    .filter(Boolean).join(' · ')).join(' · ');
-
   const peaks = days.map((d, i) => ({ d, n: opened[i] }))
     .filter(x => x.n >= seuil)
     .map(x => {
-      const obs = obsDuJour(x.d);
       return {
         key: `peak-${code}-${x.d}`,
         kind: 'peak', site: code, ville, day: x.d, label: dayLabel(x.d),
         count: x.n, baseline: Math.round(avgDay * 10) / 10,
         title: `${ville}: activity peak on ${dayLabel(x.d)}: ${x.n} tickets opened`
           + ` (usual ≈ ${Math.round(avgDay * 10) / 10}/day)`,
-        suggestion: suggestion(obs),
+        suggestion: '',
         required: true,
       };
     });
@@ -199,56 +186,14 @@ function teamAttendance(weekStart, weekEnd, cfg) {
   };
 }
 
-// ── Observations et incidents de plateforme ───────────────────
-// Toutes les observations saisies dans la semaine, plus celles encore
-// ouvertes : une panne déclarée la semaine dernière et toujours en cours
-// fait partie de celle-ci. Sans source, une observation vaut pour les
-// deux sites ; on la range à part pour ne pas la compter deux fois.
-function weekObservations(weekStart, weekEnd) {
-  const s = new Date(weekStart).getTime(), e = new Date(weekEnd).getTime();
-  const inWeek = o => {
-    const t = new Date(o.date || o.created_at).getTime();
-    return t >= s && t <= e;
-  };
-  return readObs().filter(o => o && o.observation && (inWeek(o) || o.status === 'Open'
-    || o.status === 'In Progress'))
-    .map(o => {
-      const src = String(o.source || '').trim().toUpperCase();
-      const site = siteCodes().includes(src) ? src : 'ALL';
-      const outage = isOutage(o);
-      const explication = [o.impact && `Impact: ${o.impact}`,
-        o.proposed_solution && `Action: ${o.proposed_solution}`].filter(Boolean).join(' · ');
-      return {
-        key: `obs-${o.id}`,
-        kind: outage ? 'outage' : 'observation',
-        id: o.id, site, date: day(o.date || o.created_at),
-        text: String(o.observation), priority: o.priority || '', status: o.status || '',
-        tt: o.tracker_tt || '', author: o.author || '',
-        outage, suggestion: explication,
-        // Un incident de plateforme doit dire son impact et sa suite.
-        // Une observation simple se suffit à elle-même.
-        required: outage,
-      };
-    })
-    .sort((a, b) => (b.outage - a.outage) || String(a.date).localeCompare(String(b.date)));
-}
-
 function buildCombinedAnalysis(dateQuery) {
   const cfg = readCfg();
   const SITES = sitesDe(cfg);
   const reports = SITES.map(s => buildWeeklyReport(dateQuery, s.code));
   // Sans site configuré : une analyse vide mais bien formée (semaine, assiduité).
   const ref = reports[0] || buildWeeklyReport(dateQuery, 'ALL');
-  const observations = weekObservations(ref.week_start, ref.week_end);
-  const obsBySite = Object.fromEntries(SITES.map(s => [s.code, []]));
-  observations.forEach(o => {
-    if (o.site === 'ALL') SITES.forEach(s => obsBySite[s.code].push(raw(o)));
-    else if (obsBySite[o.site]) obsBySite[o.site].push(raw(o));
-  });
-  function raw(o) { return { observation: o.text, impact: '', date: o.date }; }
-  const villeDe = code => (SITES.find(s => s.code === code) || {}).ville || code;
 
-  const sites = SITES.map((s, i) => siteActivity(reports[i], s.code, s.ville, obsBySite));
+  const sites = SITES.map((s, i) => siteActivity(reports[i], s.code, s.ville));
   const attendance = teamAttendance(ref.week_start, ref.week_end, cfg);
 
   // Liste unique de ce qui demande une explication, dans l'ordre du deck.
@@ -260,19 +205,12 @@ function buildCombinedAnalysis(dateQuery) {
         + ` (${attendance.absence_rate}% of capacity, ${attendance.unplanned_days} unplanned)`,
       suggestion: '',
     }] : []),
-    ...observations.filter(o => o.outage).map(o => ({
-      key: o.key, kind: 'outage', site: o.site,
-      ville: o.site === 'ALL' ? 'All sites' : villeDe(o.site),
-      required: true, title: `${o.site === 'ALL' ? 'All sites' : villeDe(o.site)}`
-        + `: platform incident, ${o.text}`,
-      suggestion: o.suggestion,
-    })),
   ];
 
   return {
     week_start: ref.week_start, week_end: ref.week_end,
-    sites, attendance, observations, to_explain: toExplain,
+    sites, attendance, to_explain: toExplain,
   };
 }
 
-module.exports = { buildCombinedAnalysis, isOutage };
+module.exports = { buildCombinedAnalysis };

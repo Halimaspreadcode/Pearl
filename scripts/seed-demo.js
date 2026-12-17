@@ -3,7 +3,7 @@
    JEU DE DONNÉES DE DÉMONSTRATION
 
    Remplit une semaine complète pour pouvoir regarder les écrans et le
-   deck avec de la matière : tickets SN/CI, observations, weekly
+   deck avec de la matière : tickets SN/CI, weekly
    progress, notations et résultats de quiz.
 
    Écrit dans ./data-test — jamais dans ./data, qui porte les vraies
@@ -146,28 +146,6 @@ for (let semaine = 0; semaine < 3; semaine++) {
 write('sn.json', sn);
 write('ci.json', ci);
 
-// ── Observations ──────────────────────────────────────────────
-const OBS = [
-  'Relève de shift : supervision MMC instable en fin de nuit, à surveiller.',
-  'Le script de collecte HCS a dû être relancé manuellement mardi matin.',
-  'Astreinte INFRA injoignable pendant 20 minutes, escalade faite au N2.',
-  'Nouvelle procédure d\'escalade appliquée pour la première fois, sans incident.',
-  'Deux alarmes en double sur la même liaison — à remonter à l\'équipe outillage.',
-  'Coupure électrique brève sur le site secondaire, bascule automatique OK.',
-];
-write('observations.json', OBS.map((texte, i) => ({
-  id: `obs-seed${i + 1}`,
-  created_at: iso(i % 5, 8 + i, 15),
-  date: iso(i % 5, 8 + i, 15),
-  observation: texte,
-  author: FO[i % FO.length],
-  source: i % 4 === 0 ? 'CI' : 'SN',
-  priority: pick(['P1', 'P2', 'P3']),
-  // Deux déjà fermées : le registre doit montrer les deux états.
-  status: i < 2 ? 'Closed' : 'Open',
-  closed_at: i < 2 ? iso(i % 5, 17, 0) : null,
-})));
-
 // ── Weekly progress ───────────────────────────────────────────
 // La matière de My Tasks et de la slide « Achievements » du deck.
 const TACHES = [
@@ -253,7 +231,7 @@ write('config.json', cfg);
 
 console.log(`Jeu de démonstration écrit dans ${argDir} :`);
 console.log(`  ${sn.length} tickets SN, ${ci.length} tickets CI`);
-console.log(`  ${OBS.length} observations, ${wp.length} lignes weekly progress`);
+console.log(`  ${wp.length} lignes weekly progress`);
 console.log(`  ${FO.length} agents notés sur ${mois}`);
 console.log(`  semaine courante : ${wkKey}`);
 console.log('');

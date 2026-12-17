@@ -37,9 +37,7 @@ function _nvpProfils() {
 }
 
 // Les pages proposées, groupées comme dans la barre. Le libellé est
-// celui de la barre : l'admin coche ce qu'il lit à l'écran. Daily
-// Check-up (fo-tasks) n'y figure plus : son entrée est masquée pour tous,
-// la cocher ne montrait rien.
+// celui de la barre : l'admin coche ce qu'il lit à l'écran.
 const NVP_PAGES = [
   { grp: 'Général', items: [
     { id: 'dashboard',   l: 'Dashboard', fixe: true },
@@ -60,9 +58,6 @@ const NVP_PAGES = [
     { id: 'global',      l: 'Tracker tous sites' },
   ]},
   { grp: 'Opérationnel', items: [
-    { id: 'observations',    l: 'Observations' },
-    { id: 'fo-dashboard',    l: 'FO Dashboard' },
-    { id: 'fo-handover',     l: 'Handover Board' },
     { id: 'shift-planning',  l: 'Shift Planning' },
     { id: 'absences',        l: 'Absences' },
   ]},
@@ -75,7 +70,6 @@ const NVP_PAGES = [
     { id: 'monthly-report', l: 'Monthly', alias: 'onglet de Rapports' },
     // Onglets admin : affichés pour que l'admin sache qu'ils existent et
     // pourquoi ils ne se cochent pas — aucun profil ne les voit.
-    { id: 'ops-review', l: 'Ops Review', admin: true },
     { id: 'mailing',    l: 'Diffusion',  admin: true },
     { id: 'export',     l: 'Exports',    admin: true },
   ]},
@@ -89,7 +83,6 @@ const NVP_PAGES = [
     { id: 'config',          l: 'Vue d’ensemble', admin: true },
     { id: 'equipe',          l: 'Équipe',         admin: true },
     { id: 'cfg-annonces',    l: 'Annonces',       admin: true },
-    { id: 'data-quality',    l: 'Data Quality',   admin: true },
     { id: 'audit',           l: 'Audit Trail',    admin: true },
     { id: 'ai',              l: 'Pear AI',    admin: true },
     { id: 'shift-approvals', l: 'Approbations',   admin: true },
@@ -113,12 +106,11 @@ function _nvpResItems(g) { return g.items.filter(i => !i.admin); }
 // Elle ne s'applique pas toute seule : c'est un point de départ à
 // accepter, pas une décision prise à la place de l'admin.
 const NVP_DEFAUTS = {
-  FO: ['dashboard', 'site', 'observations', 'fo-dashboard', 'fo-handover',
-       'shift-planning', 'my-requests', 'my-perf', 'absences',
+  FO: ['dashboard', 'site', 'shift-planning', 'my-requests', 'my-perf', 'absences',
        'weekly-progress', 'quiz', 'daily-report', 'academy', 'ideas'],
-  BO: ['dashboard', 'site', 'global', 'observations', 'absences',
+  BO: ['dashboard', 'site', 'global', 'absences',
        'daily-report', 'weekly-report', 'ideas'],
-  Observer: ['dashboard', 'global', 'fo-dashboard', 'daily-report',
+  Observer: ['dashboard', 'global', 'daily-report',
              'weekly-report', 'monthly-report'],
   Guest: ['dashboard', 'global', 'daily-report', 'academy', 'ideas'],
 };

@@ -6,8 +6,8 @@ process.env.CONFIG_PW_HASH = bcrypt.hashSync('admin-pw', 4);
 delete process.env.TEAM_PW_HASH;
 useTempDataDir({
   'config.json': { fo_list: ['Awa'], fo_access_codes: { Awa: { hash: bcrypt.hashSync('CODEAWA2', 4), employee_id: 'A00000001' } } },
-  'sn.json': [], 'ci.json': [], 'observations.json': [], 'audit.json': [],
-  'weekly_progress.json': [], 'fo_tasks.json': [],
+  'sn.json': [], 'ci.json': [], 'audit.json': [],
+  'weekly_progress.json': [],
 });
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');

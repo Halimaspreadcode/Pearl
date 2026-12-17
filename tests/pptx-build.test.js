@@ -24,7 +24,7 @@ test('le deck Dakar × Abidjan se construit', async () => {
     ...week, sites: [site('SN', 'Dakar'), site('CI', 'Abidjan')],
     attendance: { per_day: [], labels: [], trend: [], key: 'attendance-SN', required: false,
                   absence_days: 0, unplanned_days: 0, headcount: 0, working_days: 5 },
-    observations: [], to_explain: [],
+    to_explain: [],
   };
   const buf = await buildCombinedPptx(analysis, { explanations: {} });
   assert.ok(Buffer.isBuffer(buf) && buf.length > 1000);

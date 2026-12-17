@@ -133,12 +133,3 @@ async function verifyConfig() {
   });
 }
 
-async function verifyDQAccess() {
-  await adminUnlock('dq', () => {
-    dqUnlocked = true;
-    document.getElementById('dq-login-screen').style.display = 'none';
-    document.getElementById('dq-main-screen').style.display  = 'block';
-    renderDataQuality();
-  });
-}
-

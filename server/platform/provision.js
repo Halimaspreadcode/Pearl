@@ -110,7 +110,6 @@ async function provisionTenant(input = {}) {
       if (Array.isArray(input.domains) && input.domains.length) cfg.domains = input.domains.map(d => clip(d, 40)).filter(Boolean).slice(0, 12);
       store.writeCfg(cfg);
       for (const s of sites) if (!store.docExists(require('../config/paths').siteFile(s.code))) store.writeTracker(s.code, []);
-      if (!store.docExists(FILES.observations)) store.writeObs([]);
       if (!store.docExists(FILES.audit)) store.writeAudit([]);
       store.initTenant();
       if (input.home) require('../services/home').seedFrom(input.home, mods.modules);

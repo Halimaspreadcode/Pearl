@@ -1,6 +1,5 @@
 // ── CONFIG AUTH ───────────────────────────────────────────────
 let configUnlocked = false;
-let dqUnlocked = false;
 
 // Override renderPage to intercept protected pages
 const _origRenderPage = renderPage;
@@ -57,7 +56,6 @@ const CFG_ICO = {
   'cfg-security': '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   'cfg-sessions': '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
   'cfg-data': '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
-  'data-quality': '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
   audit: '<path d="M12 8v4l3 2"/><path d="M3.05 11a9 9 0 1 1 .5 4M3 4v7h7"/>',
 };
 
@@ -111,8 +109,6 @@ const CFG_RUBRIQUES = [
     desc: 'Qui est connecté, depuis où, et déconnexion' },
   { page: 'cfg-data',     grp: 'acces', titre: 'Données',
     desc: 'Équipe support' },
-  { page: 'data-quality', grp: 'acces', titre: 'Qualité des données',
-    desc: 'Tickets incomplets ou incohérents, sur tous les sites' },
 ];
 
 // Accents et casse ignorés : « securite » doit trouver « Accès & Sécurité »,

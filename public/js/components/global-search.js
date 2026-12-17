@@ -2,7 +2,7 @@
 // Un seul champ, dans la barre du haut, pour tout trouver et tout faire :
 //   · tickets, si le module est activé (numéro, titre, responsable…) ;
 //   · pages du menu, actions (nouveau ticket, thème, périmètre…) ;
-//   · personnes (FO, Back Office) et observations.
+//   · personnes (FO, Back Office).
 //
 // Pensé pour la vitesse au clavier :
 //   Ctrl+K ou « / »  ouvrir      ↑ ↓  choisir      Entrée  ouvrir
@@ -37,7 +37,6 @@
     action: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
     bo: '<path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-6h6v6"/>',
-    obs: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     filter: '<path d="M4 5h16l-6 8v6l-4-2v-4z"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
@@ -209,10 +208,6 @@
     if (!r.mode || r.mode === '@') {
       const pp = personnes(r);
       if (pp.length) G.push({ titre: 'Personnes', items: pp.slice(0, MAX_OTHER).map(x => ({ ic: x.kind, titre: x.label, sous: x.sub, run: x.run, hint: T('Voir') })) });
-    }
-    if (!r.mode && r.mots.length) {
-      const ob = (state.observations || []).filter(o => r.mots.every(m => norm([o.observations, o.source, o.status, o.priority].join(' ')).includes(m))).slice(0, MAX_OTHER);
-      if (ob.length) G.push({ titre: 'Observations', items: ob.map(o => ({ ic: 'obs', titre: (o.observations || '—').slice(0, 90), sous: [o.source, o.status, o.priority].filter(Boolean).join(' · '), run: () => { const n = document.querySelector('.nav-item[data-page="observations"]'); if (n) n.click(); }, hint: 'Ouvrir' })) });
     }
     return G;
   }

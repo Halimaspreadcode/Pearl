@@ -3,12 +3,17 @@ const _origRP = window.renderPage;
 // elles ne sont pas dans le document, il faut y aller plutôt que de
 // rendre un écran vide.
 
-const ADMIN_ONLY_PAGES = ['organisation', 'config', 'audit', 'shift-approvals', 'data-quality', 'ops-review', 'export', 'mailing',
+const ADMIN_ONLY_PAGES = ['organisation', 'config', 'audit', 'shift-approvals', 'export', 'mailing',
   'cfg-annonces', 'cfg-general', 'cfg-sla', 'cfg-goals', 'cfg-perf', 'cfg-rota',
   'cfg-security', 'cfg-data', 'cfg-quiz', 'cfg-glossary', 'cfg-sessions', 'cfg-training', 'cfg-o2o',
   'cfg-assign', 'cfg-myteam', 'cfg-objectifs', 'cfg-vues', 'equipe', 'ai', 'ai-cockpit', 'indicateurs', 'cfg-parties'];
 
+const REMOVED_PAGES = ['observations', 'fo-dashboard', 'fo-handover', 'fo-tasks', 'data-quality', 'ops-review'];
+
 window.renderPage = function(page) {
+  // Pages de l'ancienne version, supprimées : un lien, un épinglage ou une
+  // URL qui y mène encore ouvre le tableau de bord plutôt qu'un écran vide.
+  if (REMOVED_PAGES.includes(page)) page = 'dashboard';
   // Anciennes entrées « sn », « ci » (ou tout code de site) : la page du
   // site, avec ce site comme périmètre.
   if (page !== 'site' && page !== 'global' && typeof isSiteCode === 'function' && isSiteCode(page)) {
@@ -82,9 +87,6 @@ window.renderPage = function(page) {
   if (page === 'shift-approvals') { _origRP(page); renderShiftApprovals(); return; }
   if (page === 'my-requests')     { _origRP(page); renderMyRequests();     return; }
   if (page === 'my-perf')         { _origRP(page); renderMyPerf();         return; }
-  if (page === 'fo-tasks')        { _origRP(page); renderFOTasks();       return; }
-  if (page === 'fo-handover')     { _origRP(page); renderFOHandover();    return; }
-  if (page === 'data-quality')    { _origRP(page); _renderDQPage();       return; }
   if (page === 'absences')        { _origRP(page); _renderAbsencePage();  return; }
   if (page === 'config')          { _origRP(page); _renderConfigPage();   return; }
   // Rubriques de configuration : chacune est une page, toutes derrière

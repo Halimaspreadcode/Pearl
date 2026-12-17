@@ -120,7 +120,6 @@ function weeklyPourIa(date) {
       non_planifiees: a.attendance.unplanned_days,
     } : null,
     a_expliquer: a.to_explain.map(x => x.title),
-    observations: a.observations.map(o => `${o.date || ''} ${o.site}: ${o.text}`.trim()).slice(0, 30),
   };
 }
 
@@ -188,7 +187,7 @@ const SKILLS = [
   {
     id: 'weekly', titre: 'Commentaire du weekly', icone: 'chart', categorie: 'Rapports',
     desc: 'Analyse la semaine de chaque site : faits marquants, explication des pics et écarts, actions. Prêt à coller dans le deck.',
-    donnees: 'Chiffres agrégés de la semaine par site (volumes, SLA, MTTD/MTTR, encours, présence) et les observations. Aucun nom d\'agent, aucun ticket détaillé.',
+    donnees: 'Chiffres agrégés de la semaine par site (volumes, SLA, MTTD/MTTR, encours, présence). Aucun nom d\'agent, aucun ticket détaillé.',
     champs: [
       { id: 'date', label: 'Semaine (un jour de la semaine)', type: 'date' },
       { id: 'contexte', label: 'Contexte à prendre en compte (facultatif)', type: 'textarea', max: 2000,
@@ -199,7 +198,7 @@ const SKILLS = [
     system: [
       'Tu prépares le commentaire du weekly performance multi-sites d\'une équipe opérationnelle.',
       'Appuie-toi uniquement sur les chiffres fournis ; n\'invente aucun chiffre ni cause. Si une explication manque, dis-le et propose la question à poser.',
-      'Structure : **Synthèse** (3 phrases max), une section en gras par site (son nom), **Points à expliquer** (une ligne par élément de "a_expliquer", avec une explication plausible tirée des observations ou "à confirmer"), **Actions proposées**.',
+      'Structure : **Synthèse** (3 phrases max), une section en gras par site (son nom), **Points à expliquer** (une ligne par élément de "a_expliquer", avec une explication plausible tirée du contexte fourni ou "à confirmer"), **Actions proposées**.',
       'Phrases courtes, sans tiret long.',
     ].join('\n'),
     construire: (inp) => ({
@@ -322,7 +321,7 @@ const SKILLS = [
   },
   {
     id: 'recherche', titre: 'Rechercher dans Pear', icone: 'search', categorie: 'Outils', vue: 'recherche',
-    desc: 'Pose une question sur les données (tickets, absences, planning, tâches, One-to-One, observations) : Pear AI la traduit en recherche, Pear renvoie les lignes trouvées.',
+    desc: 'Pose une question sur les données (tickets, absences, planning, tâches, One-to-One) : Pear AI la traduit en recherche, Pear renvoie les lignes trouvées.',
     donnees: 'Ta question (noms remplacés par des alias) et la liste des champs disponibles. Aucune donnée n\'est envoyée : la recherche tourne dans Pear.',
     champs: [
       { id: 'question', label: 'Ta question', type: 'textarea', max: 600, required: true,

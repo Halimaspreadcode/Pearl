@@ -1,4 +1,4 @@
-const { readCfg, readObs, readShiftsPlan, readWeeklyProgress, normScope } = require('../core/store');
+const { readCfg, readShiftsPlan, readWeeklyProgress, normScope } = require('../core/store');
 const { reportTZ, tzEndOfDay, tzParts, tzStartOfDay, tzStartOfWeek } = require('../core/time');
 const { allEnriched, inRange, isOpen, periodKpis } = require('../core/enrich');
 const { holidaySetFor } = require('./absences');
@@ -67,33 +67,12 @@ function buildDailyReport(dateQuery, country) {
     breach_tickets: tickets
       .filter(t => t.sla_status === 'Breach' && !['Resolved','Closed'].includes(t.status))
       .sort((a, b) => (a.time_left_ms ?? 0) - (b.time_left_ms ?? 0)),
-    // Le registre n'était pas filtré par pays ici, contrairement au
-    // rapport hebdomadaire : un Daily SN listait donc les observations
-    // ivoiriennes. Même règle que buildWeeklyReport — une observation
-    // sans `source` est conservée, c'est une saisie ancienne et non la
-    // donnée d'un autre site.
-    observations_open: readObs().filter(o => obsInScope(o, country)).filter(o => {
-      if (o.status !== 'Closed') return true;
-      if (!o.closed_at) return false;
-      const d = new Date(o.closed_at); d.setHours(0,0,0,0);
-      return d.getTime() === today.getTime();
-    }),
   };
 }
 
 // ── WEEKLY REPORT ─────────────────────────────────────────────
 // Extrait en fonction pour que l'export PPTX parte exactement des mêmes
 // chiffres que la page — un deck qui contredit l'écran ne sert à rien.
-// Une observation porte son site dans `source` (code du site). Le registre
-// n'était pas filtré : un rapport SN listait les observations ivoiriennes.
-// Une source absente est conservée — c'est une saisie ancienne, pas une
-// donnée d'un autre pays.
-function obsInScope(o, country) {
-  if (!country || country === 'ALL') return true;
-  const src = String(o && o.source || '').trim().toUpperCase();
-  return !src || src === country;
-}
-
 function buildWeeklyReport(dateQuery, country) {
   const cfg = readCfg();
   const tz  = reportTZ(cfg);
@@ -233,10 +212,6 @@ function buildWeeklyReport(dateQuery, country) {
     holidays: joursSemaine.filter(j => feries.has(j)),
     shifts_covered: shifts.length,
     agents_on_shift: new Set(shifts.map(sh => sh.fo_name).filter(Boolean)).size,
-    // Observations saisies pendant la semaine, tous statuts : une panne
-    // de supervision close le mercredi explique quand même un creux.
-    week_observations: readObs().filter(o => o && o.observation && obsInScope(o, scope)
-      && inRange(o.date || o.created_at, wkStart, wkEnd)),
   };
 
   return {
@@ -279,8 +254,6 @@ function buildWeeklyReport(dateQuery, country) {
     active_tickets: tickets.filter(isOpen),
     by_domain: byDomain, by_priority: byPriority, by_fo: byFO,
     fo_list: cfg.fo_list||[],
-    observations_open: readObs()
-      .filter(o => o.status === 'Open' && obsInScope(o, scope)),
     // Weekly progress de la même semaine : ce que les agents déclarent
     // avoir fait (Done) et ce qu'ils portent encore (In Progress /
     // Planned). Le deck n'y avait pas accès, alors que c'est la seule
