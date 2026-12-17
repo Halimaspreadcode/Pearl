@@ -388,6 +388,7 @@ function requireUser(action) {
 // qui ouvre ou non l'administration.
 const _SB_ROLE_LABEL = { owner: 'Propriétaire', admin: 'Administrateur', manager: 'Manager', agent: 'Membre', observer: 'Lecture seule' };
 function updateUserPill() {
+  if (typeof renderDashGreeting === 'function') renderDashGreeting();
   const org = window.PearlOrg || {};
   const acct = org.account || null;
   const name = (currentUser && currentUser.name) || (acct && (acct.person_name || String(acct.email || '').split('@')[0])) || '';

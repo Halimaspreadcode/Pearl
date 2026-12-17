@@ -283,6 +283,15 @@ let _lastInsightData = null;
 // Le chevron de la pastille suit l'état replié/déplié de la liste.
 function renderDashInsightsAgain() { if (_lastInsightData) renderDashInsights(_lastInsightData); }
 
+// Message d'accueil selon le moment de la journée (dashGreeting, init.js).
+// Rappelé par updateUserPill quand l'identité arrive.
+function renderDashGreeting() {
+  const qEl = document.getElementById('dash-quote');
+  if (!qEl || typeof dashGreeting !== 'function') return;
+  const g = dashGreeting();
+  qEl.innerHTML = g.first ? `<span translate="no">${esc(g.word)}, <em>${esc(g.first)}</em>.</span>` : `<span translate="no">${esc(g.word)}.</span>`;
+}
+
 function renderDashboard() {
   const range = getDashPeriodRange();
   const labelEl = document.getElementById('dash-period-label');
@@ -293,10 +302,7 @@ function renderDashboard() {
   const el = document.getElementById('dash-date');
   if (el) el.textContent = today;
 
-  // Quote
-  const q = getDailyQuote();
-  const qEl = document.getElementById('dash-quote');
-  if (qEl) qEl.innerHTML = `"${q.text}" <span class="dash-quote-author">— ${q.author}</span>`;
+  renderDashGreeting();
 
   // Sidebar counts
   const siteEl = document.getElementById('sb-count-site');

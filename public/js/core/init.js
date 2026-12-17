@@ -210,25 +210,23 @@ function renderPage(page) {
 }
 
 
-// ── MOTIVATIONAL QUOTES ──────────────────────────────────────
-const QUOTES = [
-  { text: "Excellence is not a destination but a continuous journey.", author: "Brian Tracy" },
-  { text: "The secret of getting ahead is getting started.", author: "Mark Twain" },
-  { text: "Quality is not an act, it is a habit.", author: "Aristote" },
-  { text: "Do not wait for the perfect moment, take the moment and make it perfect.", author: "Zoey Sayward" },
-  { text: "It always seems impossible until it's done.", author: "Nelson Mandela" },
-  { text: "Success is the sum of small efforts, repeated day in and day out.", author: "Robert Collier" },
-  { text: "Don't watch the clock; do what it does. Keep going.", author: "Sam Levenson" },
-  { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
-  { text: "Discipline is the bridge between goals and accomplishment.", author: "Jim Rohn" },
-  { text: "An ounce of prevention is worth a pound of cure.", author: "Benjamin Franklin" },
-  { text: "Perseverance is not a long race; it is many short races one after the other.", author: "Walter Elliot" },
-  { text: "The harder you work, the luckier you get.", author: "Gary Player" },
-];
-
-function getDailyQuote() {
-  const idx = new Date().getDate() % QUOTES.length;
-  return QUOTES[idx];
+// ── MESSAGE D'ACCUEIL ────────────────────────────
+// En tête du tableau de bord : un salut selon le moment de la journée
+// (heure du fuseau de l'interface), au prénom de la personne connectée.
+function dashGreeting() {
+  const tz = typeof getLangConfig === 'function' ? getLangConfig().tz : undefined;
+  let h = new Date().getHours();
+  try { h = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: tz }).format(new Date())); } catch (_) {}
+  const en = window.PEAR_LANG === 'en';
+  const part = h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 18 ? 'afternoon' : 'evening';
+  const word = en ? { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening' }[part]
+                  : { morning: 'Bonjour', afternoon: 'Bon après-midi', evening: 'Bonsoir' }[part];
+  const acct = window.PearlOrg && PearlOrg.account;
+  const full = (typeof currentUser !== 'undefined' && currentUser && currentUser.name) || (acct && acct.person_name) || '';
+  let first = String(full).trim().split(/\s+/)[0] || '';
+  // « AWA » ou « awa » → « Awa »
+  if (first) first = first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
+  return { word, first };
 }
 
 // ── CLOCK ────────────────────────────────────────────────────

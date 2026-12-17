@@ -50,7 +50,8 @@ body { color: var(--m3-on-surface); -webkit-font-smoothing: antialiased; }
 .page-title, .gm-scope .page-title { font-family: var(--serif) !important; font-weight: 400 !important; font-size: clamp(32px, 3.2vw, 44px) !important;
   letter-spacing: -.01em !important; line-height: 1.05 !important; color: var(--m3-on-surface) !important; }
 .page-sub { color: var(--m3-on-surf-var) !important; font-size: 14.5px !important; }
-#dash-quote { font-family: var(--serif) !important; font-style: normal !important; font-size: clamp(26px, 2.6vw, 36px) !important; }
+#dash-quote { font-family: var(--serif) !important; font-style: normal !important; font-size: clamp(32px, 3.2vw, 44px) !important; letter-spacing: -.01em; }
+#dash-quote em { font-style: normal; color: var(--m3-on-surf-var); }
 .hm-title { font-family: var(--serif); font-weight: 400; font-size: 30px; letter-spacing: 0; }
 .org-card h3, .config-card h3, .d-card-title, .box h2 { letter-spacing: -.01em; }
 .sidebar-section, .hm-cat-g, .org-table th, .hm-tbl th, table thead th { font-family: var(--mono) !important; font-weight: 500 !important;
