@@ -37,29 +37,28 @@
       desc: 'Membres, invitations, sièges, abonnement, marque et modules', kw: 'membres invitation siege abonnement facturation logo marque modules journal' },
     { id: 'cfg-general', group: 'espace', title: 'Général', icon: 'options-outline',
       desc: 'Sites, domaines, équipe, statuts et références horaires', kw: 'sites domaines statuts fuseau' },
-    { id: 'cfg-parties', group: 'espace', title: 'Rôles et parties prenantes', icon: 'people-circle-outline',
+    { id: 'cfg-parties', module: 'tickets', group: 'espace', title: 'Rôles et parties prenantes', icon: 'people-circle-outline',
       desc: 'Rôles, personnes et noms reconnus dans vos autres outils', kw: 'role stakeholder initiator partie prenante' },
-    { id: 'cfg-data', group: 'espace', title: 'Back Office', icon: 'headset-outline',
+    { id: 'cfg-data', module: 'tickets', group: 'espace', title: 'Back Office', icon: 'headset-outline',
       desc: 'L’équipe Back Office et ses identifiants', kw: 'BO donnees export sauvegarde' },
 
-    { id: 'cfg-sla', group: 'ops', title: 'Délais de traitement', icon: 'stopwatch-outline',
-      desc: 'Aucun, un délai unique, ou un délai par type et priorité', kw: 'SLA delai duree echeance priorite',
-      visible: () => typeof pearlPageOn !== 'function' || pearlPageOn('site') },
+    { id: 'cfg-sla', module: 'tickets', group: 'ops', title: 'Délais de traitement', icon: 'stopwatch-outline',
+      desc: 'Aucun, un délai unique, ou un délai par type et priorité', kw: 'SLA delai duree echeance priorite' },
     { id: 'cfg-goals', group: 'ops', title: 'Objectifs d’équipe', icon: 'locate-outline',
       desc: 'Les cibles que le tableau de bord compare', kw: 'objectifs cibles' },
-    { id: 'cfg-rota', group: 'ops', title: 'Rotations', icon: 'calendar-outline',
+    { id: 'cfg-rota', module: 'planning', group: 'ops', title: 'Rotations', icon: 'calendar-outline',
       desc: 'Créneaux par site et génération des rotations', kw: 'shift rota planning creneaux' },
     { id: 'cfg-annonces', group: 'ops', title: 'Annonces', icon: 'megaphone-outline',
       desc: 'Messages à l’équipe et rappels automatiques', kw: 'notification cloche bande rappels' },
 
-    { id: 'ai', group: 'outils', title: 'Pear AI', icon: 'sparkles-outline', own: false,
+    { id: 'ai', module: 'ai', group: 'outils', title: 'Pear AI', icon: 'sparkles-outline', own: false,
       desc: 'L’assistant IA, ses outils et sa base de connaissances', kw: 'IA AI assistant knowledge documents cle API modele' },
-    { id: 'cfg-quiz', group: 'outils', title: 'Quiz', icon: 'help-circle-outline',
+    { id: 'cfg-quiz', module: 'academy', group: 'outils', title: 'Quiz', icon: 'help-circle-outline',
       desc: 'Banque de questions et quiz de l’équipe', kw: 'questions formation' },
 
-    { id: 'cfg-vues', group: 'securite', title: 'Vues par profil', icon: 'eye-outline',
+    { id: 'cfg-vues', legacy: true, group: 'securite', title: 'Vues par profil', icon: 'eye-outline',
       desc: 'Les pages que chaque profil voit, et les pages réservées', kw: 'profil navigation pages reservees' },
-    { id: 'cfg-security', group: 'securite', title: 'Accès et sécurité', icon: 'lock-closed-outline',
+    { id: 'cfg-security', legacy: true, group: 'securite', title: 'Accès et sécurité', icon: 'lock-closed-outline',
       desc: 'Mots de passe et identifiants autorisés', kw: 'mot de passe securite identifiants acces' },
     { id: 'cfg-sessions', group: 'securite', title: 'Sessions actives', icon: 'desktop-outline',
       desc: 'Qui est connecté, depuis où, et déconnexion', kw: 'connexion presence deconnecter' },
@@ -69,7 +68,13 @@
     groups, sections,
     register(sec) { if (sec && sec.id && !sections.some(s => s.id === sec.id)) sections.push(sec); },
     get: id => sections.find(s => s.id === id) || null,
-    visible: s => (typeof pearlPageOn !== 'function' || pearlPageOn(s.id)) && (!s.visible || s.visible()),
+    // Une rubrique n'existe que si son module est actif pour l'espace :
+    // pas de rotations sans planning, pas de délais sans tickets.
+    moduleOn: m => !m || typeof pearlModuleOn !== 'function' || pearlModuleOn(m),
+    // Accès « à l'ancienne » (mots de passe partagés, identifiants
+    // autorisés, vues par profil) : seulement sans comptes. Avec des
+    // comptes, les accès se règlent par les rôles, dans Organisation.
+    visible: s => !(s.legacy && window.PearlOrg && PearlOrg.account) && S.moduleOn(s.module) && (typeof pearlPageOn !== 'function' || pearlPageOn(s.id)) && (!s.visible || s.visible()),
     status: id => { try { return typeof _cfgEtat === 'function' ? _cfgEtat(id) : null; } catch (_) { return null; } },
     open, pending: null,
   };
@@ -160,6 +165,9 @@
       const sub = t.parentElement && t.parentElement.querySelector('.page-sub, .page-subtitle');
       if (sub) sub.classList.add('cfs-legacy');
     }
+    // Les blocs d'une rubrique liés à un module (data-module="tickets"…)
+    // disparaissent quand ce module est inactif.
+    page.querySelectorAll('[data-module]').forEach(b => { b.hidden = !S.moduleOn(b.dataset.module); });
     let h = page.querySelector(':scope > .cfs-head');
     if (!h) { h = document.createElement('header'); h.className = 'cfs-head'; page.prepend(h); }
     const e = S.status(id);

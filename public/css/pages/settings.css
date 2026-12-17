@@ -112,3 +112,6 @@
   .cfs-title { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { .cfs-head, #cfg-home { animation: none; } }
+
+/* Blocs liés à un module inactif (settings-shell.js). */
+[data-module][hidden] { display: none !important; }

@@ -517,7 +517,6 @@ function renderSlaStyle() {
   const show = (id, on) => { const el = document.getElementById(id); if (el) el.hidden = !on; };
   show('sla-single-card', st === 'single');
   show('sla-priority-card', st === 'priority');
-  show('sla-clock-card', st !== 'none');
   const fab = document.querySelector('#page-cfg-sla .gsla-fab');
   if (fab) fab.style.display = st === 'none' ? 'none' : '';
   const box = document.getElementById('config-sla-single');
