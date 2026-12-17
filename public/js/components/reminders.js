@@ -56,17 +56,17 @@ const NF_TONE = {
 // périodique : tout est réévalué toutes les 60 s, mais une règle de
 // shift ne peut être vraie que pendant le créneau du FO.
 const NF_RULES = [
-  { id: 'wp-empty',  cat: 'My Tasks',      label: 'Progression hebdo non remplie',
+  { id: 'wp-empty', module: 'objectives',  cat: 'My Tasks',      label: 'Progression hebdo non remplie',
     freq: 'All week, while nothing is entered',      tone: 'due',  def: true },
-  { id: 'wp-open',   cat: 'My Tasks',      label: 'Unfinished items this week',
+  { id: 'wp-open', module: 'objectives',   cat: 'My Tasks',      label: 'Unfinished items this week',
     freq: 'All week, if items remain open',   tone: 'info', def: true },
-  { id: 'wp-late',   cat: 'My Tasks',      label: 'Overdue items from past weeks',
+  { id: 'wp-late', module: 'objectives',   cat: 'My Tasks',      label: 'Overdue items from past weeks',
     freq: 'Continuously until resolved',                    tone: 'late', def: true },
-  { id: 'tk-shift',  cat: 'Trackers',      label: 'Log today\'s tickets',
+  { id: 'tk-shift', module: 'tickets',  cat: 'Trackers',      label: 'Log today\'s tickets',
     freq: 'During the shift only',                      tone: 'due',  def: true },
-  { id: 'tk-open',   cat: 'Trackers',      label: 'Tickets still open',
+  { id: 'tk-open', module: 'tickets',   cat: 'Trackers',      label: 'Tickets still open',
     freq: 'During the shift only',                      tone: 'info', def: true },
-  { id: 'qz-week',   cat: 'Formation',     label: 'Weekly quiz not taken',
+  { id: 'qz-week', module: 'academy',   cat: 'Formation',     label: 'Weekly quiz not taken',
     freq: 'Once a week, if no quiz',              tone: 'due',  def: true },
 ];
 
@@ -76,9 +76,15 @@ const NF_RULE_BY_ID = Object.fromEntries(NF_RULES.map(r => [r.id, r]));
 // personne. Le réglage vit dans la config serveur (et non en
 // localStorage) : c'est une décision d'équipe, pas une préférence de
 // navigateur — elle doit valoir sur tous les postes.
+// Une règle n'existe que si son module est actif (pas de rappel de
+// tickets sans le module Tickets).
+function nfRuleAvailable(r) {
+  return !r || !r.module || typeof pearlModuleOn !== 'function' || pearlModuleOn(r.module);
+}
 function nfRuleOn(id) {
   const rules = (typeof state !== 'undefined' && state.config?.nf_rules) || {};
   const r = NF_RULE_BY_ID[id];
+  if (!nfRuleAvailable(r)) return false;
   return id in rules ? !!rules[id] : (r ? r.def : true);
 }
 

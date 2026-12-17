@@ -367,12 +367,12 @@ function _aiConnectCard(c) {
   return `<section class="bb-connect">
       <span class="bb-connect-i">${_aiIco('spark')}</span>
       <div class="bb-connect-t"><b>Connecte Pear AI</b>
-        <span>Colle ta clé API : l'adresse, le modèle et le proxy se règlent tout seuls. L'accueil ci-dessous marche déjà sans.</span></div>
+        <span>Colle ta clé API, le reste se règle tout seul. L'accueil ci-dessous marche déjà sans.</span></div>
       <form class="bb-connect-f" onsubmit="event.preventDefault();aiQuickConnect()">
         <input id="ai-quick-key" type="password" placeholder="${c.has_key ? 'Clé actuelle ' + esc(c.key_hint) : 'Clé API (sk-…)'}" autocomplete="new-password" spellcheck="false">
         <button class="bb-run" type="submit" ${aiUI.diagBusy ? 'disabled' : ''}>${aiUI.diagBusy ? 'Connexion…' : 'Connecter'}</button>
       </form>
-      <button type="button" class="bb-connect-adv" onclick="aiToggleConf()">Réglages détaillés (proxy, certificat, commande ia)</button>
+      <button type="button" class="bb-connect-adv" onclick="aiToggleConf()">Réglages détaillés</button>
       ${aiUI.err ? `<div class="bb-err is-in">${esc(aiUI.err)}</div>` : ''}
     </section>`;
 }

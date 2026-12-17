@@ -115,3 +115,7 @@
 
 /* Blocs liés à un module inactif (settings-shell.js). */
 [data-module][hidden] { display: none !important; }
+
+/* Annonces sans rappels disponibles (aucun module concerné) : une colonne. */
+#nfr-col[hidden] { display: none !important; }
+.gann-layout:has(> #nfr-col[hidden]) { grid-template-columns: minmax(0, 1fr); max-width: 820px; }

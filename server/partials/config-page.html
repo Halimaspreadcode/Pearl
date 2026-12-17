@@ -111,21 +111,17 @@
       </div>
       <div id="ann-list"></div>
       </section>
-      <section class="gann-col gann-col-rules">
+      <section class="gann-col gann-col-rules" id="nfr-col">
 
       <!-- Rappels automatiques : l'autre moitié de ce que la cloche
            affiche. Une annonce est écrite à la main ; un rappel est
            déduit des données. Les deux arrivent au même endroit chez
            le FO, ils se règlent donc au même endroit ici. -->
       <div class="gann-list-head">
-        <span>Automatic reminders</span>
+        <span>Rappels automatiques</span>
         <span class="gann-count" id="nfr-total"></span>
       </div>
-      <div class="gann-rules-note">
-        These reminders are not written by hand: they fire on their own from the
-        FO's data (progress, tickets, tasks, quizzes). Disabling a rule removes it
-        from the bell for the whole team.
-      </div>
+      <div class="gann-rules-note">Ces rappels partent tout seuls, à partir du travail de chacun. Désactiver une règle la retire de la cloche pour toute l’équipe.</div>
       <div id="nfr-list"></div>
       </section>
       </div>
@@ -135,17 +131,12 @@
       <div class="page-title">General</div>
       <div class="page-sub">Sites, domains, team, statuses and time references</div>
         <div class="config-grid">
-        <!-- Organisation (comptes SaaS) : marque, modules, membres
-             (js/pages/config/org-admin.js). Masqué hors comptes. -->
-        <div class="config-card" style="grid-column:1/-1;display:none">
-          <h3>Organisation</h3>
-          <div id="org-admin"></div>
-        </div>
+        
         <!-- Sites de l'organisation (js/pages/config/sites-admin.js) : un
              tracker de tickets par site. -->
         <div class="config-card" style="grid-column:1/-1">
           <h3>Sites</h3>
-          <p class="text-muted" style="margin:0 0 12px;font-size:13px">Agences, plateaux, zones ou pays : chaque site a son tracker de tickets et son périmètre dans les rapports. Le code (2 à 8 lettres ou chiffres) ne se change plus une fois des tickets créés.</p>
+          <p class="text-muted" style="margin:0 0 12px;font-size:13px">Agences, boutiques, zones ou pays : les lieux où votre équipe travaille. Le code (2 à 8 lettres ou chiffres) sert de repère court.</p>
           <div id="sites-admin"></div>
         </div>
         <div data-module="tickets" class="config-card">
@@ -162,18 +153,14 @@
           <div id="config-fo-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"></div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <input class="form-control" id="new-fo" placeholder="Full name..." style="flex:1;min-width:180px;max-width:240px">
-            <input class="form-control idt-mono" id="new-fo-id" placeholder="ID employé" style="width:150px" maxlength="12">
+            <input class="form-control idt-mono" data-legacy-id id="new-fo-id" placeholder="ID employé" style="width:150px" maxlength="12">
             <select class="form-control" id="new-fo-tracker" style="width:96px" data-sites="only" aria-label="Site"></select>
             <button class="btn btn-primary btn-sm" onclick="addFo()">Add</button>
           </div>
-          <p style="font-size:11.5px;color:var(--mute);margin:8px 0 0;line-height:1.5">
-            L’identifiant employé sert à reconnaître la personne quand elle
-            consulte sa performance. Il peut être ajouté plus tard en cliquant
-            sur l’identifiant d’une personne dans la liste.
-          </p>
+          <p data-legacy-id style="font-size:11.5px;color:var(--mute);margin:8px 0 0;line-height:1.5">Les personnes suivies dans l’espace. Pour leur donner un accès, invitez-les depuis Organisation.</p>
         </div>
 
-        <div data-module="objectives" class="config-card">
+        <div data-module="objectives" data-legacy-id class="config-card">
           <h3>Notation FO - Performance &amp; Engagement</h3>
           <p style="font-size:11.5px;color:var(--mute);margin:-4px 0 12px">
             Manual score (0-100) used for the ranking and the Trust Matrix. The displayed performance combines this score with automatic ticket indicators (50/50).
@@ -192,11 +179,11 @@
 
         <div data-module="tickets" class="config-card">
           <h3>Point de départ du délai</h3>
-          <p style="font-size:12.5px;color:var(--mute);margin:0 0 10px">Heure à partir de laquelle le temps restant d’un ticket est compté, pour tous les sites.</p>
+          <p style="font-size:12.5px;color:var(--mute);margin:0 0 10px">Moment à partir duquel le délai d’une demande commence à courir, pour tous les sites.</p>
           <div style="max-width:260px">
             <div class="form-group">
               <select class="form-control" id="cfg-tref-osn" onchange="saveTimeRef()" aria-label="Point de départ du délai">
-                <option value="Occur Time">Heure de l’incident</option><option value="Detection Time">Heure de détection</option>
+                <option value="Occur Time">Création de la demande</option><option value="Detection Time">Prise en compte de la demande</option>
               </select>
               <select id="cfg-tref-oci" hidden aria-hidden="true"><option>Occur Time</option><option>Detection Time</option></select>
             </div>
@@ -266,12 +253,8 @@
 
       <div class="gsla-card" id="sla-priority-card">
         <div class="gsla-card-head">
-          <h3 class="gsla-card-t">Reference durations</h3>
-          <p class="gsla-card-d">
-            Les types <strong>Problème P1/P2</strong> ont deux délais indépendants :
-            contournement et résolution définitive. L’état du délai du ticket
-            suit le plus urgent des deux.
-          </p>
+          <h3 class="gsla-card-t">Délais par type et priorité</h3>
+          <p class="gsla-card-d">Un délai pour chaque type de demande et chaque priorité. Cal : week-ends compris ; Biz : jours ouvrés seulement.</p>
         </div>
         <div id="config-sla" class="gsla-list"></div>
       </div>
@@ -292,21 +275,10 @@
 
       <div class="gsla-card">
         <div class="gsla-card-head">
-          <h3 class="gsla-card-t">Team targets</h3>
-          <p class="gsla-card-d">
-            Quatre familles, reprises du plan trimestriel. Chaque cible est
-            affichée dans le suivi des agents avec son avancement, mesuré sur la
-            période choisie. <strong>Laisser un champ vide</strong> retire
-            l’objectif de l’affichage : la ligne passe en pointillés.
-          </p>
+          <h3 class="gsla-card-t">Cibles de l’équipe</h3>
+          <p class="gsla-card-d">Les cibles que l’équipe se fixe, comparées sur le tableau de bord pour la période choisie. <strong>Laisser un champ vide</strong> retire l’objectif.</p>
         </div>
         <div id="config-goals" class="gsla-list"></div>
-        <div class="gsla-hint">
-          <svg class="ion" width="16" height="16" viewBox="0 0 512 512" aria-hidden="true"><path d="M248 64C146.39 64 64 146.39 64 248s82.39 184 184 184 184-82.39 184-184S349.61 64 248 64Z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M220 220h32v116" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M208 340h88" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"/><path fill="currentColor" d="M248 130a26 26 0 1 0 26 26 26 26 0 0 0-26-26"/></svg>
-          <span>La mention <strong>Plan</strong> en regard d'une ligne rappelle la cible
-          officielle du trimestre. C’est un repère : l’équipe peut viser une autre
-          valeur sur une période donnée sans la modifier.</span>
-        </div>
       </div>
     </div>
 
@@ -768,7 +740,7 @@
                        aria-label="Search a quiz" oninput="renderQuizManage()">
               </div>
               <select class="filter-select" id="cfg-quiz-filter" aria-label="Filter quizzes" onchange="renderQuizManage()">
-                <option value="">All courses</option>
+                <option value="">Tous les cours</option>
                 <option value="online">En ligne</option>
                 <option value="draft">Brouillons</option>
                 <option value="custom">Maison</option>

@@ -132,9 +132,12 @@ function renderReglesRappels() {
   const el = document.getElementById('nfr-list');
   if (!el || typeof NF_RULES === 'undefined') return;
 
-  const actives = NF_RULES.filter(r => nfRuleOn(r.id)).length;
+  const dispo = NF_RULES.filter(nfRuleAvailable);
+  const col = document.getElementById('nfr-col');
+  if (col) col.hidden = !dispo.length;
+  const actives = dispo.filter(r => nfRuleOn(r.id)).length;
   const total = document.getElementById('nfr-total');
-  if (total) total.textContent = `${actives}/${NF_RULES.length}`;
+  if (total) total.textContent = `${actives}/${dispo.length}`;
 
   const tons = {
     info: { c: 'var(--accent)', cc: '#E8F0FE' },
@@ -145,7 +148,7 @@ function renderReglesRappels() {
   // Ordre du catalogue conservé : il suit le déroulé d'une journée
   // (progression, tickets, formation, tâches, passation).
   const groupes = [];
-  NF_RULES.forEach(r => {
+  dispo.forEach(r => {
     const g = groupes.find(x => x.cat === r.cat);
     (g ? g.rules : (groupes.push({ cat: r.cat, rules: [] }), groupes.at(-1).rules)).push(r);
   });

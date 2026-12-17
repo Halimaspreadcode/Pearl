@@ -118,7 +118,7 @@ window.PEAR_I18N = window.PEAR_I18N || {};
     'Completion rate of the tasks assigned for the month.': 'Taux de réalisation des tâches confiées pour le mois.',
     'Compliant escalations and notifications, complete handover report at every rotation.': 'Escalades et notifications conformes, passation complète à chaque rotation.',
     'Individual objectives': 'Objectifs individuels', 'Team objectives': "Objectifs d'équipe", 'Team targets': "Cibles de l'équipe", 'Team targets and performance tracking': "Cibles de l'équipe et suivi de la performance",
-    'Personal SMART objectives for the quarter.': 'Objectifs SMART personnels du trimestre.', 'Quarterly plan target': 'Cible du plan trimestriel',
+    'Personal SMART objectives for the quarter.': 'Objectifs SMART personnels du trimestre.', 'Quarterly plan target': 'Cible du plan trimestriel', 'Target average time to resolve a request.': 'Temps moyen visé pour résoudre une demande.',
     'Objectives are set one quarter at a time. Your manager opens the next session when the period starts, and you can write yours from then on.': "Les objectifs se fixent par trimestre. Votre manager ouvre la session au début de la période ; vous pouvez alors écrire les vôtres.",
     'You write them, your manager approves them. Any change to a wording, a KPI or a milestone takes effect once it is approved.': "Vous les écrivez, votre manager les valide. Toute modification d'un libellé, d'un indicateur ou d'un jalon s'applique une fois validée.",
     'No objective defined. Set the team targets in': "Aucun objectif défini. Fixez les cibles de l'équipe dans", 'No objective past its deadline. Nothing is being tracked yet.': "Aucun objectif dépassé. Rien n'est encore suivi.",

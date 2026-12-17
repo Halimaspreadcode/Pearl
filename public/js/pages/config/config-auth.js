@@ -83,7 +83,9 @@ function _cfgEtat(page) {
   if (page === 'cfg-general') {
     const n = (cfg.fo_list || []).length;
     const d = (cfg.domains || []).length;
-    return n || d ? { t: '', txt: `${n} FO · ${d} domaine${d > 1 ? 's' : ''}` } : null;
+    const tk = typeof pearlModuleOn !== 'function' || pearlModuleOn('tickets');
+    if (!tk) return n ? { t: '', txt: `${n} personne${n > 1 ? 's' : ''}` } : null;
+    return n || d ? { t: '', txt: `${n} personne${n > 1 ? 's' : ''} · ${d} domaine${d > 1 ? 's' : ''}` } : null;
   }
 
   return null;

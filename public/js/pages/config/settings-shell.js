@@ -36,10 +36,10 @@
     { id: 'organisation', group: 'espace', title: 'Organisation', icon: 'business-outline', own: false,
       desc: 'Membres, invitations, sièges, abonnement, marque et modules', kw: 'membres invitation siege abonnement facturation logo marque modules journal' },
     { id: 'cfg-general', group: 'espace', title: 'Général', icon: 'options-outline',
-      desc: 'Sites, domaines, équipe, statuts et références horaires', kw: 'sites domaines statuts fuseau' },
-    { id: 'cfg-parties', module: 'tickets', group: 'espace', title: 'Rôles et parties prenantes', icon: 'people-circle-outline',
+      desc: 'Vos sites et les personnes de l’équipe', kw: 'sites domaines statuts fuseau equipe personnes' },
+    { id: 'cfg-parties', legacy: true, module: 'tickets', group: 'espace', title: 'Rôles et parties prenantes', icon: 'people-circle-outline',
       desc: 'Rôles, personnes et noms reconnus dans vos autres outils', kw: 'role stakeholder initiator partie prenante' },
-    { id: 'cfg-data', module: 'tickets', group: 'espace', title: 'Back Office', icon: 'headset-outline',
+    { id: 'cfg-data', legacy: true, module: 'tickets', group: 'espace', title: 'Back Office', icon: 'headset-outline',
       desc: 'L’équipe Back Office et ses identifiants', kw: 'BO donnees export sauvegarde' },
 
     { id: 'cfg-sla', module: 'tickets', group: 'ops', title: 'Délais de traitement', icon: 'stopwatch-outline',
@@ -168,6 +168,8 @@
     // Les blocs d'une rubrique liés à un module (data-module="tickets"…)
     // disparaissent quand ce module est inactif.
     page.querySelectorAll('[data-module]').forEach(b => { b.hidden = !S.moduleOn(b.dataset.module); });
+    const comptes = !!(window.PearlOrg && PearlOrg.account);
+    page.querySelectorAll('[data-legacy-id]').forEach(b => { b.hidden = comptes; });
     let h = page.querySelector(':scope > .cfs-head');
     if (!h) { h = document.createElement('header'); h.className = 'cfs-head'; page.prepend(h); }
     const e = S.status(id);

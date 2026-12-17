@@ -19,7 +19,7 @@ const FO_GOAL_DEFS = [
     hint: 'Number of breaches tolerated.' },
   { id: 'mttr', module: 'tickets',      label: 'Average resolution',    unit: 'h',       dir: 'max', dflt: 24,
     group: 'Responsiveness',
-    hint: 'Target average resolution time — the plan aims for −15 % vs 2025.' },
+    hint: 'Target average time to resolve a request.' },
   { id: 'resolved', module: 'tickets',  label: 'Resolved tickets',       unit: '',        dir: 'min', dflt: 50,
     group: 'Responsiveness',
     hint: 'Volume resolved in the displayed period.' },
@@ -49,8 +49,7 @@ function renderGoalsConfig() {
   const row = d => {
     const v   = g[d.id];
     const val = (v === undefined || v === null || v === '') ? '' : v;
-    const ref = d.plan === undefined ? ''
-      : `<span class="gsla-plan" title="Quarterly plan target">Plan ${d.dir === 'min' ? '≥' : '≤'} ${d.plan}${d.unit}</span>`;
+    const ref = '';
     // Un champ vide = objectif désactivé : la ligne le dit d'elle-même
     // (contour pointillé) plutôt que de laisser deviner au placeholder.
     return `<div class="gsla-row gsla-row-goal${val === '' ? ' is-unset' : ''}">
