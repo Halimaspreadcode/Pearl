@@ -108,3 +108,4 @@ trending-up-outline
 trophy
 warning
 warning-outline
+chevron-up
