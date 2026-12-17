@@ -99,10 +99,10 @@ function defaultLayout(mods, metrics, packLayout) {
     metrics.slice(0, 3).forEach(m => items.push({ w: 'metric', size: 's', metric: m.id }));
     items.push({ w: 'team-today', size: 's' });
     if (mods.includes('tickets')) items.push({ w: 'tickets', size: 'm' });
-    if (mods.includes('planning')) items.push({ w: 'tasks', size: 's' });
+    if (mods.includes('objectives')) items.push({ w: 'tasks', size: 's' });
     if (mods.includes('absences')) items.push({ w: 'absences', size: 's' });
     if (metrics[0]) items.push({ w: 'metric-trend', size: 'm', metric: metrics[0].id });
-    if (mods.includes('planning')) items.push({ w: 'team-performance', size: 'm' });
+    if (mods.includes('objectives')) items.push({ w: 'team-performance', size: 'm' });
     if (mods.includes('academy')) items.push({ w: 'training', size: 's' });
     if (mods.includes('absences')) items.push({ w: 'upcoming-absences', size: 'm' });
   } else {
