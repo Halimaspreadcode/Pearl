@@ -4,7 +4,6 @@
    serif porte la carte, étiquettes en mono, aucune pastille décorative.
    ══════════════════════════════════════════════ */
 #home .hm-grid { gap: 14px; }
-#home .hm-grid:not(.hm-editing) { grid-auto-flow: row dense; }
 
 #home .hm-w {
   background: #FFFFFF !important;
@@ -142,3 +141,25 @@
 #home .hm-pp .pct small { font-size: 12px; color: var(--m3-on-surf-var); margin-left: 2px; }
 :root[data-theme="dark"] #home .hm-pp .av { background: #22221E; color: rgba(255,255,255,.7); }
 @media (max-width: 640px) { #home .hm-pp { grid-template-columns: 32px minmax(0, 1fr) 52px; } #home .hm-pp .bar { grid-column: 2 / 4; grid-row: 2; } }
+
+/* ── Widgets déplaçables (js/pages/dashboard/home-drag.js) ──
+   On attrape une carte, elle se soulève et suit le pointeur ; sa place
+   reste marquée en pointillés, les autres glissent pour la lui laisser. */
+#home .hm-grid:not(.hm-editing) > .hm-w { cursor: grab; touch-action: manipulation; }
+#home .hm-grid:not(.hm-editing) > .hm-w :is(button, a, input, select, textarea, label) { cursor: pointer; }
+#home .hm-w:focus-visible { outline: none; border-color: rgba(126,154,53,.55) !important; box-shadow: 0 0 0 4px rgba(126,154,53,.12); }
+#home .hm-w.hm-press { transform: scale(.985); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+#home .hm-w.hm-slot { background: transparent !important; border: 1.5px dashed rgba(0,0,0,.14) !important; box-shadow: none; }
+#home .hm-w.hm-slot > * { visibility: hidden; }
+#home .hm-dragging, #home .hm-dragging * { user-select: none; -webkit-user-select: none; }
+.hm-grabbing, .hm-grabbing * { cursor: grabbing !important; }
+.hm-ghost { position: fixed; z-index: 2000; margin: 0; pointer-events: none; box-sizing: border-box;
+  background: #FFFFFF; border: 1px solid rgba(0,0,0,.08); border-radius: 14px; padding: 20px 22px 18px;
+  display: flex; flex-direction: column; overflow: hidden;
+  transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s cubic-bezier(.2,.8,.2,1);
+  box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.hm-ghost.up { transform: scale(1.03) rotate(-.6deg); box-shadow: 0 24px 48px -16px rgba(0,0,0,.28), 0 2px 6px rgba(0,0,0,.06); }
+.hm-ghost .hm-tools { display: none; }
+:root[data-theme="dark"] .hm-ghost { background: #1B1B18; border-color: rgba(255,255,255,.1); }
+:root[data-theme="dark"] #home .hm-w.hm-slot { border-color: rgba(255,255,255,.16) !important; }
+@media (prefers-reduced-motion: reduce) { .hm-ghost, .hm-ghost.up, #home .hm-w.hm-press { transition: none; transform: none; } }

@@ -92,6 +92,7 @@ function _hmPaint() {
     </div>`;
   _hmMountTickets();
   if (HM.edit) _hmBindDrag();
+  else if (typeof hmBindWidgets === 'function') hmBindWidgets();
 }
 
 function _hmTools(it) {
