@@ -550,6 +550,15 @@ window.PEAR_I18N = window.PEAR_I18N || {};
     "Payer et rouvrir l'espace": 'Pay and reopen the workspace', 'Paiement reçu': 'Payment received', 'Nous rouvrons votre espace, quelques secondes…': "We're reopening your workspace, just a few seconds…",
     "Seul le propriétaire de l'espace peut reprendre l'abonnement.": 'Only the workspace owner can resume the subscription.', 'On reprend': 'Picking up', 'là où vous en étiez.': 'where you left off.',
     'Paiement indisponible.': 'Payment unavailable.', 'Connexion impossible.': 'Could not sign in.',
+    // Page de connexion d'un espace (public/login.html)
+    'Avec l’email et le mot de passe de votre compte. Votre administrateur vous invite.': 'With your account email and password. Your administrator invites you.',
+    'Pour modifier, connectez-vous avec votre compte.': 'To make changes, sign in with your account.',
+    'J’ai un code personnel': 'I have a personal code', 'ex. a00123456': 'e.g. a00123456', 'Mot de passe d’équipe': 'Team password',
+    'Avec votre identifiant employé et le code personnel donné par votre responsable. Il signe vos modifications.': 'With your Employee ID and the personal code your manager gave you. It signs your changes.',
+    'Le mot de passe d’équipe ouvre Pear en consultation. Pour modifier, connectez-vous avec votre code personnel.': 'The team password opens Pear in view-only mode. To make changes, sign in with your personal code.',
+    'Consulter seulement, avec le mot de passe d’équipe': 'View only, with the team password',
+    'Serveur injoignable.': 'Server unreachable.', 'Chaque chiffre, chaque équipe,': 'Every number, every team,', 'au même endroit.': 'in one place.',
+    'Changer d’organisation': 'Switch organisation', '← Retour': '← Back',
     // ── Misc fragments ──
     'Les': 'The', 'le': 'the', 'les': 'the', 'et': 'and', 'ou': 'or', 'dans': 'in', 'sur': 'on', 'au': 'to', 'un': 'a', 'aucun': 'no', 'tout': 'all', 'même': 'same', 'votre': 'your',
     'du jour': 'of the day', 'sans': 'without', 'équipe,': 'team,', 'Le suivi se fait dans': 'Tracking happens in', 'Accès badge': 'Badge access', 'Activité': 'Activity', 'CE': 'CE',

@@ -111,10 +111,6 @@ body { color: var(--m3-on-surface); -webkit-font-smoothing: antialiased; }
 [data-theme="dark"] .badge-resolved, [data-theme="dark"] .badge-closed { background: #2A3216 !important; color: #C9DC8E !important; }
 [data-theme="dark"] .badge-inprogress { background: #33220F !important; color: #F0B27A !important; }
 
-/* ── Écran de connexion d'un espace ── */
-.tg-main h1 { font-family: 'Geist', sans-serif !important; font-weight: 300 !important; letter-spacing: -.04em !important; font-size: 40px !important; }
-.tg-btn { background: #000 !important; color: #fff !important; border-radius: 999px !important; }
-
 /* ── Fonds : l'emportent sur le verre et les halos de sky.css ── */
 :root:not(.sky-on)[data-theme] body, :root.sky-on[data-theme] body { background: var(--bg) !important; }
 :root:not(.sky-on)[data-theme] .app .sidebar { background: var(--sb-bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
