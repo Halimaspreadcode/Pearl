@@ -63,9 +63,6 @@ body { color: var(--m3-on-surface); -webkit-font-smoothing: antialiased; }
 .nav-item { border-radius: 9px !important; }
 .nav-item.active { background: var(--sb-active-bg) !important; color: var(--sb-active-fg) !important; }
 .nav-item.active .nav-icon { color: var(--pear-green-d) !important; }
-.nav-mode-switch { background: rgba(0,0,0,.05) !important; border-radius: 10px !important; }
-.nav-mode-btn.is-active { background: #fff !important; color: #000 !important; box-shadow: 0 1px 2px rgba(0,0,0,.08) !important; }
-[data-theme="dark"] .nav-mode-btn.is-active { background: #2B2A23 !important; color: #fff !important; }
 .sb-powered b { font-family: var(--serif); font-weight: 400; font-size: 14px; }
 
 /* ── Barre du haut ── */

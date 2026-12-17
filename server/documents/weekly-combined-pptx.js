@@ -364,56 +364,6 @@ function attendanceSlide(pptx, a, form, period) {
   return sl;
 }
 
-// Incidents de plateforme et observations, deux colonnes par site.
-// Les incidents d'abord ; chacun porte son explication (impact, action)
-// ou la mention rouge qui la réclame.
-const OBS_PER_COL = 4;
-function observationSlides(pptx, obs, form, period, sites) {
-  const cols = sites.map(s => ({ code: s.code, ville: s.ville, rows: obs.filter(o => o.site === s.code || o.site === 'ALL') }));
-  const pages = Math.max(1, ...cols.map(c => Math.ceil(c.rows.length / OBS_PER_COL)));
-  const out = [];
-  const nOut = obs.filter(o => o.outage).length;
-  for (let p = 0; p < pages; p++) {
-    const sl = pptx.addSlide();
-    slideHeader(sl, `Platform incidents & observations${p ? ' (cont.)' : ''}`,
-      period, `${VILLES.toUpperCase()} · ${nOut} INCIDENT${nOut > 1 ? 'S' : ''} · ${obs.length} OBSERVATION${obs.length > 1 ? 'S' : ''}`);
-    const colW = colWidth(cols.length);
-    cols.forEach((c, ci) => {
-      const x = M + ci * (colW + 0.3);
-      sl.addShape('rect', { x, y: 1.6, w: colW, h: 0.05, fill: { color: SITE_C[c.code] }, line: { type: 'none' } });
-      sl.addText(c.ville, { x, y: 1.7, w: colW, h: 0.3, fontSize: 13, bold: true, color: C.ink, fontFace: FONT });
-      const rows = c.rows.slice(p * OBS_PER_COL, (p + 1) * OBS_PER_COL);
-      if (!rows.length && p === 0) {
-        sl.addText('No observation recorded this week.', { x, y: 2.1, w: colW, h: 0.4,
-          fontSize: 10.5, italic: true, color: C.mute, fontFace: FONT });
-        return;
-      }
-      const rh = (FLOOR - 2.1) / OBS_PER_COL;
-      rows.forEach((o, i) => {
-        const y = 2.1 + i * rh;
-        const ex = explanationOf(form, o);
-        const need = o.required && !ex && !isSkipped(form, o.key);
-        const col = o.outage ? C.red : C.brand;
-        sl.addShape('rect', { x, y: y + 0.04, w: 0.04, h: rh - 0.16, fill: { color: col }, line: { type: 'none' } });
-        const tag = [o.outage ? 'PLATFORM INCIDENT' : 'OBSERVATION', o.date, o.priority, o.status,
-          o.site === 'ALL' ? 'all sites' : ''].filter(Boolean).join(' · ');
-        sl.addText(brk([
-          { text: `${tag}\n`, options: { fontSize: 7.5, bold: true, color: col } },
-          { text: `${clip(o.text)}\n`, options: { fontSize: 10, color: C.ink } },
-          need
-            ? { text: '⚠ Explanation required: impact and action to be completed.', options: { fontSize: 9, italic: true, bold: true, color: C.red } }
-            : ex
-              ? { text: ex, options: { fontSize: 9, color: C.mute } }
-              : { text: 'Explanation: ……………………………………………………………', options: { fontSize: 9, color: C.faint } },
-        ]), { x: x + 0.16, y, w: colW - 0.2, h: rh - 0.08, fontFace: FONT, valign: 'top',
-             fontSize: fitPt(o.text + ex, 220, 10), lineSpacingMultiple: 1.08 });
-      });
-    });
-    out.push(sl);
-  }
-  return out;
-}
-
 // Prochaine semaine : un espace par site, rempli ou à remplir en séance.
 function nextStepsSlide(pptx, form, period, sites) {
   const sl = pptx.addSlide();
@@ -510,7 +460,6 @@ async function buildCombinedPptx(analysis, form = {}) {
   numbered.push(breakdownSlide(pptx, sites, form, period));
   numbered.push(trendSlide(pptx, sites, form, period));
   numbered.push(attendanceSlide(pptx, analysis.attendance, form, period));
-  numbered.push(...observationSlides(pptx, analysis.observations || [], form, period, sites));
   numbered.push(nextStepsSlide(pptx, form, period, sites));
 
   /* Clôture */
@@ -523,8 +472,8 @@ async function buildCombinedPptx(analysis, form = {}) {
     title: 'Thank you', sub: period,
   });
 
-  // Numérotation en fin de construction : le nombre de pages
-  // d'observations dépend des données.
+  // Numérotation en fin de construction : le nombre de pages dépend des
+  // données (une page d'activité par site).
   numbered.forEach((sl, i) => slideFooter(sl, i + 2, numbered.length + 2, VILLES));
 
   return pptx.write({ outputType: 'nodebuffer' });

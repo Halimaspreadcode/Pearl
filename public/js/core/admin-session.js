@@ -1,9 +1,7 @@
 // ══════════════════════════════════════════════════════════════
-// SESSION ADMIN — partagée par Configuration, Data Quality et Ops Review
-// Trois pages dupliquaient le même code de déverrouillage, chacune avec
-// son drapeau : il fallait retaper le mot de passe pour chacune, et
-// l'accès était perdu à chaque rechargement. Une seule session sert
-// désormais les trois, avec expiration.
+// SESSION ADMIN — partagée par les écrans d'administration
+// Une seule session, avec expiration, plutôt qu'un déverrouillage par
+// page qu'il fallait refaire à chaque rechargement.
 // ══════════════════════════════════════════════════════════════
 const ADMIN_TOKEN_KEY = 'fo-admin-token';
 
@@ -58,7 +56,7 @@ const AdminSession = {
   syncIndicator() {
     const b = document.getElementById('admin-session-btn');
     if (b) b.style.display = this.active ? 'flex' : 'none';
-    // La bascule Simple/Admin n'existe que pour une session ouverte.
+    // La barre montre les écrans d'administration à la session ouverte.
     if (typeof applyNavMode === 'function') applyNavMode();
   },
 
@@ -130,15 +128,6 @@ async function verifyConfig() {
     configUnlocked = true;
     document.getElementById('config-login-screen').style.display = 'none';
     document.getElementById('config-main-screen').style.display  = 'block';
-  });
-}
-
-async function verifyDQAccess() {
-  await adminUnlock('dq', () => {
-    dqUnlocked = true;
-    document.getElementById('dq-login-screen').style.display = 'none';
-    document.getElementById('dq-main-screen').style.display  = 'block';
-    renderDataQuality();
   });
 }
 

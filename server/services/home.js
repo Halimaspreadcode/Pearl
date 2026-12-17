@@ -34,8 +34,8 @@ const WIDGETS = [
   { type: 'team-today',    group: 'team',        module: 'core',       sizes: ['s', 'm'], label: 'Équipe aujourd’hui', desc: 'Effectif, présents, absents, en formation.' },
   { type: 'absences',      group: 'team',        module: 'absences',   sizes: ['s', 'm'], label: 'Absences', desc: 'Taux d’absence de la période et absences imprévues.' },
   { type: 'upcoming-absences', group: 'team',    module: 'absences',   sizes: ['m', 'l'], label: 'Absences à venir', desc: 'Qui sera absent dans les 14 prochains jours.' },
-  { type: 'tasks',         group: 'performance', module: 'planning',   sizes: ['s', 'm'], label: 'Tâches de l’équipe', desc: 'Tâches réalisées, en cours et en retard.' },
-  { type: 'team-performance', group: 'performance', module: 'planning', sizes: ['m', 'l'], label: 'Performance par personne', desc: 'Tâches réalisées par personne sur la période.' },
+  { type: 'tasks',         group: 'performance', module: 'objectives',   sizes: ['s', 'm'], label: 'Tâches de l’équipe', desc: 'Tâches réalisées, en cours et en retard.' },
+  { type: 'team-performance', group: 'performance', module: 'objectives', sizes: ['m', 'l'], label: 'Performance par personne', desc: 'Tâches réalisées par personne sur la période.' },
   { type: 'training',      group: 'performance', module: 'academy',    sizes: ['s', 'm'], label: 'Formation', desc: 'Quiz passés, score moyen, taux de réussite.' },
   { type: 'tickets',       group: 'operations',  module: 'tickets',    sizes: ['s', 'm', 'l'], label: 'Demandes et tickets', desc: 'Ouverts, hors délai, résolus, respect des délais.' },
   { type: 'tickets-detail', group: 'operations', module: 'tickets',    sizes: ['l'], label: 'Détail des tickets', desc: 'Le tableau complet : volumes, derniers tickets, activité.' },
@@ -99,10 +99,10 @@ function defaultLayout(mods, metrics, packLayout) {
     metrics.slice(0, 3).forEach(m => items.push({ w: 'metric', size: 's', metric: m.id }));
     items.push({ w: 'team-today', size: 's' });
     if (mods.includes('tickets')) items.push({ w: 'tickets', size: 'm' });
-    if (mods.includes('planning')) items.push({ w: 'tasks', size: 's' });
+    if (mods.includes('objectives')) items.push({ w: 'tasks', size: 's' });
     if (mods.includes('absences')) items.push({ w: 'absences', size: 's' });
     if (metrics[0]) items.push({ w: 'metric-trend', size: 'm', metric: metrics[0].id });
-    if (mods.includes('planning')) items.push({ w: 'team-performance', size: 'm' });
+    if (mods.includes('objectives')) items.push({ w: 'team-performance', size: 'm' });
     if (mods.includes('academy')) items.push({ w: 'training', size: 's' });
     if (mods.includes('absences')) items.push({ w: 'upcoming-absences', size: 'm' });
   } else {
@@ -235,7 +235,10 @@ function teamData(mods, b, today) {
 }
 
 function tasksData(b, today) {
-  const tasks = store.readFOTasks().filter(t => t.status !== 'Recurring');
+  // Tâches de l'espace Tâches (weekly_progress) : la personne est celle
+  // qui la porte (modified_by).
+  const tasks = store.readWeeklyProgress().filter(t => t && typeof t === 'object')
+    .map(t => ({ ...t, assigned_to: t.modified_by, due_date: t.due_date || t.week_start }));
   const inP = tasks.filter(t => (t.due_date || String(t.created_at || '').slice(0, 10)) >= b.from && (t.due_date || String(t.created_at || '').slice(0, 10)) <= b.to);
   const done = inP.filter(t => t.status === 'Done').length;
   const overdue = tasks.filter(t => t.status !== 'Done' && t.due_date && t.due_date < today).length;

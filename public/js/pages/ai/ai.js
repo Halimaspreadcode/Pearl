@@ -1032,7 +1032,7 @@ const _AI_COLS = {
   actions_ouvertes: 'Actions ouvertes', actions_en_retard: 'Actions en retard', observation: 'Observation', impact: 'Impact',
   auteur: 'Auteur', nombre: 'Nombre',
 };
-const _AI_SOURCES = { tickets: 'Tickets', absences: 'Absences', planning: 'Planning', taches: 'Tâches', one_to_one: 'One-to-One', observations: 'Observations' };
+const _AI_SOURCES = { tickets: 'Tickets', absences: 'Absences', planning: 'Planning', taches: 'Tâches', one_to_one: 'One-to-One' };
 function _aiVueRecherche(r) {
   const d = r.data || {}, x = d.resultat || {};
   const tete = `<p class="ai-rech-q"><b>Lecture de ta question :</b> ${esc(d.interpretation || '—')}</p>`;

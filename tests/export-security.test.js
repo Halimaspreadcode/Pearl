@@ -5,7 +5,7 @@ process.env.CONFIG_PW_HASH = bcrypt.hashSync('x', 4);
 useTempDataDir({
   'config.json': { fo_list: ['Awa'], approval_password_hash: 'h1', absence_password_hash: 'h2',
     fo_access_codes: { Awa: { hash: 'h3' } }, fo_scorecards: { '2026-09': { Awa: { sla: 90 } } } },
-  'sn.json': [], 'ci.json': [], 'observations.json': [], 'audit.json': [],
+  'sn.json': [], 'ci.json': [], 'audit.json': [],
 });
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');

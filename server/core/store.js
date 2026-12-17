@@ -6,7 +6,7 @@ const { currentTenant } = require('./tenant');
 
 // ── WRITE QUEUE (per-file locks) ──────────────────────────────
 // Each file gets its own promise-chain lock so a slow write to
-// fo_tasks.json does not block an unrelated sn.json write.
+// shifts_plan.json does not block an unrelated sn.json write.
 const _locks = {};
 let pendingWrites = 0;
 function withLock(fn, lockKey) {
@@ -88,14 +88,13 @@ function defaultConfig() {
 // One-time migration: tickets.json → split files
 function migrateIfNeeded() {
   if (!docExists(FILES.legacy)) return;
-  const allExist = ['sn','ci','observations','audit','config'].every(k => docExists(FILES[k]));
+  const allExist = ['sn','ci','audit','config'].every(k => docExists(FILES[k]));
   if (allExist) return; // already migrated
   console.log('[Pear] Migrating tickets.json → split data files…');
   const legacy = readJSON(FILES.legacy, null);
   if (!legacy) return;
   if (!docExists(FILES.sn))           writeJSON(FILES.sn,           legacy.sn           || []);
   if (!docExists(FILES.ci))           writeJSON(FILES.ci,           legacy.ci           || []);
-  if (!docExists(FILES.observations)) writeJSON(FILES.observations, legacy.observations  || []);
   if (!docExists(FILES.audit))        writeJSON(FILES.audit,        legacy.audit        || []);
   if (!docExists(FILES.config)) {
     const cfg = { ...defaultConfig(), ...(legacy.config || {}) };
@@ -120,12 +119,10 @@ function migratePasswordsIfNeeded() {
 
 function readSN()  { return readJSON(FILES.sn,           []); }
 function readCI()  { return readJSON(FILES.ci,           []); }
-function readObs() { return readJSON(FILES.observations, []); }
 function readAudit(){ return readJSON(FILES.audit,       []); }
 function readCfg() { return { ...defaultConfig(), ...readJSON(FILES.config, {}) }; }
 function readBO()  { return readJSON(FILES.bo,           []); }
 function readShiftsPlan() { return readJSON(FILES.shifts_plan, []); }
-function readFOTasks()    { return readJSON(FILES.fo_tasks,    []); }
 function readQuizzes()      { return readJSON(FILES.quizzes,      []); }
 function readAnnouncements()  { return readJSON(FILES.announcements, []); }
 function writeAnnouncements(d) { writeJSON(FILES.announcements, d); }
@@ -156,12 +153,10 @@ function readReportLayout() { return readJSON(FILES.report_layout, { order: {}, 
 
 function writeSN(d)    { writeJSON(FILES.sn,           d); }
 function writeCI(d)    { writeJSON(FILES.ci,           d); }
-function writeObs(d)   { writeJSON(FILES.observations, d); }
 function writeAudit(d) { writeJSON(FILES.audit,        d); }
 function writeCfg(d)   { writeJSON(FILES.config,       d); }
 function writeBO(d)    { writeJSON(FILES.bo,            d); }
 function writeShiftsPlan(d) { writeJSON(FILES.shifts_plan, d); }
-function writeFOTasks(d)    { writeJSON(FILES.fo_tasks,    d); }
 function writeQuizzes(d)     { writeJSON(FILES.quizzes,      d); }
 function writeQuizResults(d) { writeJSON(FILES.quiz_results, d); }
 function writeQuizProgress(d) { writeJSON(FILES.quiz_progress, d); }
@@ -293,12 +288,12 @@ function migrateSitesIfNeeded() {
 const _resetInit = () => _initialised.clear();
 
 module.exports = {
-  _locks, withFileLock, readJSON, writeJSON, readSN, readCI, readObs,
-  readAudit, readCfg, readBO, readShiftsPlan, readFOTasks, readQuizzes,
+  _locks, withFileLock, readJSON, writeJSON, readSN, readCI,
+  readAudit, readCfg, readBO, readShiftsPlan, readQuizzes,
   readAnnouncements, writeAnnouncements, readTrainings, writeTrainings,
   readQuizResults, readQuizProgress, readQuizPublished, isQuizPublished,
-  readWeeklyProgress, readReportLayout, writeObs, writeAudit, writeCfg,
-  writeBO, writeShiftsPlan, writeFOTasks, writeQuizzes, writeQuizResults,
+  readWeeklyProgress, readReportLayout, writeAudit, writeCfg,
+  writeBO, writeShiftsPlan, writeQuizzes, writeQuizResults,
   writeQuizProgress, writeQuizPublished, writeWeeklyProgress,
   writeReportLayout, readTracker, writeTracker, readHolidays,
   getPendingWrites, docExists, removeDoc, docVersion,

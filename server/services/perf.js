@@ -1,5 +1,5 @@
 const OBJ          = require('./objectives');
-const { readCfg, readFOTasks, readWeeklyProgress } = require('../core/store');
+const { readCfg, readWeeklyProgress } = require('../core/store');
 const { readSessions } = require('./objectives-store');
 
 // ── PERFORMANCE : CONSULTATION PAR L'AGENT ────────────────────
@@ -74,9 +74,9 @@ function foAccessCodes() { return readCfg().fo_access_codes || {}; }
 // l'admin vérifie est exactement ce que l'agent voit — c'est tout
 // l'intérêt de l'écran de contrôle.
 // ── TÂCHES DU MOIS ────────────────────────────────────────────
-// Même règle que _taskBreakdown() côté client (perf.js) : deux registres
-// (Daily Check-up : fo_tasks.assigned_to ; espace Tâches :
-// weekly_progress.modified_by, quelle que soit l'origine), une tâche n'entre dans la note
+// Même règle que _taskBreakdown() côté client (perf.js) : les tâches de
+// l'espace Tâches (weekly_progress.modified_by, quelle que soit l'origine)
+// ; une tâche n'entre dans la note
 // qu'une fois exigible (échéance passée ou du jour) ou faite. Les autres
 // sont rendues aussi, marquées « à venir » : sans elles l'agent ne voyait
 // rien de ses tâches tant qu'aucune n'était échue.
@@ -87,11 +87,6 @@ function tachesDuMois(fo, mois = monthKey(), today = new Date().toISOString().sl
   const day = d => d ? String(d).slice(0, 10) : '';
   const items = [];
   const liste = v => (Array.isArray(v) ? v : []);
-  for (const t of liste(readFOTasks())) {
-    if (!t || typeof t !== 'object') continue;
-    if (t.assigned_to !== fo || (!t.is_occurrence && t.status === 'Recurring')) continue;
-    items.push({ titre: t.title || '', echeance: day(t.due_date || t.created_at), faite: t.status === 'Done', statut: t.status || '', source: 'checkup' });
-  }
   for (const p of liste(readWeeklyProgress())) {
     if (!p || typeof p !== 'object') continue;
     if (p.modified_by !== fo) continue;   // assignées, One-to-One ou ajoutées par l'agent

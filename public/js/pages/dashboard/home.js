@@ -103,7 +103,7 @@ function _hmTools(it) {
 
 function _hmHead(it, title) {
   const c = _hmCat(it.w);
-  return `<div class="hm-w-h"><div class="hm-w-t"><i class="${esc(c.group)}"></i><span>${esc(title || _hmT(c.label))}</span></div></div>`;
+  return `<div class="hm-w-h"><div class="hm-w-t"><span>${esc(title || _hmT(c.label))}</span></div></div>`;
 }
 
 function _hmWidget(it) {
@@ -126,7 +126,7 @@ function _hmSpark(series) {
 function _hmEntryForm(m) {
   if (!HM.data.can_edit_org || HM.edit) return '';
   const today = new Date().toISOString().slice(0, 10);
-  return `<button type="button" class="hm-link" style="margin-top:10px;align-self:flex-start;font-size:13px" onclick="this.hidden=true;this.nextElementSibling.hidden=false;this.nextElementSibling.querySelector('[name=value]').focus()">+ ${esc(_hmT('Saisir une valeur'))}</button><form class="hm-entry" hidden onsubmit="hmAddEntry(event,'${m.id}')"><input type="date" name="date" value="${today}" aria-label="${esc(_hmT('Date'))}"><input type="number" step="any" name="value" placeholder="${esc(_hmT('Valeur'))}" aria-label="${esc(_hmT('Valeur'))}" required><button class="hm-btn" type="submit">${esc(_hmT('Saisir'))}</button></form>`;
+  return `<button type="button" class="hm-link hm-addval" onclick="this.hidden=true;this.nextElementSibling.hidden=false;this.nextElementSibling.querySelector('[name=value]').focus()">+ ${esc(_hmT('Saisir une valeur'))}</button><form class="hm-entry" hidden onsubmit="hmAddEntry(event,'${m.id}')"><input type="date" name="date" value="${today}" aria-label="${esc(_hmT('Date'))}"><input type="number" step="any" name="value" placeholder="${esc(_hmT('Valeur'))}" aria-label="${esc(_hmT('Valeur'))}" required><button class="hm-btn" type="submit">${esc(_hmT('Saisir'))}</button></form>`;
 }
 
 const _hmRender = {
@@ -135,8 +135,8 @@ const _hmRender = {
     if (!m) return '';
     const nothing = m.entries_count === 0;
     return _hmHead(it, m.label) + (nothing
-      ? `<div class="hm-v" style="color:var(--m3-on-surf-var)">—</div><div class="hm-sub">${esc(_hmT('Aucune valeur pour l’instant.'))}</div>${_hmEntryForm(m)}`
-      : `<div><span class="hm-v">${esc(_hmFmt(m, m.value))}</span>${_hmDelta(m)}</div>
+      ? `<div class="hm-v nil">—</div><div class="hm-sub">${esc(_hmT('Aucune valeur pour l’instant.'))}</div>${_hmEntryForm(m)}`
+      : `<div class="hm-vrow"><span class="hm-v">${esc(_hmFmt(m, m.value))}</span>${_hmDelta(m)}</div>
         <div class="hm-sub">${m.target != null ? `${esc(_hmT('Cible'))} ${esc(_hmFmt(m, m.target))}${m.progress != null ? ` · ${m.progress} %` : ''}` : esc(_hmT({ sum: 'Cumul de la période', avg: 'Moyenne de la période', last: 'Dernière valeur' }[m.agg]))}</div>
         ${m.target != null && m.progress != null ? `<div class="hm-prog"><i style="width:${Math.min(100, Math.max(0, m.progress))}%"></i></div>` : ''}
         ${it.size !== 's' ? _hmEntryForm(m) : ''}${_hmSpark(m.series)}`);
@@ -159,8 +159,8 @@ const _hmRender = {
   },
   'team-today'(it) {
     const t = HM.data.data.team || {};
-    return _hmHead(it) + `<div><span class="hm-v">${t.present_today != null ? t.present_today : t.headcount || 0}</span><small class="hm-sub" style="margin-left:6px">${esc(_hmT(t.present_today != null ? 'présents' : 'personnes'))}</small></div>
-      <div class="hm-row" style="margin-top:12px">
+    return _hmHead(it) + `<div class="hm-vrow"><span class="hm-v">${t.present_today != null ? t.present_today : t.headcount || 0}</span><small class="hm-unit">${esc(_hmT(t.present_today != null ? 'présents' : 'personnes'))}</small></div>
+      <div class="hm-row">
         <div class="hm-mini"><small>${esc(_hmT('Effectif'))}</small><b>${t.headcount || 0}</b></div>
         ${t.absent_today != null ? `<div class="hm-mini"><small>${esc(_hmT('Absents'))}</small><b>${t.absent_today}</b></div><div class="hm-mini"><small>${esc(_hmT('En formation'))}</small><b>${t.training_today || 0}</b></div>` : ''}
       </div>${!t.headcount ? `<div class="hm-sub">${esc(_hmT('Ajoutez les personnes de l’équipe dans Paramètres › Général.'))}</div>` : ''}`;
@@ -180,7 +180,7 @@ const _hmRender = {
     const t = HM.data.data.tasks;
     if (!t) return _hmHead(it);
     return _hmHead(it) + `<div><span class="hm-v">${t.rate != null ? t.rate : '—'}<small>${t.rate != null ? '%' : ''}</small></span></div>
-      <div class="hm-sub">${t.done}/${t.total} ${esc(_hmT('tâches réalisées'))}${t.overdue ? ` · <b style="color:#C2533F">${t.overdue} ${esc(_hmT('en retard'))}</b>` : ''}</div>
+      <div class="hm-sub">${t.done}/${t.total} ${esc(_hmT('tâches réalisées'))}${t.overdue ? ` · <b class="hm-warn">${t.overdue} ${esc(_hmT('en retard'))}</b>` : ''}</div>
       ${t.total ? `<div class="hm-prog"><i style="width:${t.rate}%"></i></div>` : `<div class="hm-sub">${esc(_hmT('Aucune tâche sur la période.'))}</div>`}`;
   },
   'team-performance'(it) {
@@ -200,10 +200,10 @@ const _hmRender = {
     const delta = t.prev_opened ? Math.round((t.opened - t.prev_opened) / t.prev_opened * 100) : null;
     return _hmHead(it) + `<div class="hm-row">
       <div class="hm-mini"><small>${esc(_hmT('En cours'))}</small><b>${t.open}</b></div>
-      <div class="hm-mini"><small>${esc(_hmT('Hors délai'))}</small><b style="${t.overdue ? 'color:#C2533F' : ''}">${t.overdue}</b></div>
-      <div class="hm-mini"><small>${esc(_hmT('Ouverts sur la période'))}</small><b>${t.opened}</b>${delta != null ? ` <span class="hm-delta ${delta > 0 ? 'down' : delta < 0 ? 'up' : 'flat'}">${delta > 0 ? '+' : ''}${delta} %</span>` : ''}</div>
+      <div class="hm-mini"><small>${esc(_hmT('Hors délai'))}</small><b class="${t.overdue ? 'hm-warn' : ''}">${t.overdue}</b></div>
+      <div class="hm-mini"><small>${esc(_hmT('Ouverts sur la période'))}</small><b>${t.opened}${delta != null ? ` <span class="hm-delta ${delta > 0 ? 'down' : delta < 0 ? 'up' : 'flat'}">${delta > 0 ? '+' : ''}${delta} %</span>` : ''}</b></div>
       <div class="hm-mini"><small>${esc(_hmT('Respect des délais'))}</small><b>${_hmPct(t.on_time_rate)}</b></div>
-    </div><div style="margin-top:auto;padding-top:10px"><button class="hm-link" onclick="renderPage('site')">${esc(_hmT('Voir les tickets'))} →</button></div>`;
+    </div><div class="hm-foot"><button class="hm-link" onclick="renderPage('site')">${esc(_hmT('Voir les tickets'))} →</button></div>`;
   },
   'tickets-detail'() { return '<div class="hm-tickets-slot"></div>'; },
   note(it) {

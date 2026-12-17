@@ -10,7 +10,7 @@ const {
 
 // ── ACCÈS ÉQUIPE ──────────────────────────────────────────────
 // Jusqu'ici, toute route de lecture (tickets, tableau de bord, rapports,
-// observations, planning…) répondait à n'importe quel poste du réseau :
+// planning…) répondait à n'importe quel poste du réseau :
 // le « profil » choisi dans l'appli est déclaratif, il ne prouve rien.
 // Le verrou d'équipe ferme cette porte : une fois un mot de passe d'équipe
 // défini dans la Configuration, toute l'API exige une session.

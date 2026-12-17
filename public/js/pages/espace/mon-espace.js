@@ -89,15 +89,16 @@ function _mesCtx() {
 
 // ── Droits par onglet ─────────────────────────────────────────
 // Mêmes règles que l'ancienne entrée de menu de l'écran : vue du profil
-// (sauf en mode Admin), puis pages réservées (sauf pour l'admin en
+// (sauf pour l'admin), puis pages réservées (sauf pour l'admin en
 // session). Today n'a pas de règle propre : il suit l'entrée My Space.
 function _mesCanAdmin() { return typeof AdminSession !== 'undefined' && !!AdminSession.active; }
 function _mesAdminMode() {
-  return _mesCanAdmin() && !!_mesEl('page-config')
-    && typeof getNavMode === 'function' && getNavMode() === 'admin';
+  return typeof navIsAdmin === 'function' ? navIsAdmin() : (_mesCanAdmin() && !!_mesEl('page-config'));
 }
 function _mesTabAllowed(t) {
   if (!t) return false;
+  // Un onglet d'un module inactif n'existe pas pour l'espace.
+  if (t.page && typeof pearlPageOn === 'function' && !pearlPageOn(t.page)) return false;
   if (_mesAdminMode()) return true;
   // Today se réserve comme les autres onglets (clé « mes-today »). Hors
   // réservation, il suit l'entrée My Space, comme avant.
@@ -112,11 +113,10 @@ function _mesTabAllowed(t) {
   return !allowed || allowed.has(t.page);
 }
 
-// Entrée « My Space » de la barre (appelé par applyNavMode) : visible en
-// mode Simple dès qu'un de ses écrans l'est — un profil qui voyait
-// My Tasks voit My Space. En mode Admin la barre ne montre que l'admin.
+// Entrée « My Space » de la barre (appelé par applyNavMode) : visible dès
+// qu'un de ses écrans l'est — un profil qui voyait My Tasks voit My Space.
 function mesNavVisible() {
-  return !_mesAdminMode() && MES_TABS.some(t => t.page && _mesTabAllowed(t));
+  return MES_TABS.some(t => t.page && _mesTabAllowed(t));
 }
 
 // Onglets affichés. La vue par profil est un réglage de confort, pas un

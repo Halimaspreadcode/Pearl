@@ -78,19 +78,13 @@ function renderCountryToggle() {
 }
 
 function _syncCountryDropdowns() {
-  const foDashSel = document.getElementById('fo-dash-tracker');
   const auditSel  = document.getElementById('audit-filter-tracker');
-  const obsSel    = document.getElementById('obs-filter-source');
   const scope = getActiveCountry();
   if (scope === 'ALL') {
-    if (foDashSel) { foDashSel.value = 'both'; foDashSel.style.display = 'none'; }
     if (auditSel)  { auditSel.value  = '';     auditSel.style.display  = 'none'; }
-    if (obsSel)    { obsSel.value    = '';     obsSel.style.display    = 'none'; }
     return;
   }
-  if (foDashSel) { foDashSel.value = scope.toLowerCase(); foDashSel.style.display = 'none'; }
   if (auditSel)  { auditSel.value  = scope; auditSel.style.display = 'none'; }
-  if (obsSel)    { obsSel.value    = scope; obsSel.style.display = 'none'; }
 }
 
 // Page réellement affichée. La classe .active de la barre latérale ne

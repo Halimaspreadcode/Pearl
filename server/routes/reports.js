@@ -2,7 +2,7 @@ const express     = require('express');
 const { buildWeeklyPptx } = require('../documents/weekly-pptx');
 const { buildCombinedPptx, missingExplanations } = require('../documents/weekly-combined-pptx');
 const { buildCombinedAnalysis } = require('../services/weekly-combined');
-const { readCfg, readObs, normScope } = require('../core/store');
+const { readCfg, normScope } = require('../core/store');
 const {
   isoWeekNumber, reportTZ, tzEndOfDay, tzParts, tzStartOfWeek, zonedTimeToUtc,
 } = require('../core/time');
@@ -148,7 +148,6 @@ router.get('/api/reports/monthly', (req, res) => {
     by_domain: byDomain, by_priority: byPriority, by_type: byType,
     by_status: byStatus, by_fo: byFO, weekly_breakdown: weeks,
     fo_list: cfg.fo_list||[],
-    observations_open: readObs().filter(o=>o.status==='Open'),
   });
 });
 

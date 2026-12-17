@@ -2,12 +2,9 @@
 const { useTempDataDir } = require('./helpers/data-dir');
 useTempDataDir({
   'config.json': { fo_list: ['Jeanne DUPONT'] },
-  'fo_tasks.json': [
-    { assigned_to: 'Jeanne DUPONT', title: 'Check-up', due_date: '2026-10-02', status: 'Done' },
-    { assigned_to: 'Jeanne DUPONT', title: 'Gabarit', status: 'Recurring', due_date: '2026-10-03' },
-    { assigned_to: 'Autre', title: 'Pas à elle', due_date: '2026-10-02', status: 'Open' },
-  ],
   'weekly_progress.json': [
+    { modified_by: 'Jeanne DUPONT', task: 'Check-up', due_date: '2026-10-02', status: 'Done' },
+    { modified_by: 'Autre', task: 'Pas à elle', due_date: '2026-10-02', status: 'Open' },
     { admin_task: true, modified_by: 'Jeanne DUPONT', task: 'Rapport', due_date: '2026-10-05', status: 'Planned' },
     { admin_task: true, modified_by: 'Jeanne DUPONT', task: 'Formation', due_date: '2026-10-20', status: 'Planned' },
     { admin_task: true, modified_by: 'Jeanne DUPONT', task: 'Septembre', due_date: '2026-09-20', status: 'Planned' },
@@ -44,7 +41,6 @@ test('fiche enregistrée avant la fin des tâches : Tasks suit les tâches, sauf
   const jour = new Date().toISOString().slice(0, 10);
   fs.writeFileSync(FILES.weekly_progress, JSON.stringify([
     { admin_task: true, modified_by: 'Jeanne DUPONT', task: 'Fait', due_date: jour, status: 'Done' }]));
-  fs.writeFileSync(FILES.fo_tasks, '[]');
   const v = buildPerfView('Jeanne DUPONT');
   assert.equal(v.criteres.find(c => c.id === 'tasks').valeur, 100);
   assert.equal(v.score, 87);   // (80×20 + 100×10) / 30
@@ -56,7 +52,6 @@ test('fiche enregistrée avant la fin des tâches : Tasks suit les tâches, sauf
 
 test('tâches One-to-One et ajoutées par l\'agent comptent aussi', () => {
   const fs = require('fs'); const { FILES } = require('../server/config/paths');
-  fs.writeFileSync(FILES.fo_tasks, '[]');
   fs.writeFileSync(FILES.weekly_progress, JSON.stringify([
     { modified_by: 'Jeanne DUPONT', task: 'Action O2O', week_start: '2026-10-05', status: 'Done', o2o_action: 'x' },
     { modified_by: 'Jeanne DUPONT', task: 'Perso', week_start: '2026-10-05', status: 'Done' },

@@ -11,7 +11,7 @@
           <input class="form-control" id="config-password" type="password" placeholder="Password" style="margin-bottom:10px"
             onkeydown="if(event.key==='Enter') verifyConfig()">
           <div id="config-auth-error" style="display:none;color:var(--red);font-size:12px;margin-bottom:10px">Incorrect password.</div>
-          <div class="m3-lock-note">A single unlock grants access to Configuration, Data Quality and Ops Review for 8 h.</div>
+          <div class="m3-lock-note">A single unlock grants access to Configuration for 8 h.</div>
           <div style="display:flex;gap:8px;justify-content:flex-end">
             <button class="btn btn-ghost btn-sm" onclick="window.renderPage('dashboard')">Cancel</button>
             <button class="btn btn-primary btn-sm" id="config-submit" onclick="verifyConfig()">Sign in</button>
@@ -1074,195 +1074,6 @@
       <div id="shift-approvals-list" class="ap-list"></div>
     </div>
 
-    <div class="page gm-scope" id="page-data-quality">
-
-      <!-- Login screen (shown when not unlocked) -->
-      <div id="dq-login-screen" style="display:flex;align-items:center;justify-content:center;min-height:60vh">
-        <div class="m3-lock-card">
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <span style="font-size:16px;font-weight:600">Restricted access</span>
-          </div>
-          <p style="font-size:13px;color:var(--mute);margin-bottom:20px">This page is restricted to administrators. Enter the password to continue.</p>
-          <input class="form-control" id="dq-password" type="password" placeholder="Password" style="margin-bottom:10px"
-            onkeydown="if(event.key==='Enter')verifyDQAccess()">
-          <div id="dq-auth-error" style="display:none;color:var(--red);font-size:12px;margin-bottom:10px">Incorrect password.</div>
-          <div class="m3-lock-note">A single unlock grants access to Configuration, Data Quality and Ops Review for 8 h.</div>
-          <div style="display:flex;gap:8px;justify-content:flex-end">
-            <button class="btn btn-ghost btn-sm" onclick="window.renderPage('dashboard')">Cancel</button>
-            <button class="btn btn-primary btn-sm" id="dq-submit" onclick="verifyDQAccess()">Sign in</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Content (shown after unlock) -->
-      <div id="dq-main-screen" style="display:none">
-
-        <!-- En-tête -->
-        <div class="dq-head">
-          <div>
-            <div class="page-title">Data Quality</div>
-            <div class="page-sub">Cohérence des tickets de tous les sites · accès restreint</div>
-          </div>
-          <div class="dq-head-actions">
-            <button class="dq-icon-btn" id="dq-refresh" title="Actualiser l'analyse" onclick="renderDataQuality()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-            </button>
-            <button class="dq-icon-btn" id="dq-export" title="Export anomalies to CSV" onclick="exportDataQualityCSV()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- Bandeau score + synthèse -->
-        <div id="dq-hero" class="dq-hero"></div>
-
-        <!-- Ce qu'il faut faire maintenant -->
-        <div id="dq-reco" class="dq-reco" style="display:none"></div>
-
-        <!-- Concentrations : owners / tickets cumulant -->
-        <div class="dq-panels">
-          <div id="dq-hotspots" class="dq-panel" style="display:none"></div>
-          <div id="dq-owners"   class="dq-panel" style="display:none"></div>
-        </div>
-
-        <!-- Barre de recherche + filtres à puces -->
-        <div class="dq-toolbar">
-          <div class="dq-search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input id="dq-search" class="bare-input" type="text" autocomplete="off" spellcheck="false"
-              placeholder="Search a TT#, a title, an owner, a rule…"
-              oninput="dqOnSearch()">
-            <button class="dq-search-clear" id="dq-search-clear" title="Effacer" onclick="dqClearSearch()" style="display:none">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
-          </div>
-          <div class="dq-chiprow" id="dq-chips"></div>
-        </div>
-
-        <!-- Ligne d'état : n résultats · tri · reset -->
-        <div class="dq-resultbar" id="dq-resultbar"></div>
-
-        <div id="dq-content"><div class="dq-skeleton"><div></div><div></div><div></div></div></div>
-      </div>
-
-    </div>
-
-    <div class="page gm-scope" id="page-ops-review">
-
-      <!-- Login screen -->
-      <div id="or-login-screen" style="display:flex;align-items:center;justify-content:center;min-height:60vh">
-        <div class="m3-lock-card">
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <span style="font-size:16px;font-weight:600">Restricted access</span>
-          </div>
-          <p style="font-size:13px;color:var(--mute);margin-bottom:20px">This page is restricted to managers. Enter the password to access the Ops Review dashboard.</p>
-          <input class="form-control" id="or-password" type="password" placeholder="Password"
-            style="margin-bottom:10px" onkeydown="if(event.key==='Enter')verifyOpsReview()">
-          <div id="or-auth-error" style="display:none;color:var(--red);font-size:12px;margin-bottom:10px">Incorrect password.</div>
-          <div class="m3-lock-note">A single unlock grants access to Configuration, Data Quality and Ops Review for 8 h.</div>
-          <div style="display:flex;gap:8px;justify-content:flex-end">
-            <button class="btn btn-ghost btn-sm" onclick="window.renderPage('dashboard')">Cancel</button>
-            <button class="btn btn-primary btn-sm" id="or-submit" onclick="verifyOpsReview()">Sign in</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Main content -->
-      <div id="or-main-screen" style="display:none">
-
-        <!-- En-tête -->
-        <div class="or-head">
-          <div>
-            <div class="page-title">Ops Review</div>
-            <div class="page-sub">Global view of incidents &amp; problems · restricted access</div>
-          </div>
-          <div class="or-head-actions">
-            <button class="or-icon-btn" title="Actualiser" onclick="_orLoadAndRender()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-            </button>
-            <button class="or-icon-btn" title="Exporter en Excel" onclick="exportOpsReviewXLSX()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- Bandeau de synthèse -->
-        <div id="or-hero" class="or-hero"></div>
-
-        <!-- Recherche + puces de filtre -->
-        <div class="or-toolbar">
-          <div class="or-toolbar-top">
-          <div class="or-search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input id="or-search" class="bare-input" type="text" autocomplete="off" spellcheck="false"
-              placeholder="Search an ID, a title, a domain…" oninput="orOnSearch()">
-            <button class="or-search-clear" id="or-search-clear" title="Effacer" onclick="orClearSearch()" style="display:none">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
-          </div>
-          <!-- Semaine & domaine restent des listes : trop de valeurs pour des puces -->
-          <div class="or-selectrow">
-            <select class="or-select" id="or-filter-week" onchange="renderOpsReview()">
-              <option value="">All weeks</option>
-            </select>
-            <select class="or-select" id="or-filter-domain" onchange="renderOpsReview()">
-              <option value="">All domains</option>
-            </select>
-            <!-- conservés masqués : la logique de filtrage lit encore leur .value -->
-            <select id="or-filter-affiliate" style="display:none"><option value=""></option></select>
-            <select id="or-filter-priority" style="display:none"><option value=""></option></select>
-            <select id="or-filter-status"   style="display:none"><option value=""></option></select>
-            <select id="or-filter-type"     style="display:none"><option value=""></option></select>
-          </div>
-          </div>
-          <div class="or-chiprow" id="or-chips"></div>
-        </div>
-
-        <!-- Ligne d'état -->
-        <div class="or-resultbar" id="or-resultbar"></div>
-
-        <!-- Répartitions -->
-        <div class="or-charts">
-          <div class="or-panel">
-            <div class="or-panel-title">By priority</div>
-            <div id="or-chart-priority"></div>
-          </div>
-          <div class="or-panel" id="or-panel-affiliate">
-            <div class="or-panel-title">By affiliate</div>
-            <div id="or-chart-affiliate"></div>
-          </div>
-          <div class="or-panel">
-            <div class="or-panel-title">By status</div>
-            <div id="or-chart-status"></div>
-          </div>
-        </div>
-
-        <!-- SLA & MTTR par filiale -->
-        <div id="or-sla-row" class="or-sla-row"></div>
-
-        <!-- Tableau des tickets -->
-        <div class="or-panel or-panel-flush">
-          <div class="or-table-head">
-            <span class="or-panel-title" id="or-table-title">Tickets</span>
-          </div>
-          <div class="or-tablewrap">
-            <table class="or-table" id="or-table">
-              <thead id="or-table-head"></thead>
-              <tbody id="or-table-body"></tbody>
-            </table>
-          </div>
-          <div id="or-table-empty" class="or-empty" style="display:none">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <div class="or-empty-title">No matching ticket</div>
-            <div class="or-empty-sub">Widen the search or reset the filters.</div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
     <!-- ══════════════════════════════════════════════════════════
          EXPORT — le seul endroit où l'on télécharge un fichier complet
          (onglet Exports de la page Rapports). Réunit ce qui était
@@ -1270,7 +1081,7 @@
          « Data export » de la rubrique Données, qui faisait doublon.
          Chaque bouton appelle la fonction d'export déjà utilisée par sa
          page, donc un fichier exporté d'ici est identique à celui d'avant.
-         Les boutons restés sur Data Quality, Ops Review ou un rapport
+         Les boutons restés sur un rapport
          exportent la vue affichée : ils sont à leur place là-bas.
          Vit dans le fragment admin : elle n'existe donc que pour une
          session administrateur, comme les autres écrans d'ici.
@@ -1283,7 +1094,7 @@
         </div>
       </div>
       <p class="exp-intro">Les fichiers complets, au même endroit. Les boutons d'export
-        laissés sur Data Quality, Ops Review ou un rapport exportent ce que la page affiche.</p>
+        laissés sur un rapport exportent ce que la page affiche.</p>
 
       <section class="exp-sec">
         <h2 class="exp-sec-t">Rapports</h2>
@@ -1309,11 +1120,6 @@
             <button type="button" class="exp-btn" aria-label="Télécharger Monthly Report (Excel)" onclick="runExport(this,'monthly-xlsx')">Télécharger</button>
           </div>
           <div class="exp-row">
-            <div class="exp-row-b"><div class="exp-row-t">Ops Review</div><div class="exp-row-d">Tickets affichés dans l’onglet Ops Review, filtres compris</div></div>
-            <span class="exp-fmt">Excel</span>
-            <button type="button" class="exp-btn" aria-label="Télécharger Ops Review (Excel)" onclick="runExport(this,'ops-review')">Télécharger</button>
-          </div>
-          <div class="exp-row">
             <div class="exp-row-b"><div class="exp-row-t">Statistiques</div><div class="exp-row-d">Répartition des tickets par statut, domaine et priorité</div></div>
             <span class="exp-fmt">Excel</span>
             <button type="button" class="exp-btn" aria-label="Télécharger Statistiques (Excel)" onclick="runExport(this,'stats')">Télécharger</button>
@@ -1330,11 +1136,6 @@
             <div class="exp-row-b"><div class="exp-row-t">Tous les trackers</div><div class="exp-row-d">Tous les sites dans une même feuille</div></div>
             <span class="exp-fmt">Excel</span>
             <button type="button" class="exp-btn" aria-label="Télécharger Tous les trackers (Excel)" onclick="runExport(this,'tracker-all')">Télécharger</button>
-          </div>
-          <div class="exp-row">
-            <div class="exp-row-b"><div class="exp-row-t">Observations</div><div class="exp-row-d">Toutes les observations saisies</div></div>
-            <span class="exp-fmt">Excel</span>
-            <button type="button" class="exp-btn" aria-label="Télécharger Observations (Excel)" onclick="runExport(this,'observations')">Télécharger</button>
           </div>
         </div>
       </section>
@@ -1374,12 +1175,7 @@
         <h2 class="exp-sec-t">Données brutes</h2>
         <div class="exp-list">
           <div class="exp-row">
-            <div class="exp-row-b"><div class="exp-row-t">Data Quality</div><div class="exp-row-d">Anomalies selon les filtres de la page Data Quality</div></div>
-            <span class="exp-fmt">CSV</span>
-            <button type="button" class="exp-btn" aria-label="Télécharger Data Quality (CSV)" onclick="runExport(this,'data-quality')">Télécharger</button>
-          </div>
-          <div class="exp-row">
-            <div class="exp-row-b"><div class="exp-row-t">Sauvegarde complète</div><div class="exp-row-d">Tickets de tous les sites, observations, configuration, historique</div></div>
+            <div class="exp-row-b"><div class="exp-row-t">Sauvegarde complète</div><div class="exp-row-d">Tickets de tous les sites, configuration, historique</div></div>
             <span class="exp-fmt">JSON</span>
             <button type="button" class="exp-btn" aria-label="Télécharger Sauvegarde complète (JSON)" onclick="runExport(this,'json')">Télécharger</button>
           </div>

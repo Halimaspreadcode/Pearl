@@ -124,12 +124,9 @@ function _perfAutoValues(fo) {
 }
 
 // Tâches (10 % du barème) : taux de réalisation des tâches assignées sur
-// le mois noté. Mêmes deux registres que l'activité du FO Dashboard
-// (fo-activity.js) : Daily Check-up (fo_tasks, assigned_to) et toutes les
-// tâches de son espace Tâches (weekly_progress, modified_by) : données
-// depuis Équipe › Tâches, envoyées d'un One-to-One ou ajoutées par l'agent.
-// Ne compter que les premières laissait de côté tout ce que l'agent voit
-// terminé dans son espace. Une tâche n'existe que dans l'un des deux.
+// le mois noté : toutes les tâches de son espace Tâches (weekly_progress,
+// modified_by) : données depuis Équipe › Tâches, envoyées d'un One-to-One
+// ou ajoutées par l'agent.
 //
 // Ne comptent que les tâches déjà exigibles — échéance passée ou du jour —
 // plus celles faites en avance : le 3 du mois, les occurrences des
@@ -145,18 +142,14 @@ function _taskBreakdown(fo, month) {
   const enMois = d => d >= range.from && d <= range.to;
   const compte = (d, done) => enMois(d) && (done || d <= until);
 
-  const chk = (state.foTasks || []).filter(t => t.assigned_to === fo
-    && !(!t.is_occurrence && t.status === 'Recurring')
-    && compte(day(t.due_date || t.created_at), t.status === 'Done'));
   const asg = (state.weeklyProgress || []).filter(p => p.modified_by === fo
     && compte(day(p.due_date || p.week_start || p.created_at), p.status === 'Done'));
 
-  const total = chk.length + asg.length;
+  const total = asg.length;
   // Sans tâche exigible, on ne propose rien : un zéro dirait « rien fait »
   // là où il n'y avait simplement rien à faire.
   if (!total) return null;
-  const done = chk.filter(t => t.status === 'Done').length
-             + asg.filter(p => p.status === 'Done').length;
+  const done = asg.filter(p => p.status === 'Done').length;
   return { score: Math.round(done / total * 100), done, total };
 }
 
@@ -169,9 +162,7 @@ function _taskUpcoming(fo, month) {
   const today = new Date().toISOString().slice(0, 10);
   const day = d => d ? String(d).slice(0, 10) : '';
   const futur = d => d > today && d >= range.from && d <= range.to;
-  return (state.foTasks || []).filter(t => t.assigned_to === fo && t.status !== 'Done'
-      && !(!t.is_occurrence && t.status === 'Recurring') && futur(day(t.due_date || t.created_at))).length
-    + (state.weeklyProgress || []).filter(p => p.modified_by === fo && p.status !== 'Done'
+  return (state.weeklyProgress || []).filter(p => p.modified_by === fo && p.status !== 'Done'
       && futur(day(p.due_date || p.week_start || p.created_at))).length;
 }
 

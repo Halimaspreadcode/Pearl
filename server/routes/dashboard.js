@@ -1,5 +1,5 @@
 const express     = require('express');
-const { readAudit, readCfg, readObs, readSites, readTracker } = require('../core/store');
+const { readAudit, readCfg, readSites, readTracker } = require('../core/store');
 const { allEnriched } = require('../core/enrich');
 const { requireAdmin } = require('../auth/guards');
 
@@ -109,7 +109,7 @@ router.get('/api/export', requireAdmin, (req, res) => {
   const data = {
     sites: readSites(),
     tickets: Object.fromEntries(readSites().map(s => [s.code, readTracker(s.code)])),
-    observations: readObs(), audit: readAudit(), config
+    audit: readAudit(), config
   };
   const date = new Date().toISOString().slice(0,10);
   res.setHeader('Content-Disposition', `attachment; filename="pearl-data-${date}.json"`);

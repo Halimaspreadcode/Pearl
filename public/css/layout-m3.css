@@ -101,36 +101,29 @@
 }
 .sidebar-subsection.nav-mode-off{display:none!important}
 
-/* ── Bascule Simple / Admin ── */
-.nav-mode-switch{
-  display:flex;gap:4px;margin:8px 4px 4px;padding:3px;
-  background:var(--m3-surf-2,rgba(0,0,0,.05));border-radius:var(--m3-r-full,999px);
+/* ── Utilisateur en pied de barre ── */
+.sb-user{
+  display:flex;align-items:center;gap:10px;width:100%;min-width:0;
+  padding:6px 8px;margin:0 0 6px;border:none;background:none;cursor:pointer;
+  border-radius:var(--m3-r-md,10px);font:inherit;text-align:left;color:var(--m3-on-surface,var(--dark));
+  position:relative;transition:background .15s;
 }
-.nav-mode-switch[hidden]{display:none}
-.nav-mode-btn{
-  flex:1;min-width:0;padding:6px 10px;border:none;background:none;cursor:pointer;
-  font:inherit;font-size:11.5px;font-weight:600;color:var(--m3-on-surf-var,var(--mute));
-  border-radius:var(--m3-r-full,999px);transition:background .15s,color .15s;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+.sb-user:hover{background:color-mix(in srgb,var(--m3-on-surface,#000) 6%,transparent)}
+.sb-user:focus-visible{outline:2px solid var(--m3-primary,#7E9A35);outline-offset:1px}
+.sb-user-av{
+  width:30px;height:30px;flex-shrink:0;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11.5px;font-weight:600;color:#fff;background:var(--m3-on-surf-var,#8a8a80);
 }
-.nav-mode-btn:hover{color:var(--m3-on-surface,var(--dark))}
-.nav-mode-btn.is-active{
-  background:var(--m3-surf,var(--white,#fff));color:var(--red);
-  box-shadow:0 1px 3px rgba(0,0,0,.12);
-}
-/* Cadenas quand la session admin manque : le bouton reste cliquable,
-   il mène à l'écran de connexion. */
-.nav-mode-btn.needs-auth::after{
-  content:"";display:inline-block;vertical-align:-1px;margin-left:5px;
-  width:9px;height:9px;opacity:.75;
-  background:currentColor;
-  -webkit-mask:var(--pw-lock) center/contain no-repeat;
-  mask:var(--pw-lock) center/contain no-repeat;
-}
-:root{
-  --pw-lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E");
-}
-[data-theme="dark"] .nav-mode-btn.is-active{background:rgba(255,255,255,.12);color:#fff}
+.sb-user-txt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.sb-user-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-user-sub{font-size:11.5px;color:var(--m3-on-surf-var,var(--mute));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-user-sub[hidden]{display:none}
+.sb-user-dot{position:absolute;top:6px;left:30px;width:7px;height:7px;border-radius:50%;background:#ef4444;border:1.5px solid var(--m3-surface,#fff)}
+.sb-user-dot[hidden]{display:none}
+.sb-admin-link{display:block;margin:0 8px 8px;font-size:12px;font-weight:500;color:var(--m3-on-surf-var,var(--mute));text-decoration:none}
+.sb-admin-link:hover{color:var(--m3-on-surface,var(--dark));text-decoration:underline}
+.sb-admin-link[hidden]{display:none}
 
 /* ── Titres de section ── */
 .sidebar-body{padding:4px 8px 12px}
@@ -345,8 +338,9 @@
 .app.sb-rail .sidebar-brand-name,
 .app.sb-rail .sidebar-brand-sub,
 .app.sb-rail .nav-filter-wrap,
-.app.sb-rail .nav-mode-switch,
-.app.sb-rail .sidebar-footer,
+.app.sb-rail .sb-user-txt,
+.app.sb-rail .sb-admin-link,
+.app.sb-rail .sb-powered,
 .app.sb-rail .sidebar-section-chevron,
 .app.sb-rail .nav-pin,
 .app.sb-rail .nav-pin-sep,
@@ -467,8 +461,6 @@
   .app.sb-rail .sidebar-brand-sub,
   .app.sb-rail .nav-filter,
   .app.sb-rail .nav-filter-wrap,
-  .app.sb-rail .nav-mode-switch,
-  .app.sb-rail .sidebar-footer,
   .app.sb-rail .nav-pin,
   .app.sb-rail .nav-pin-sep,
   .app.sb-rail #nav-pinned-wrap .sidebar-section span,
@@ -565,8 +557,6 @@
 /* Champs de la barre (filtre, bascule Simple / Admin) : plus légers. */
 :root[data-theme="light"] .app .sidebar .nav-filter,
 :root[data-theme="light"] .app .sidebar .nav-filter-wrap input,
-:root[data-theme="light"] .app .sidebar .nav-mode-switch{background:rgba(38,37,31,.045)!important;border-color:transparent!important}
-:root[data-theme="light"] .app .sidebar .nav-mode-btn.is-active{background:#FFFFFF;box-shadow:0 1px 2px rgba(38,37,31,.08)}
 /* Recherche de la barre du haut : même légèreté. */
 :root[data-theme="light"] #global-search-trigger{background:rgba(38,37,31,.045)!important;border-color:transparent!important}
 /* Boutons à contour de la barre du haut (pays, thème) : contour plus fin. */
@@ -709,3 +699,13 @@ body.cmd-open .cmd-panel{display:block}
 /* Boîte à idées dans l'application : le tableau occupe la zone de contenu. */
 .main:has(#page-ideas.active){background:transparent!important}
 #page-ideas iframe{display:block;width:100%;height:calc(100vh - 68px - 68px);border:0;background:transparent;margin-top:8px}
+
+/* Rail : seul l'avatar reste, centré. */
+.app.sb-rail .sb-user{justify-content:center;padding:6px 0}
+.app.sb-rail .sb-user-dot{left:auto;right:calc(50% - 17px)}
+@media(max-width:768px){
+  .app.sb-rail .sb-user-txt,.app.sb-rail .sb-powered{display:flex}
+  .app.sb-rail .sb-admin-link:not([hidden]){display:block}
+  .app.sb-rail .sb-user{justify-content:flex-start;padding:6px 8px}
+  .app.sb-rail .sb-user-dot{left:30px;right:auto}
+}

@@ -1,0 +1,47 @@
+/* ══════════════════════════════════════════════════════════════
+   Styles partagés repris des feuilles des pages legacy supprimées
+   (FO Dashboard, Observations, Ops Review, Data Quality, Daily
+   Check-up) : seules les règles qui visent des écrans encore en place
+   (planning, quiz, rapports, audit, configuration, objectifs, verrou
+   admin) sont gardées.
+   ══════════════════════════════════════════════════════════════ */
+/* ── issu de fo-dashboard.css ── */
+.config-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;align-items:start }
+.config-grid .config-card { margin-bottom:0 }
+
+/* ── issu de observations.css ── */
+#page-shift-planning .table-wrap { border-radius:var(--m3-r-lg);overflow:hidden; }
+#page-shift-planning td, #page-shift-planning th { border-color:var(--m3-outline-var) }
+#page-shift-planning .filter-select { height:36px }
+
+/* ── issu de ops-review.css ── */
+#page-quiz .form-control, #page-quiz .table-wrap { border-radius:var(--m3-r-lg) }
+#page-daily-report .rpt-bar, #page-weekly-report .rpt-bar, #page-monthly-report .rpt-bar { border-radius:var(--m3-r-lg) }
+#page-daily-report .rpt-side-panel-title, #page-weekly-report .rpt-side-panel-title, #page-monthly-report .rpt-side-panel-title { font-size:13px;font-weight:500;color:var(--m3-on-surface); }
+#page-daily-report .table-wrap, #page-weekly-report .table-wrap, #page-monthly-report .table-wrap, #page-weekly-progress .table-wrap { border-radius:var(--m3-r-lg) }
+#page-audit .table-wrap { border-radius:var(--m3-r-lg) }
+#page-audit .filter-select { height:36px }
+.or-kpi { background:var(--m3-surf-1);border:none; border-radius:var(--m3-r-lg);padding:18px 20px; }
+[data-theme="dark"] .or-kpi { background:var(--m3-surf-2) }
+.or-search { position:relative;display:flex;align-items:center; height:38px;border-radius:var(--m3-r-full); background:var(--m3-surf-2);padding:0 6px 0 14px; transition:background .2s var(--m3-ease),box-shadow .2s var(--m3-ease); }
+.or-search:focus-within { background:var(--m3-surface); box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 1px var(--m3-primary); }
+.or-search > svg { width:16px;height:16px;color:var(--m3-on-surf-var);flex-shrink:0 }
+.or-search input { flex:1;min-width:0;width:100%;height:100%; border:none!important;outline:none;background:transparent!important; border-radius:0!important;box-shadow:none!important; padding:0 9px;font-size:13px;font-family:inherit;color:var(--m3-on-surface); }
+.or-search input::placeholder { color:var(--m3-on-surf-var) }
+.or-pill { display:inline-block;font-size:11px;font-weight:500; padding:2px 9px;border-radius:var(--m3-r-full);white-space:nowrap; }
+.m3-lock-note { font-size:12px;color:var(--m3-on-surf-var); background:var(--m3-surf-3);border-radius:var(--m3-r-md); padding:10px 12px;margin-bottom:14px;line-height:1.5; }
+
+/* ── issu de data-quality.css ── */
+#page-config .config-card { border-radius:var(--m3-r-xl); border:1px solid var(--m3-outline-var); background:var(--m3-surf-1);box-shadow:none;padding:20px 22px; }
+[data-theme="dark"] #page-config .config-card { border-color:transparent }
+#page-config .config-card h3 { font-size:14px;font-weight:500;letter-spacing:0;text-transform:none; color:var(--m3-on-surface); border-bottom:1px solid var(--m3-outline-var); padding-bottom:12px;margin-bottom:16px; }
+#page-config .config-export-desc { font-size:13.5px;color:var(--m3-on-surface) }
+#page-config .config-export-desc small { color:var(--m3-on-surf-var) }
+.m3-lock-card { background:var(--m3-surf-2);border:none; border-radius:var(--m3-r-xl); padding:32px 30px;max-width:400px;width:100%; box-shadow:none;color:var(--m3-on-surface); }
+.m3-lock-card p { color:var(--m3-on-surf-var)!important }
+.m3-lock-card .form-control { border-radius:var(--m3-r-sm)!important; background:var(--m3-surface)!important; }
+::-webkit-scrollbar { width:4px;height:4px }
+::-webkit-scrollbar-track { background:transparent }
+::-webkit-scrollbar-thumb { background:var(--line);border-radius:4px }
+::-webkit-scrollbar-thumb:hover { background:var(--mute) }
+

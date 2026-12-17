@@ -172,12 +172,14 @@ Suivi des objectifs, One-to-One, Assigner des tâches et Agenda Training
 propres ; `team-hub.js` déplace leur conteneur dans l'onglet ouvert. Leurs
 anciens noms de page (`EQ_LEGACY_PAGES`) restent valides et redirigent
 vers l'onglet correspondant : liens, épingles et favoris continuent de
-marcher. Daily Check-up (`fo-tasks`) n'a plus d'entrée de menu mais reste
-le seul écran des tâches `/api/fo-tasks`, que les rappels ouvrent encore.
+marcher. Les pages de l'ancienne version (Observations, FO Dashboard,
+Handover Board, Daily Check-up, Data Quality, Ops Review) ont été
+supprimées ; leurs anciens noms ouvrent le tableau de bord
+(`REMOVED_PAGES`, `page-dispatch.js`).
 
 **Page Rapports** (`js/pages/reports/reports-hub.js`, `css/pages/rapports.css`).
 Une seule entrée de menu, en onglets : Daily · Weekly · Monthly (tout le
-monde) · Ops Review · Diffusion · Exports (session admin). Comme la page
+monde) · Diffusion · Exports (session admin). Comme la page
 Équipe, rien n'est réécrit : l'onglet déplace le conteneur existant
 (`#page-daily-report`, `#page-mailing`, `#page-export`…) dans `#rp-mount`
 et appelle son rendu. Les anciens noms (`daily-report`, `mailing`,
@@ -187,8 +189,7 @@ dernier onglet mémorisé. Vues par profil et pages réservées gardent les
 anciennes clés : un onglet suit la règle de son ancienne entrée, et
 l'entrée Rapports s'affiche dès qu'un onglet est permis (`rpNavVisible`,
 appelée par `applyNavMode`). Onglet Exports = le seul endroit des fichiers
-complets ; les boutons laissés sur Data Quality, Ops Review ou un rapport
-exportent la vue affichée. Audit Trail reste à part (traçabilité admin).
+complets ; les boutons laissés sur un rapport exportent la vue affichée. Audit Trail reste à part (traçabilité admin).
 
 **My Space** (`js/pages/espace/`, `css/pages/mon-espace.css`, page
 `mon-espace`) : l'espace personnel de l'agent FO, entrée de menu juste
@@ -261,7 +262,7 @@ node --test tests/sla.test.js     # un seul fichier
 | `time.test.js` | `tzParts`, début/fin de jour et de semaine (Abidjan, Paris au changement d'heure), semaine ISO, `workedMs` drill vs live |
 | `absences.test.js` | `computeAbsenceSummary` : jours ouvrés (week-ends, fériés du pays), taux planifié/subi, soldes, taux de préavis, conflits avec le planning |
 | `mail.test.js` | `mailSubject` (jetons, semaine ISO, fuseau, retours à la ligne), `prochainEnvoi`, `planifDue` |
-| `weekly-quiet.test.js` | `quietWeek` : semaine calme, sélection des observations (max 3), `visibility_risk` |
+| `weekly-quiet.test.js` | `quietWeek` : semaine calme, constats mesurés |
 | `suggest.test.js` | suggestions : classement TF-IDF, seuils de confiance/support, filtrage par les listes configurées, règle sévérité ← priorité, doublons, cache de l'index, < 50 ms sur 500 tickets |
 | `service.test.js` | `scripts/service.js` : unité systemd et plist launchd générées (chemins, utilisateur, relance, échappement XML) |
 | `auto-update.test.js` | mise à jour sur de vrais dépôts git temporaires : données de la VM gardées, retour arrière sur une version qui plante, version écartée non retentée, refus si code modifié ou historique divergent |

@@ -53,17 +53,10 @@ function saveWeeklyForm() {
   }
   saveReportDraft('weekly', weeklyAnchorDate);
 }
-function seedWeeklyHighlightsFromObs(observations) {
-  // Always seed from observations (overwrites empty and existing rows)
-  const rows = Math.max(weeklyForm.highlights.length, observations.length, 1);
-  weeklyForm.highlights = Array(rows).fill(null).map((_, i) => {
-    const o = observations[i];
-    if (o) {
-      const text = o.author ? `[${o.author}] ${o.observation || ''}` : (o.observation || '');
-      return { source: o.source || '', observation: text, priority: o.priority || '', status: o.status || 'Open' };
-    }
-    return weeklyForm.highlights[i] || { source: '', observation: '', priority: '', status: '' };
-  });
+// Observations du rapport : au moins une ligne à remplir, les lignes
+// vides en trop retirées.
+function ensureWeeklyHighlights() {
+  if (!weeklyForm.highlights.length) weeklyForm.highlights = [{ source: '', observation: '', priority: '', status: '' }];
   weeklyForm.highlights = trimEmptyRows(weeklyForm.highlights, RPT_EMPTY_ROW.highlights);
 }
 function collectWeeklyForm() {
@@ -145,7 +138,7 @@ async function renderPage_weekly() {
   // rien à l'écran.
   const rptCountry = typeof getActiveCountry === 'function' ? getActiveCountry() : 'ALL';
   const data = await fetch(`${API}/api/reports/weekly?date=${weeklyAnchorDate}&country=${rptCountry}`).then(r => r.json());
-  seedWeeklyHighlightsFromObs(data.observations_open || []);
+  ensureWeeklyHighlights();
   weeklyForm.risks = seedRisksFromTickets(weeklyForm.risks);
   lastWeeklyReport = data;
 

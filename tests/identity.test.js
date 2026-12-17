@@ -7,7 +7,7 @@ const dir = useTempDataDir({
   'config.json': { fo_list: ['Awa', 'Jeanne DUPONT'], fo_access_codes: {
     Awa: { hash: bcrypt.hashSync('CODEAWA2', 4), employee_id: 'a00000001' },
     'Jeanne DUPONT': { hash: bcrypt.hashSync('CODEYAR2', 4), employee_id: 'a00000002' } } },
-  'sn.json': [{ id: 'T1', modified_by: 'x' }], 'ci.json': [], 'observations.json': [], 'audit.json': [],
+  'sn.json': [{ id: 'T1', modified_by: 'x' }], 'ci.json': [], 'audit.json': [],
   'weekly_progress.json': [{ id: 'w1', modified_by: 'Jeanne DUPONT', task: 'Sa tâche', status: 'Planned' }],
   'quiz_results.json': [],
 });

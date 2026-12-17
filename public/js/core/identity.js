@@ -184,7 +184,7 @@ function _identityRole(name) {
   const cfg  = state.config || {};
   if ((cfg.fo_list || []).includes(name))
     return { key: 'FO', cls: 'fo', label: 'Front Office',
-             note: 'Your tickets and score appear in the FO Dashboard.',
+             note: 'Your tickets and score appear in My Space.',
              ico: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' };
   if ((state.boList || []).some(b => b.name === name))
     return { key: 'BO', cls: 'bo', label: 'Back Office',
@@ -383,19 +383,44 @@ function requireUser(action) {
   return false;
 }
 
+// Pied de la barre latérale : qui est connecté, et à quel titre. Le
+// compte de l'organisation (PearlOrg.account) prime : son rôle est celui
+// qui ouvre ou non l'administration.
+const _SB_ROLE_LABEL = { owner: 'Propriétaire', admin: 'Administrateur', manager: 'Manager', agent: 'Membre', observer: 'Lecture seule' };
 function updateUserPill() {
-  if (!currentUser) return;
-  const av = document.getElementById('user-avatar-top');
-  av.textContent = currentUser.initials;
-  av.style.background = currentUser.color;
-  document.getElementById('user-name-top').textContent = currentUser.name.split(' ')[0];
+  const org = window.PearlOrg || {};
+  const acct = org.account || null;
+  const name = (currentUser && currentUser.name) || (acct && (acct.person_name || String(acct.email || '').split('@')[0])) || '';
+  const tr = s => (window.pearTr ? window.pearTr(s) : s);
+  const nameEl = document.getElementById('sb-user-name');
+  const subEl = document.getElementById('sb-user-sub');
+  const av = document.getElementById('sb-avatar');
   const dot = document.getElementById('user-pill-dot');
-  if (dot) dot.style.display = 'none';
-  // sidebar footer
-  const sbName = document.getElementById('sb-user-name');
-  if (sbName) sbName.textContent = currentUser.name.split(' ')[0];
-  const sbAv = document.getElementById('sb-avatar');
-  if (sbAv) { sbAv.textContent = currentUser.initials; sbAv.style.background = currentUser.color; }
+  const btn = document.getElementById('sb-user');
+  if (nameEl) nameEl.textContent = name || tr('Set profile');
+  if (subEl) {
+    const role = tr(acct ? (_SB_ROLE_LABEL[acct.role] || acct.role || '') : (currentUser && currentUser.role) || '');
+    const sub = [role, acct && acct.email].filter(Boolean).join(' · ');
+    subEl.textContent = sub;
+    subEl.hidden = !sub;
+  }
+  if (av) {
+    av.textContent = name ? (currentUser && currentUser.initials)
+      || name.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() : '?';
+    av.style.background = (currentUser && currentUser.color) || '';
+  }
+  // Pastille rouge : aucun profil choisi, le clic sert à s'identifier.
+  if (dot) dot.hidden = !!name;
+  if (btn) btn.title = name ? `${name}${acct && acct.email ? ' · ' + acct.email : ''}` : tr('Set your profile');
+
+  // Lien de connexion administrateur : pour qui y a droit sans session
+  // ouverte (installations sans comptes, ou session expirée).
+  const link = document.getElementById('sb-admin-link');
+  if (link) {
+    const canAdmin = typeof AdminSession !== 'undefined' && AdminSession.active;
+    const roleAdmin = !!(acct && ['owner', 'admin', 'manager'].includes(acct.role));
+    link.hidden = canAdmin || !(roleAdmin || (org.pret && !org.accounts));
+  }
 }
 
 // pre-fill "modified_by" when opening ticket modal

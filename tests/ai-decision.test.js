@@ -17,7 +17,7 @@ useTempDataDir({
     // Semaine précédente : 1 ouvert, clos dans les temps.
     { id: 's4', type: 'Incident', priority: 'P3', domain: 'IP', occur_time: il(10), open_date: il(10), status: 'Closed', close_date: il(9.9), fo_owner: 'Moussa Diop' },
   ],
-  'ci.json': [], 'observations.json': [], 'audit.json': [], 'weekly_progress.json': [], 'fo_tasks.json': [],
+  'ci.json': [], 'audit.json': [], 'weekly_progress.json': [],
   'shifts_plan.json': [
     { fo_name: 'Awa Ndiaye', date: jour(1), shift_id: 'morning', shift_name: 'Matin', site_name: 'Dakar', is_rest: false },
     { fo_name: 'Moussa Diop', date: jour(1), shift_id: 'morning', shift_name: 'Matin', site_name: 'Dakar', is_rest: false },

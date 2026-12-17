@@ -9,13 +9,11 @@ const DATA_DIR   = process.env.DATA_DIR
 const NAMES = {
   sn:              'sn.json',
   ci:              'ci.json',
-  observations:    'observations.json',
   audit:           'audit.json',
   config:          'config.json',
   bo:              'bo_list.json',
   legacy:          'tickets.json',
   shifts_plan:     'shifts_plan.json',
-  fo_tasks:        'fo_tasks.json',
   holidays:        'holidays.json',
   shift_requests:  'shift_requests.json',
   quizzes:         'quizzes.json',

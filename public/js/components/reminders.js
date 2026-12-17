@@ -68,14 +68,6 @@ const NF_RULES = [
     freq: 'During the shift only',                      tone: 'info', def: true },
   { id: 'qz-week',   cat: 'Formation',     label: 'Weekly quiz not taken',
     freq: 'Once a week, if no quiz',              tone: 'due',  def: true },
-  { id: 'tk-late',   cat: 'Daily Check-up', label: 'Tasks past their due date',
-    freq: 'Continuously until resolved',                    tone: 'late', def: true },
-  { id: 'tk-today',  cat: 'Daily Check-up', label: 'Tasks due today',
-    freq: 'On the due date',                            tone: 'due',  def: true },
-  { id: 'tk-blocked', cat: 'Daily Check-up', label: 'Blocked tasks',
-    freq: 'Continuously while the status is Blocked',        tone: 'due',  def: true },
-  { id: 'ho-end',    cat: 'Handover',      label: 'Handover preparation',
-    freq: 'The last 30 minutes of the shift',                tone: 'due',  def: true },
 ];
 
 const NF_RULE_BY_ID = Object.fromEntries(NF_RULES.map(r => [r.id, r]));
@@ -302,52 +294,6 @@ const NF = {
           tag: 'Formation',
         });
       }
-    }
-
-    // 4 ── Tâches assignées (Daily Check-up).
-    // Les occurrences récurrentes sont les vraies unités de travail ;
-    // le gabarit parent (« Recurring ») n'est jamais à cocher.
-    const myTasks = (state.foTasks || []).filter(t =>
-      t.assigned_to === me && !(!t.is_occurrence && t.status === 'Recurring'));
-    const lateTasks = myTasks.filter(t =>
-      t.status !== 'Done' && t.due_date && t.due_date < today);
-    const dueToday = myTasks.filter(t =>
-      t.status !== 'Done' && t.due_date === today);
-    const blocked = myTasks.filter(t => t.status === 'Blocked');
-
-    if (lateTasks.length) {
-      items.push({
-        id: 'tk-late', tone: 'late', icon: 'task', page: 'fo-tasks',
-        title: `${lateTasks.length} tâche${lateTasks.length > 1 ? 's' : ''} en retard`,
-        desc: `Past due: ${lateTasks.slice(0, 2).map(t => t.title || t.task || 'untitled').join(', ')}${lateTasks.length > 2 ? '…' : ''}`,
-        tag: 'Daily Check-up',
-      });
-    }
-    if (dueToday.length) {
-      items.push({
-        id: 'tk-today', tone: 'due', icon: 'task', page: 'fo-tasks',
-        title: `${dueToday.length} task${dueToday.length > 1 ? 's' : ''} due today`,
-        desc: 'Tick them once done so tracking stays accurate.',
-        tag: 'Daily Check-up',
-      });
-    }
-    if (blocked.length) {
-      items.push({
-        id: 'tk-blocked', tone: 'due', icon: 'task', page: 'fo-tasks',
-        title: `${blocked.length} task${blocked.length > 1 ? 's' : ''} blocked`,
-        desc: 'A blocker that is not reported stays blocked. Raise it with your manager.',
-        tag: 'Daily Check-up',
-      });
-    }
-
-    // 5 ── Fin de shift : le handover se prépare avant de partir.
-    if (shift?.active && shift.shift && (shift.end - shift.cur) <= 30 && (shift.end - shift.cur) > 0) {
-      items.push({
-        id: 'ho-end', tone: 'due', icon: 'handover', page: 'fo-handover',
-        title: `Shift ends in ${shift.end - shift.cur} min`,
-        desc: 'Prepare your handover: tickets updated, open points, instructions for the next team.',
-        tag: 'Handover',
-      });
     }
 
     // Trois filtres, dans cet ordre : règle désactivée par l'admin

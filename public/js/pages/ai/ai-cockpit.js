@@ -198,9 +198,7 @@ const AIC_ACTIONS = {
   'p12-open':      { t: 'P1 / P2 ouverts', cta: 'Voir', go: () => `renderPage('${_aicTracker()}')` },
   'old-open':      { t: 'Tickets ouverts depuis plus de 30 jours', cta: 'Trier', go: () => `renderPage('${_aicTracker()}')` },
   'backlog-up':    { t: 'Backlog en hausse', cta: 'Rapport', go: () => `renderPage('rapports')` },
-  'outage':        { t: 'Panne de plateforme en cours', cta: 'Voir', go: () => `renderPage('observations')` },
-  'obs-open':      { t: 'Observations ouvertes', cta: 'Voir', go: () => `renderPage('observations')` },
-  'no-close-date': { t: 'Tickets fermés sans date de clôture', cta: 'Corriger', go: () => `renderPage('data-quality')` },
+  'no-close-date': { t: 'Tickets fermés sans date de clôture', cta: 'Corriger', go: () => `renderPage('${_aicTracker()}')` },
   'perf-update':   { t: 'Nouvelles mesures de performance à reporter', cta: 'Tout reporter', go: () => `aicPerfMaj()` },
   'score':         { t: 'Notes du mois à saisir', cta: 'Noter', go: g => `eqOpenAgent(${_aicQ(g.agents[0].fo)}, 'perf')` },
   'obj-review':    { t: 'Objectifs à approuver', cta: 'Approuver', go: () => `eqOpen({ tab: 'objectifs', sub: 'approbations' })` },
@@ -278,7 +276,7 @@ function _aicToday() {
   const r = AIC.ops.resume || {};
   const row = (v, l, alerte) => `<button class="b3-kv${v && alerte ? ' is-alert' : ''}" onclick="renderPage('${_aicTracker()}')"><span>${l}</span><b>${v ?? '—'}</b></button>`;
   return `<section class="b3-card"><header class="b3-card-h"><h2>Opérations</h2><button class="b3-link" onclick="renderPage('${_aicTracker()}')">Tickets ↗</button></header>
-    <div class="b3-kvs">${row(r.ouverts, 'Tickets ouverts')}${row(r.breach, 'En rupture de SLA', true)}${row(r.near, 'Proches de la rupture', true)}${row(r.p12, 'P1 / P2 ouverts', true)}${row(r.pannes, 'Pannes en cours', true)}</div></section>`;
+    <div class="b3-kvs">${row(r.ouverts, 'Tickets ouverts')}${row(r.breach, 'En rupture de SLA', true)}${row(r.near, 'Proches de la rupture', true)}${row(r.p12, 'P1 / P2 ouverts', true)}</div></section>`;
 }
 
 // Équipe du jour : qui est en poste, qui est absent, ce qui attend côté absences.

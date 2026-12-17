@@ -1,6 +1,6 @@
 // ── STATE ────────────────────────────────────────────────────
 const API = '';
-let state = { sites: [], tickets: {}, observations: [], config: {}, dashboard: {}, boList: [], shiftsPlan: [], foTasks: [], rotaConfig: { sites: [] }, holidays: [], shiftRequests: [], weeklyProgress: [] };
+let state = { sites: [], tickets: {}, config: {}, dashboard: {}, boList: [], shiftsPlan: [], rotaConfig: { sites: [] }, holidays: [], shiftRequests: [], weeklyProgress: [] };
 // Clé du tracker affiché : code du site en minuscules (« lyo »).
 let currentTracker = '';
 let editingId = null;

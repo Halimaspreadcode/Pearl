@@ -1,4 +1,4 @@
-const { readCfg, readWeeklyProgress, readShiftsPlan, readObs } = require('../core/store');
+const { readCfg, readWeeklyProgress, readShiftsPlan } = require('../core/store');
 
 // ══════════════════════════════════════════════════════════════
 // RAPPORT D'AIDE À LA DÉCISION
@@ -128,8 +128,6 @@ function donneesDecision({ periode = 'semaine', perimetre = 'ALL' } = {}) {
   const equipe = bilanEquipe();
   const cov = couverture(ps);
   const ops = signauxOps();
-  let pannes = 0;
-  try { const { isOutage } = require('./weekly-combined'); pannes = readObs().filter(o => o.status === 'Open' && isOutage(o)).length; } catch {}
   const tachesAdmin = (readWeeklyProgress() || []).filter(t => t && t.admin_task);
 
   const qualite = {
@@ -147,7 +145,7 @@ function donneesDecision({ periode = 'semaine', perimetre = 'ALL' } = {}) {
     ruptures_sla: { valeur: cur.ruptures, avant: prev.ruptures },
     p1_p2_ouverts: { valeur: cur.p1_p2, avant: prev.p1_p2 },
     resolution_mediane_h: { valeur: cur.resolution_mediane_h, avant: prev.resolution_mediane_h },
-    maintenant: { ouverts: ouvertsMaintenant.length, en_rupture: ops.resume.breach, proches_rupture: ops.resume.near, pannes_en_cours: pannes },
+    maintenant: { ouverts: ouvertsMaintenant.length, en_rupture: ops.resume.breach, proches_rupture: ops.resume.near },
   };
 
   const donnees = {
