@@ -16,7 +16,7 @@
 const MODULES = [
   { id: 'core', label: 'Socle', always: true,
     desc: 'Tableau de bord, paramètres, équipe, accès, annonces.',
-    pages: ['dashboard', 'config', 'equipe', 'cfg-annonces', 'audit', 'mon-espace', 'mes-today'],
+    pages: ['dashboard', 'config', 'equipe', 'cfg-annonces', 'audit'],
     api: ['home', 'status', 'version', 'config', 'team', 'fo-access', 'user-prefs', 'presence', 'audit', 'announcements',
       'bo', 'dashboard', 'export', 'platform', 'parties', 'fo', 'holidays', 'sites'] },
   { id: 'tickets', label: 'Tickets et délais', depends: ['core'],
@@ -33,7 +33,7 @@ const MODULES = [
     api: ['absences'] },
   { id: 'objectives', label: 'Objectifs & performance', depends: ['core'],
     desc: 'Objectifs, entretiens individuels, évaluations, performance de chacun.',
-    pages: ['my-perf', 'cfg-objectifs', 'objectifs', 'perf'],
+    pages: ['my-perf', 'cfg-objectifs', 'objectifs', 'perf', 'weekly-progress'],
     api: ['objectives', 'my-objectives', 'objective-sessions', 'objective-smart-check', 'my-perf', 'weekly-progress'] },
   { id: 'academy', label: 'Formation & quiz', depends: ['core'],
     desc: 'Parcours de quiz par niveau, formations, agenda de formation.',

@@ -145,6 +145,11 @@ test('plateforme : inscription en libre-service puis transfert de session', asyn
   assert.equal(h.status, 302);
   const me = await (await fetch(`${base}/api/platform/me`, { headers: T('initech-ops', { cookie: cookiesOf(h) }) })).json();
   assert.equal(me.account.role, 'owner');
+  // Sans proposition de l'assistant : socle seul, les modules s'activent ensuite.
+  assert.deepEqual(me.modules, ['core']);
+  assert.ok(me.pages.includes('dashboard') && !me.pages.includes('site') && !me.pages.includes('shift-planning'));
+  const tk = await fetch(`${base}/api/tickets`, { headers: T('initech-ops', { cookie: cookiesOf(h) }) });
+  assert.equal(tk.status, 404);
   // Le jeton de transfert ne vaut que pour son organisation.
   const h2 = await fetch(`${base}/auth/handoff?t=${encodeURIComponent(t)}`, { headers: { 'X-Pearl-Tenant': 'acme' }, redirect: 'manual' });
   assert.ok(!cookiesOf(h2).includes('pearl_account'));

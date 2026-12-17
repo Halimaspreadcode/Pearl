@@ -141,9 +141,11 @@ platform.post('/api/platform/signup', authLimiter, wrap(async (req, res) => {
   // Proposition de l'assistant : la copie du serveur fait foi.
   const rec = await assistant.takeProposal(b.proposal_id);
   // Le client a pu cocher / décocher des modules proposés : validés côté serveur.
+  // Sans proposition, l'espace démarre sur le socle seul : les modules
+  // s'activent ensuite dans Organisation.
   const prop = rec && rec.proposal && assistant.withModules(rec.proposal, b.modules);
   const r = await provisionTenant({
-    name: b.org_name, slug: b.slug, pack: (prop && prop.pack) || b.pack, sites: b.sites, modules: (prop && prop.modules) || b.modules,
+    name: b.org_name, slug: b.slug, pack: (prop && prop.pack) || b.pack, sites: b.sites, modules: (prop && prop.modules) || b.modules || ['core'],
     domains: prop ? prop.domains : undefined, home: prop ? assistant.homeFrom(prop) : undefined,
     branding: { primary: b.primary, logo: b.logo, tagline: b.tagline },
     owner: { email: b.email, password: b.password, name: b.full_name },

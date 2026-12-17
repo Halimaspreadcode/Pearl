@@ -72,7 +72,7 @@
       <section class="ob-step" data-step="2">
         <span class="ob-k">Votre métier</span>
         <h1 class="ob-q">Que fait votre équipe ?</h1>
-        <p class="ob-h">On prépare les catégories, les délais et les modules. Tout reste modifiable.</p>
+        <p class="ob-h">On prépare les catégories et les délais. Les modules s’activent ensuite dans Organisation.</p>
         <div class="ob-packs" id="packs"></div>
         <div class="ob-actions"><button class="ob-back" type="button" data-back>Retour</button></div>
       </section>
@@ -181,7 +181,7 @@ function preview() {
   $('pv-sites').innerHTML = S.sites.slice(0, 3).map(s => `<span><b></b>${esc(s.code)}</span>`).join('') + (S.sites.length > 3 ? `<span>+${S.sites.length - 3}</span>` : '');
   const p = S.packs.find(x => x.id === S.pack);
   $('pv-pack').textContent = p ? `Modules · ${p.label}` : 'Modules';
-  const mods = S.prop ? S.prop.modules : (p ? p.modules : ['core', 'tickets', 'planning', 'reporting']);
+  const mods = S.prop ? S.prop.modules : ['core'];
   $('pv-mods').innerHTML = mods.map(m => `<span>${esc(MOD_LABEL[m] || m)}</span>`).join('');
   if (S.prop && S.prop.metrics.length) {
     const k = S.prop.metrics.slice(0, 2).map(m => `<div class="pv-kpi"><small>${esc(m.label)}</small><strong>—</strong></div>`).join('');

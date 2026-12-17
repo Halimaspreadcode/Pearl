@@ -97,6 +97,8 @@ function _mesAdminMode() {
 }
 function _mesTabAllowed(t) {
   if (!t) return false;
+  // Un onglet d'un module inactif n'existe pas pour l'espace.
+  if (t.page && typeof pearlPageOn === 'function' && !pearlPageOn(t.page)) return false;
   if (_mesAdminMode()) return true;
   // Today se réserve comme les autres onglets (clé « mes-today »). Hors
   // réservation, il suit l'entrée My Space, comme avant.
