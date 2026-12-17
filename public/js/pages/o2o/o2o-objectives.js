@@ -509,6 +509,28 @@ async function _o2oSyncFromTask(item) {
 }
 
 async function saveSlaHours() {
+  const style = (typeof _slaStyleDraft !== 'undefined' && _slaStyleDraft) || (typeof slaStyleOf === 'function' ? slaStyleOf() : 'priority');
+  if (style === 'single') {
+    const inp = document.getElementById('sla-single-hours');
+    const val = parseInt(inp && inp.value, 10);
+    if (!val || val <= 0) { toast('Indiquez un délai en heures', 'error'); return; }
+    const seg = document.querySelector('#config-sla-single [data-sla-mode-key]');
+    const mode = (seg && seg.getAttribute('data-sla-mode-val')) || 'calendar';
+    // Le même délai sur chaque couple type × priorité connu ; sans barème,
+    // sur les priorités de chaque type de demande configuré.
+    const keys = Object.keys(state.config.sla_hours || {});
+    const prios = (state.config.ticket_priorities && state.config.ticket_priorities.length) ? state.config.ticket_priorities : ['P1', 'P2', 'P3', 'P4'];
+    const all = keys.length ? keys : prios.map(p => `Demande ${p}`);
+    const sla_hours = {};
+    all.forEach(k => { sla_hours[k] = { hours: val, mode }; });
+    const cfg = { ...state.config, sla_hours, sla_style: 'single' };
+    const res = await fetch(`${API}/api/config`, { method:'PUT', headers: AdminSession.headers({'Content-Type':'application/json'}), credentials:'same-origin', body: JSON.stringify(cfg) });
+    if (!res.ok) { toast('Server error', 'error'); return; }
+    _slaStyleDraft = null;
+    await loadConfig(); renderConfig();
+    toast('SLA updated', 'success');
+    return;
+  }
   const inputs = document.querySelectorAll('#config-sla [data-sla-key]');
   if (!inputs.length) { toast('Error: SLA inputs not found', 'error'); return; }
   const sla_hours = {};
@@ -527,7 +549,8 @@ async function saveSlaHours() {
     }
   });
   if (!Object.keys(sla_hours).length) { toast('No valid SLA values', 'error'); return; }
-  const cfg = { ...state.config, sla_hours };
+  const cfg = { ...state.config, sla_hours, sla_style: 'priority' };
+  if (typeof _slaStyleDraft !== 'undefined') _slaStyleDraft = null;
   const res = await fetch(`${API}/api/config`, { method:'PUT', headers: AdminSession.headers({'Content-Type':'application/json'}), credentials:'same-origin', body: JSON.stringify(cfg) });
   if (!res.ok) { toast('Server error', 'error'); return; }
   await loadConfig(); renderConfig();

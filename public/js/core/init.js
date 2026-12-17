@@ -35,6 +35,11 @@ async function init() {
     MesUI.pending = { tab: MES_LEGACY_PAGES[lastPage] };
     lastPage = 'mon-espace';
   }
+  // Lien direct vers une rubrique des réglages (#configuration/<rubrique>) :
+  // on ouvre la Configuration, qui mène à la rubrique une fois déverrouillée.
+  const cfgHash = /^#configuration(?:\/([\w-]+))?$/.exec(location.hash);
+  if (cfgHash) { lastPage = 'config'; if (window.PearSettings) PearSettings.pending = cfgHash[1] || null; }
+  else if (lastPage === 'config' || /^cfg-/.test(lastPage)) { if (window.PearSettings && /^cfg-/.test(lastPage)) PearSettings.pending = lastPage; if (/^cfg-/.test(lastPage)) lastPage = 'config'; }
   if (!document.getElementById(`page-${lastPage}`) && lastPage !== 'equipe') lastPage = 'dashboard';
   const navItem = document.querySelector(`.nav-item[data-page="${lastPage}"]`);
   if (navItem) {

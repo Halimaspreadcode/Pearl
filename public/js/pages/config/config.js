@@ -180,6 +180,7 @@ function renderConfig() {
     return _slaRow(k, '', hours, mode, k);
   }).join('');
   syncWorkModeRadios();
+  renderSlaStyle();
 
   // BO list
   renderBOList();
@@ -492,3 +493,61 @@ function syncWorkModeRadios() {
   updateSLAModeHint();
 }
 
+
+
+// ── Niveau de suivi des délais ────────────────────────────────
+// « none » : aucun délai suivi ; « single » : un délai pour toutes les
+// demandes (écrit sur chaque couple type × priorité, le moteur ne
+// change pas) ; « priority » : le barème détaillé. Sans choix
+// enregistré, on le déduit du barème en place.
+function slaStyleOf(cfg) {
+  cfg = cfg || state.config || {};
+  if (['none', 'single', 'priority'].includes(cfg.sla_style)) return cfg.sla_style;
+  const vals = Object.values(cfg.sla_hours || {});
+  if (!vals.length) return 'none';
+  if (vals.some(isDualSLAEntry)) return 'priority';
+  const n = vals.map(v => JSON.stringify(normSLAEntry(v)));
+  return n.every(x => x === n[0]) ? 'single' : 'priority';
+}
+
+let _slaStyleDraft = null;
+function renderSlaStyle() {
+  const st = _slaStyleDraft || slaStyleOf();
+  document.querySelectorAll('input[name="cfg-sla-style"]').forEach(r => { r.checked = r.value === st; });
+  const show = (id, on) => { const el = document.getElementById(id); if (el) el.hidden = !on; };
+  show('sla-single-card', st === 'single');
+  show('sla-priority-card', st === 'priority');
+  show('sla-clock-card', st !== 'none');
+  const fab = document.querySelector('#page-cfg-sla .gsla-fab');
+  if (fab) fab.style.display = st === 'none' ? 'none' : '';
+  const box = document.getElementById('config-sla-single');
+  if (box) {
+    // Valeur proposée : la plus fréquente du barème, sinon 24 h.
+    const vals = Object.values(state.config?.sla_hours || {}).filter(v => !isDualSLAEntry(v)).map(normSLAEntry).filter(v => v.hours);
+    const freq = {}; vals.forEach(v => { const k = v.hours + '|' + v.mode; freq[k] = (freq[k] || 0) + 1; });
+    const top = Object.entries(freq).sort((a, b) => b[1] - a[1])[0];
+    const [hours, mode] = top ? [Number(top[0].split('|')[0]), top[0].split('|')[1]] : [24, 'calendar'];
+    const seg = (val, txt, title) => `<button type="button" class="gsla-seg-btn" data-mode="${val}" aria-pressed="${mode === val}" title="${title}" onclick="toggleSLAMode(this)">${txt}</button>`;
+    box.innerHTML = `<div class="gsla-row">
+      <span class="gsla-name">Toutes les demandes</span>
+      <span class="gsla-num"><input type="number" min="1" id="sla-single-hours" data-sla-key="*" value="${hours}" aria-label="Délai en heures" oninput="updateSlaEq(this)"><span class="gsla-unit">h</span></span>
+      <span class="gsla-eq">${slaEqLabel(hours)}</span>
+      <span class="gsla-seg" role="group" aria-label="Counting mode" data-sla-mode-key="*" data-sla-mode-val="${mode}">
+        ${seg('calendar', 'Cal', 'Calendaire — week-ends inclus')}${seg('business', 'Biz', 'Business — weekends excluded')}
+      </span></div>`;
+  }
+}
+
+async function setSlaStyle(style) {
+  _slaStyleDraft = style;
+  renderSlaStyle();
+  // « Pas de délai » s'applique tout de suite : il n'y a rien d'autre à saisir.
+  if (style === 'none') {
+    const cfg = { ...state.config, sla_style: 'none' };
+    const res = await fetch(`${API}/api/config`, { method: 'PUT', headers: AdminSession.headers({ 'Content-Type': 'application/json' }), credentials: 'same-origin', body: JSON.stringify(cfg) });
+    if (!res.ok) { toast('Server error', 'error'); return; }
+    _slaStyleDraft = null;
+    await loadConfig(); renderConfig();
+    toast('Délais désactivés', 'success');
+  }
+}

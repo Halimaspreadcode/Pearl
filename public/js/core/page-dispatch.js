@@ -91,7 +91,7 @@ window.renderPage = function(page) {
   if (page === 'config')          { _origRP(page); _renderConfigPage();   return; }
   // Rubriques de configuration : chacune est une page, toutes derrière
   // le même verrou admin que la page Configuration d'origine.
-  if (page.startsWith('cfg-'))    { _origRP(page); _renderCfgSubPage(page); _admCrumb(page); return; }
+  if (page.startsWith('cfg-'))    { _origRP(page); _renderCfgSubPage(page); return; }
   _origRP(page);
 };
 

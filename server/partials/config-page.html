@@ -23,15 +23,7 @@
            page à part entière, atteignable depuis la barre latérale ou
            depuis ces raccourcis. -->
       <div id="config-main-screen" style="display:none">
-      <div class="cfh-head"><div>
-      <div class="page-title">Configuration</div>
-      <div class="page-sub">Everything that sets up Pear, grouped by purpose</div></div>
-      <div class="cfg-hub-search">
-        <svg class="ion" width="16" height="16" aria-hidden="true" viewBox="0 0 512 512"><path d="M456.69 421.39 362.6 327.3a173.8 173.8 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.8 173.8 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3M97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8"/></svg>
-        <input id="cfg-hub-q" type="search" placeholder="Search a section…"
-               autocomplete="off" aria-label="Search a section" oninput="renderConfigHub()">
-      </div></div>
-      <div class="cfg-hub" id="cfg-hub"></div>
+      <div id="cfg-home"></div>
       </div><!-- /config-main-screen -->
     </div>
 
@@ -229,7 +221,50 @@
         </button>
       </div>
 
+      <!-- Niveau de suivi des délais : tous les métiers n'ont pas des
+           priorités P1/P2. Trois niveaux, du plus simple au plus fin. -->
       <div class="gsla-card">
+        <div class="gsla-card-head">
+          <h3 class="gsla-card-t">Comment suivez-vous vos délais ?</h3>
+          <p class="gsla-card-d">Choisissez le niveau qui correspond à votre activité. Vous pourrez en changer à tout moment.</p>
+        </div>
+        <div class="gsla-modes sla-styles" role="radiogroup" aria-label="Niveau de suivi des délais">
+          <label class="gsla-mode">
+            <input type="radio" name="cfg-sla-style" value="none" onchange="setSlaStyle(this.value)">
+            <span class="gsla-mode-body">
+              <span class="gsla-mode-t">Pas de délai</span>
+              <span class="gsla-mode-d">Les demandes n’ont pas d’échéance suivie</span>
+            </span>
+            <span class="gsla-mode-tick" aria-hidden="true"></span>
+          </label>
+          <label class="gsla-mode">
+            <input type="radio" name="cfg-sla-style" value="single" onchange="setSlaStyle(this.value)">
+            <span class="gsla-mode-body">
+              <span class="gsla-mode-t">Un délai unique</span>
+              <span class="gsla-mode-d">Le même délai pour toutes les demandes</span>
+            </span>
+            <span class="gsla-mode-tick" aria-hidden="true"></span>
+          </label>
+          <label class="gsla-mode">
+            <input type="radio" name="cfg-sla-style" value="priority" onchange="setSlaStyle(this.value)">
+            <span class="gsla-mode-body">
+              <span class="gsla-mode-t">Par type et priorité</span>
+              <span class="gsla-mode-d">Un délai pour chaque type de demande et chaque priorité</span>
+            </span>
+            <span class="gsla-mode-tick" aria-hidden="true"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="gsla-card" id="sla-single-card" hidden>
+        <div class="gsla-card-head">
+          <h3 class="gsla-card-t">Délai de traitement</h3>
+          <p class="gsla-card-d">Le temps donné pour traiter une demande, à partir de sa création.</p>
+        </div>
+        <div id="config-sla-single" class="gsla-list"></div>
+      </div>
+
+      <div class="gsla-card" id="sla-priority-card">
         <div class="gsla-card-head">
           <h3 class="gsla-card-t">Reference durations</h3>
           <p class="gsla-card-d">
@@ -241,7 +276,7 @@
         <div id="config-sla" class="gsla-list"></div>
       </div>
 
-      <div class="gsla-card">
+      <div class="gsla-card" id="sla-clock-card">
         <div class="gsla-card-head">
           <h3 class="gsla-card-t">Working mode</h3>
           <p class="gsla-card-d">

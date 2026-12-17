@@ -175,7 +175,7 @@ function finTicketMs(ticket) {
 
 function computeSLA(ticket, cfg) {
   const key   = `${ticket.type} ${ticket.priority}`;
-  const raw   = cfg.sla_hours?.[key];
+  const raw   = cfg.sla_style === 'none' ? null : cfg.sla_hours?.[key];
   if (!raw || !ticket.occur_time) {
     return { sla_hours: null, time_left_ms: null, sla_status: 'N/A' };
   }
