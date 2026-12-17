@@ -58,17 +58,16 @@ function _rpDef(id) { return RP_TABS.find(t => t.id === id) || null; }
 function _rpActive() { return !!_rpEl('page-rapports')?.classList.contains('active'); }
 function _rpCanAdmin() { return typeof AdminSession !== 'undefined' && !!AdminSession.active; }
 
-// Mode Admin effectif, calculé comme dans applyNavMode (nav-mode.js) :
-// la barre et les onglets doivent dire la même chose.
+// Admin en session, comme dans applyNavMode (nav-mode.js) : la barre et
+// les onglets doivent dire la même chose.
 function _rpAdminMode() {
-  return _rpCanAdmin() && !!_rpEl('page-config')
-    && typeof getNavMode === 'function' && getNavMode() === 'admin';
+  return typeof navIsAdmin === 'function' ? navIsAdmin() : (_rpCanAdmin() && !!_rpEl('page-config'));
 }
 
 // ── Droits par onglet ─────────────────────────────────────────
 // Un onglet d'admin demande la session. Un onglet de rapport suit les
-// mêmes règles que son ancienne entrée de menu : vue du profil (sauf en
-// mode Admin), puis pages réservées (sauf pour l'admin en session).
+// mêmes règles que son ancienne entrée de menu : vue du profil (sauf pour
+// l'admin), puis pages réservées (sauf pour l'admin en session).
 function _rpTabAllowed(t) {
   if (!t) return false;
   if (t.admin) return _rpCanAdmin();
@@ -80,8 +79,8 @@ function _rpTabAllowed(t) {
   return !allowed || allowed.has(t.page);
 }
 
-// Entrée « Rapports » de la barre (appelé par applyNavMode) : visible en
-// mode Admin, et en mode Simple dès qu'un des trois rapports l'est — un
+// Entrée « Rapports » de la barre (appelé par applyNavMode) : visible pour
+// l'admin, et pour les autres dès qu'un des trois rapports l'est — un
 // profil qui voyait Daily Report voit Rapports.
 function rpNavVisible() {
   return _rpAdminMode() || RP_TABS.some(t => !t.admin && _rpTabAllowed(t));

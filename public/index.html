@@ -123,17 +123,6 @@
         onkeydown="if(event.key==='Escape'){this.value='';filterNav('')}">
     </div>
     <div class="sidebar-body">
-      <!-- Bascule Simple / Admin. Visible seulement quand une session
-           admin est ouverte : sans session, il n'y a rien à basculer.
-           En mode Admin la barre ne montre que les écrans d'admin, en
-           mode Simple uniquement les écrans courants. -->
-      <div id="nav-mode-switch" class="nav-mode-switch">
-        <button type="button" class="nav-mode-btn" data-mode="simple"
-          onclick="setNavMode('simple')">Simple</button>
-        <button type="button" class="nav-mode-btn" data-mode="admin"
-          onclick="setNavMode('admin')">Admin</button>
-      </div>
-
       <!-- Écrans épinglés : remplis par renderPinnedNav() selon le profil.
            Masqué tant que rien n'est épinglé, pour ne pas laisser un titre
            orphelin en haut de la barre. -->
@@ -330,8 +319,20 @@
       </div><!-- /sidebar-group admin -->
     </div><!-- /sidebar-body -->
 
-    <!-- sidebar footer -->
+    <!-- Pied de barre : l'utilisateur connecté (nom, rôle), comme dans
+         les autres SaaS. Un clic ouvre son profil (identity.js). -->
     <div class="sidebar-footer">
+      <button type="button" class="sb-user" id="sb-user" onclick="openUserModal()" title="Your profile">
+        <span class="sb-user-av" id="sb-avatar" aria-hidden="true">?</span>
+        <span class="sb-user-txt">
+          <span class="sb-user-name" id="sb-user-name">Set profile</span>
+          <span class="sb-user-sub" id="sb-user-sub"></span>
+        </span>
+        <span class="sb-user-dot" id="user-pill-dot" aria-hidden="true"></span>
+      </button>
+      <!-- Connexion administrateur, pour qui peut l'ouvrir et ne l'a pas
+           encore fait (installations sans comptes). -->
+      <a class="sb-admin-link" id="sb-admin-link" href="/admin" hidden>Administration</a>
       <div class="sb-powered" translate="no">
         <span><span class="sb-powered-by">Powered by</span> <b>Pear</b></span>
       </div>
@@ -393,12 +394,6 @@
         <svg id="theme-icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
 
-      <div class="user-pill" onclick="openUserModal()" id="user-pill" title="Set your profile">
-        <div class="user-avatar" id="user-avatar-top" style="position:relative">?
-          <span id="user-pill-dot" style="position:absolute;top:-2px;right:-2px;width:7px;height:7px;border-radius:50%;background:#ef4444;border:1.5px solid var(--tb-bg);animation:pulse 2s infinite"></span>
-        </div>
-        <span id="user-name-top">Set profile</span>
-      </div>
     </div>
   </header>
 

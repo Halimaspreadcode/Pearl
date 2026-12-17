@@ -1,9 +1,10 @@
 // ══════════════════════════════════════════════════════════════
-// BASCULE SIMPLE / ADMIN
-// Deux interfaces sur la même barre : en mode Admin on ne montre que
-// les écrans d'administration, en mode Simple que les écrans courants.
-// On utilise `nav-mode-off` et non `nav-hidden` : ce dernier appartient
-// au filtre de recherche, et les deux se marcheraient dessus.
+// BARRE LATÉRALE : ce que chacun voit
+// Une seule barre, sans bascule : l'administrateur en session voit les
+// écrans courants et ceux d'administration ; les autres, les écrans
+// courants permis par leur vue de profil. On utilise `nav-mode-off` et
+// non `nav-hidden` : ce dernier appartient au filtre de recherche, et
+// les deux se marcheraient dessus.
 // ══════════════════════════════════════════════════════════════
 // Liste de repli, utilisée avant que page-dispatch.js ne soit évalué : cette
 // fonction tourne au DOMContentLoaded, donc parfois plus tôt.
@@ -122,17 +123,14 @@ function navAllowedPages() {
   return new Set([...list, 'dashboard']);
 }
 
-function getNavMode() {
-  // Sous /admin/app on est en Admin : c'est ce que la page sert, et un
-  // « simple » mémorisé y afficherait une barre vide. Ailleurs, seul le
-  // mode Simple existe (les écrans admin ne sont pas dans le document).
-  // Le mode vit en mémoire depuis que la bascule ne navigue plus.
-  return _navMode;
+// Administrateur en session, écrans d'administration présents dans le
+// document (servis sous /admin/app, injectés ailleurs).
+function navIsAdmin() {
+  const canAdmin = typeof AdminSession !== 'undefined' && AdminSession.active;
+  return canAdmin && !!document.getElementById('page-config');
 }
-
-// Mode courant en mémoire : hors de /admin/app, la bascule ne navigue
-// plus, donc l'URL ne peut plus porter l'information à elle seule.
-let _navMode = location.pathname.startsWith('/admin') ? 'admin' : 'simple';
+// Compatibilité : « admin » quand la barre montre l'administration.
+function getNavMode() { return navIsAdmin() ? 'admin' : 'simple'; }
 
 // Le fragment admin n'est présent dans l'app publique qu'une fois
 // injecté ; on ne le redemande pas à chaque bascule.
@@ -183,68 +181,34 @@ async function ensureAdminFragment() {
   return _adminFragmentPending;
 }
 
-async function setNavMode(mode) {
-  const next = mode === 'admin' ? 'admin' : 'simple';
-
-  // Sous /admin/app le serveur a déjà tout envoyé : rien à charger, et
-  // repartir vers '/' relancerait justement le rechargement qu'on évite.
-  if (next === 'admin' && !location.pathname.startsWith('/admin')) {
-    // Sans session, inutile de demander le fragment : le serveur le
-    // refuserait. On envoie à l'écran de connexion, comme avant.
-    const canAdmin = typeof AdminSession !== 'undefined' && AdminSession.active;
-    if (!canAdmin) { location.href = '/admin'; return; }
-    const ok = await ensureAdminFragment();
-    if (!ok) { location.href = '/admin'; return; }
-  }
-
-  _navMode = next;
-  applyNavMode();
-}
+// Jeton pour lequel le fragment admin a déjà été demandé : un refus du
+// serveur ne doit pas relancer la requête à chaque rafraîchissement.
+let _adminFragmentTriedFor = null;
 
 function applyNavMode() {
-  const sw = document.getElementById('nav-mode-switch');
-  // La bascule est toujours visible : c'est elle qui sert de porte
-  // d'entrée vers l'admin. Sans session, cliquer « Admin » emmène à
-  // l'écran de connexion — d'où le cadenas affiché sur le bouton.
   const canAdmin = typeof AdminSession !== 'undefined' && AdminSession.active;
-  // Avec les comptes, la bascule n'existe que pour les rôles qui ont un
-  // accès admin (propriétaire, administrateur, manager) : les autres
-  // n'ont que l'interface simple. Sans comptes, elle reste la porte
-  // d'entrée vers l'écran de connexion admin.
-  const org = window.PearlOrg || {};
-  const roleAdmin = !!(org.account && ['owner', 'admin', 'manager'].includes(org.account.role));
-  const showSwitch = canAdmin || roleAdmin || (org.pret && !org.accounts);
-  if (sw) sw.hidden = !showSwitch;
-  const adminBtn = sw?.querySelector('.nav-mode-btn[data-mode="admin"]');
-  if (adminBtn) {
-    adminBtn.classList.toggle('needs-auth', !canAdmin);
-    adminBtn.title = canAdmin ? '' : 'Connexion administrateur requise';
+  // Session admin ouverte hors de /admin/app : les écrans d'administration
+  // sont chargés d'office, il n'y a plus de bascule pour les demander.
+  if (canAdmin && !document.getElementById('page-config') && _adminFragmentTriedFor !== AdminSession.token) {
+    _adminFragmentTriedFor = AdminSession.token;
+    ensureAdminFragment().then(ok => { if (ok && document.getElementById('page-config')) applyNavMode(); });
   }
-
-  // Le mode Admin n'a de sens que si les écrans admin sont réellement
-  // dans le document : sous /admin/app le serveur les a envoyés, ailleurs
-  // c'est ensureAdminFragment() qui les a injectés. Sans eux, la barre
-  // afficherait des entrées menant à des pages inexistantes.
-  const adminPagesPresent = !!document.getElementById('page-config');
-  const mode = (canAdmin && adminPagesPresent) ? getNavMode() : 'simple';
-  sw?.querySelectorAll('.nav-mode-btn').forEach(b =>
-    b.classList.toggle('is-active', b.dataset.mode === mode));
+  const admin = navIsAdmin();
 
   // Vue du profil courant : la liste des pages qu'un FO, un BO ou un
-  // observateur doit voir. Elle se compose avec le mode Simple/Admin —
-  // elle ne le remplace pas : masquer une page ici ne la déverrouille
-  // jamais, et une page admin reste derrière la session admin.
+  // observateur doit voir. Masquer une page ici ne la déverrouille
+  // jamais : une page admin reste derrière la session admin.
   //
   // L'admin en session voit tout : sans cette exception, se restreindre
   // soi-même reviendrait à se couper l'accès à l'écran qui sert à le
   // corriger.
-  const allowed = (canAdmin && mode === 'admin') ? null : navAllowedPages();
+  const allowed = admin ? null : navAllowedPages();
 
   const adminPages = navAdminPages();
   document.querySelectorAll('.nav-item[data-page]').forEach(item => {
     const page = item.dataset.page;
-    // Rapports sert les deux modes : ses onglets de rapport sont ceux de
-    // tout le monde, Ops Review, Diffusion et Exports ceux de l'admin. Sa
+    // Rapports : ses onglets de rapport sont ceux de tout le monde,
+    // Diffusion et Exports ceux de l'admin. Sa
     // visibilité se déduit des onglets permis (reports-hub.js), et la page
     // ouverte suit une session qui s'ouvre ou se ferme.
     if (page === 'rapports' && typeof rpNavVisible === 'function') {
@@ -259,12 +223,11 @@ function applyNavMode() {
       if (typeof mesRefreshTabs === 'function') mesRefreshTabs();
       return;
     }
-    const isAdmin = adminPages.includes(page);
-    let off = mode === 'admin' ? !isAdmin : isAdmin;
+    let off = adminPages.includes(page) && !admin;
     // Vue du profil et pages réservées (navPageVisible) : l'admin en
     // session voit toujours une page réservée ; un ID inscrit la voit même
     // si son profil ne l'a pas.
-    if (!off && mode !== 'admin' && !navPageVisible(page, allowed, canAdmin)) off = true;
+    if (!off && !admin && !navPageVisible(page, allowed, canAdmin)) off = true;
     item.classList.toggle('nav-mode-off', off);
   });
 
@@ -276,8 +239,8 @@ function applyNavMode() {
     const section = document.querySelector(`.sidebar-section[data-section="${g.dataset.group}"]`);
     if (section) section.classList.toggle('nav-mode-off', !alive);
   });
-  // Le sous-titre « Configuration » suit ses rubriques : en mode
-  // Simple elles disparaissent, l'intitulé n'a plus rien à coiffer.
+  // Le sous-titre « Configuration » suit ses rubriques : sans elles,
+  // l'intitulé n'a plus rien à coiffer.
   document.querySelectorAll('.sidebar-subsection').forEach(sub => {
     let alive = false;
     for (let el = sub.nextElementSibling; el && el.classList.contains('nav-item'); el = el.nextElementSibling) {
@@ -291,6 +254,10 @@ function applyNavMode() {
 
   // Badges « NEW » posés par l'admin (nav-new.js).
   if (typeof navNewApply === 'function') navNewApply();
+
+  // Pied de barre : utilisateur et lien d'administration suivent la
+  // session et le compte (identity.js).
+  if (typeof updateUserPill === 'function') { try { updateUserPill(); } catch (e) {} }
 
   document.querySelectorAll('.sidebar-section:not([data-section])').forEach(section => {
     let alive = false;

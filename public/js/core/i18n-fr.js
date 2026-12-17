@@ -246,7 +246,7 @@ window.PEAR_I18N = window.PEAR_I18N || {};
 (function () {
   const fr = window.PEAR_I18N.fr;
   Object.assign(fr.exact, {
-    'Admin session active — click to close': 'Session admin ouverte : cliquer pour la fermer', 'Set your profile': 'Mon profil', 'Modified on': 'Modifié le',
+    'Admin session active — click to close': 'Session admin ouverte : cliquer pour la fermer', 'Set your profile': 'Mon profil', 'Your profile': 'Mon profil', 'Modified on': 'Modifié le',
     '"Don\'t watch the clock; do what it does. Keep going."': '« Ne regardez pas l\'horloge ; faites comme elle : avancez. »',
     'Open · In Progress · On Hold': 'Ouvert · En cours · En attente', 'Action Item': 'Action', 'Allowed IDs': 'Identifiants autorisés', 'Assign': 'Assigner',
     'Attendance': 'Assiduité', 'Automatic reminders': 'Rappels automatiques', 'Automatically derived': 'Calculé automatiquement', 'Derived automatically': 'Calculé automatiquement',
