@@ -24,6 +24,7 @@ const activity = require('./activity');
 const stripe = require('./stripe');
 const assistant = require('./setup-assistant');
 const passwordReset = require('./password-reset');
+const support = require('./support');
 
 const router = express.Router();
 const PLATFORM_DIR = path.join(__dirname, '../../public/platform');
@@ -100,6 +101,7 @@ platform.get('/signup', (req, res) => res.sendFile(path.join(PLATFORM_DIR, 'sign
 platform.get(['/connexion', '/login'], (req, res) => res.sendFile(path.join(PLATFORM_DIR, 'connexion.html')));
 // Mot de passe oublié : même parcours sur le site et dans chaque espace.
 platform.use(passwordReset);
+platform.use(support);
 // Connexion depuis le site : email + mot de passe, puis l'espace (ou le
 // choix entre plusieurs) avec un jeton de transfert à usage court.
 platform.post('/api/platform/login', authLimiter, wrap(async (req, res) => {
@@ -511,6 +513,7 @@ tenantRouter.post('/api/team/account-logout', (req, res) => {
 });
 
 tenantRouter.use(passwordReset);
+tenantRouter.use(support);
 
 // Arrivée depuis l'inscription : jeton de transfert à usage court.
 tenantRouter.get('/auth/handoff', (req, res) => {

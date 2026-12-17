@@ -1,0 +1,7 @@
+# Icônes Ionicons utilisées par Pear (une par ligne)
+help-circle-outline
+logo-whatsapp
+mail-outline
+book-outline
+cloud-upload-outline
+close

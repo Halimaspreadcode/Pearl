@@ -1,0 +1,6 @@
+/* Icônes Ionicons (js/core/ionicons.js) : remplissage et traits suivent la
+   couleur du texte. Les traits sont portés par chaque tracé ; la racine ne
+   doit pas hériter des règles « fill: none » écrites pour les anciennes
+   icônes à traits. */
+svg.ion.ion { fill: currentColor !important; stroke: none !important; flex: none; }
+:where(svg.ion:not([width])) { width: 1em; height: 1em; }

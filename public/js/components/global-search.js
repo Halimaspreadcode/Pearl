@@ -154,6 +154,8 @@
     add(window.FoSky && FoSky.actif() ? 'Ciel en arrière-plan : désactiver' : 'Ciel en arrière-plan : activer', 'Fond animé selon l\'heure, ou fond uni', 'ciel fond nuages etoiles arriere plan decor sky', () => FoSky.basculer(), !!window.FoSky);
     add(T('Replier ou déplier le menu'), 'Ctrl+B', 'menu barre laterale replier deplier sidebar', () => toggleSidebarRail(), typeof toggleSidebarRail === 'function');
     add(T('Exporter le rapport du jour'), 'Excel', 'export excel daily rapport quotidien telecharger', () => exportDailyExcel(), typeof exportDailyExcel === 'function' && ticketsOn());
+    add(T('Aide'), T('Contacter l’équipe Pear'), 'aide help support contact whatsapp question assistance', () => PearHelp.open(), !!window.PearHelp);
+    add(T('Importer des données existantes'), T('Avec l’équipe Pear, compte Business'), 'import importer excel donnees agents tickets historique migration csv', () => PearHelp.open('import'), !!window.PearHelp);
     add(T('Mon profil'), T('Nom, rôle, préférences'), 'profil compte moi identite', () => openUserModal(), typeof openUserModal === 'function');
     add(T('Fermer la session administrateur'), T('Revenir à la vue sans administration'), 'admin administration cadenas session fermer quitter', () => AdminSession.logout(), typeof AdminSession !== 'undefined' && AdminSession.active);
     add(T('Se déconnecter'), T('Fermer la session'), 'deconnexion logout quitter', () => window.teamLogout(), typeof window.teamLogout === 'function' && !!(window.TeamIdentity && TeamIdentity.actif));

@@ -36,6 +36,11 @@
         <textarea class="ob-big ob-desc" id="desc" rows="5" maxlength="2000" placeholder="Ex. Nous sommes 4 boulangeries à Lyon, 30 employés. Nous voulons suivre le chiffre d'affaires par boutique, les plannings, les absences et les réclamations clients."></textarea>
         <div class="ob-count" id="count"><b>Assez précis pour commencer</b><span id="count-n">0 / 2000</span></div>
         <div class="ob-ideas" id="ideas"></div>
+        <!-- Cas de test (temporaire) : voir platform/signup-test-cases.js -->
+        <details class="tc" id="test-cases" translate="no">
+          <summary>Cas de test de l’IA <em>temporaire</em></summary>
+          <div class="tc-list"></div>
+        </details>
         <div class="ob-err" id="err0" role="alert"></div>
         <div class="ob-actions"><button class="btn primary" type="submit" id="ai-go">Préparer mon espace</button><button class="ob-back" type="button" id="ai-skip">Je préfère tout régler moi-même</button></div>
         <div class="ob-think" id="think" aria-live="polite">
@@ -131,6 +136,7 @@
 </div>
 
 <script>
+const T = s => (window.pearTr ? window.pearTr(s) : s);
 const $ = id => document.getElementById(id);
 const COLORS = ['#7E9A35', '#1F2937', '#4D5FD6', '#B4572E', '#8A5CC2', '#2F7D6B'];
 const PACK_ICON = {
@@ -180,7 +186,7 @@ function preview() {
   $('right').style.setProperty('--brand', S.color);
   $('pv-sites').innerHTML = S.sites.slice(0, 3).map(s => `<span><b></b>${esc(s.code)}</span>`).join('') + (S.sites.length > 3 ? `<span>+${S.sites.length - 3}</span>` : '');
   const p = S.packs.find(x => x.id === S.pack);
-  $('pv-pack').textContent = p ? `Modules · ${p.label}` : 'Modules';
+  $('pv-pack').textContent = p ? `Modules · ${T(p.label)}` : 'Modules';
   const mods = S.prop ? S.prop.modules : ['core'];
   $('pv-mods').innerHTML = mods.map(m => `<span>${esc(MOD_LABEL[m] || m)}</span>`).join('');
   if (S.prop && S.prop.metrics.length) {
@@ -227,7 +233,7 @@ function renderPacks() {
     S.pack = b.dataset.id;
     const p = S.packs.find(x => x.id === S.pack);
     // Sites proposés par le pack, tant que l'utilisateur n'en a pas saisi.
-    if (!S.sitesTouched) S.sites = (p.sites || []).map(s => ({ code: s.code, name: s.name }));
+    if (!S.sitesTouched) S.sites = (p.sites || []).map(s => ({ code: s.code, name: T(s.name) }));
     renderPacks(); renderChips(); preview();
     setTimeout(() => go(3), 220);
   }));
@@ -299,12 +305,18 @@ $('f').addEventListener('submit', async e => {
 
 
 // ── Étape 0 : mise en place assistée (Claude) ──
-const T = s => (window.pearTr ? window.pearTr(s) : s);
-const IDEAS = [
+// Exemples rapides, dans la langue de la page : le texte inséré l'est aussi,
+// pour que Claude réponde dans cette langue.
+const IDEAS = (window.PEAR_LANG === 'en') ? [
+  "Network of 5 real-estate agencies, 40 agents. Track signed mandates, revenue per agency and absences.",
+  "Contact centre with 60 agents on 2 floors. Track handled calls, customer satisfaction, schedules and training.",
+  "Maintenance company, 25 technicians. Track jobs, response times, on-call duty and monthly revenue.",
+] : [
   "Réseau de 5 agences immobilières, 40 conseillers. Suivre les mandats signés, le chiffre d'affaires par agence et les absences.",
   "Centre de contact de 60 conseillers sur 2 plateaux. Suivre les appels traités, la satisfaction, les plannings et les formations.",
   "Société de maintenance, 25 techniciens. Suivre les interventions, les délais, les astreintes et le chiffre d'affaires mensuel.",
 ];
+$('ideas').setAttribute('translate', 'no');
 $('ideas').innerHTML = IDEAS.map((t, i) => `<button type="button" data-i="${i}">${esc(t.split('.')[0])}</button>`).join('');
 $('ideas').querySelectorAll('button').forEach(b => b.onclick = () => { $('desc').value = IDEAS[Number(b.dataset.i)]; $('desc').focus(); });
 $('desc').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); proposeSetup(); } });
@@ -366,7 +378,7 @@ function fallbackSetup(description) {
   S.packGuessed = !!p;
   if (p) {
     S.pack = p.id;
-    if (!S.sitesTouched) S.sites = (p.sites || []).map(s => ({ code: s.code, name: s.name }));
+    if (!S.sitesTouched) S.sites = (p.sites || []).map(s => ({ code: s.code, name: T(s.name) }));
     renderPacks(); renderChips(); preview();
   }
   $('note1').innerHTML = p
@@ -505,12 +517,27 @@ $('org').addEventListener('input', () => {
 fetch('/api/platform/packs').then(r => r.json()).then(list => {
   S.packs = list;
   const want = new URLSearchParams(location.search).get('pack');
-  if (want && list.some(p => p.id === want)) { S.pack = want; S.sites = (list.find(p => p.id === want).sites || []).map(s => ({ code: s.code, name: s.name })); }
+  if (want && list.some(p => p.id === want)) { S.pack = want; S.sites = (list.find(p => p.id === want).sites || []).map(s => ({ code: s.code, name: T(s.name) })); }
   renderPacks(); renderChips(); preview();
 });
 preview();
 setTimeout(() => $('desc').focus(), 80);
 S.step = 0; go(0);
 </script>
+<script src="/platform/signup-test-cases.js"></script>
+<style>/* Cas de test (temporaire) */
+.tc { margin-top: 14px; font-size: 13px; }
+.tc summary { cursor: pointer; color: rgba(0,0,0,.55); list-style: none; display: inline-flex; gap: 8px; align-items: center; }
+.tc summary::-webkit-details-marker { display: none; }
+.tc summary::before { content: '+'; width: 16px; text-align: center; }
+.tc[open] summary::before { content: '−'; }
+.tc summary em { font-style: normal; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: #F3E7C9; color: #8A5A12; }
+.tc-list { display: grid; gap: 8px; margin-top: 10px; max-height: 340px; overflow: auto; }
+.tc-list button { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; border: 1px dashed rgba(0,0,0,.18); background: #fff; border-radius: 12px; padding: 10px 12px; font: inherit; cursor: pointer; color: rgba(0,0,0,.8); }
+.tc-list button:hover { border-color: #000; }
+.tc-list b { font-weight: 600; }
+.tc-list small { color: rgba(0,0,0,.45); font-size: 11.5px; }
+.tc-list span { grid-column: 1 / -1; color: rgba(0,0,0,.55); font-size: 12.5px; line-height: 1.45; }
+</style>
 </body>
 </html>

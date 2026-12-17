@@ -75,6 +75,8 @@
 <link rel="stylesheet" href="/css/showcase.css">
 <link rel="stylesheet" href="/css/fields.css">
 <link rel="stylesheet" href="/css/pages/home-cards.css">
+<link rel="stylesheet" href="/css/ionicons.css">
+<link rel="stylesheet" href="/css/help.css">
 </head>
 <body>
 <div class="app">
@@ -379,6 +381,10 @@
         <div class="nf-panel" id="nf-panel" role="dialog" aria-label="My reminders" hidden></div>
       </div>
 
+      <button type="button" class="topbar-btn" id="help-btn" onclick="PearHelp.open()" title="Aide" aria-label="Aide">
+        <svg class="ion" width="16" height="16" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M256 80a176 176 0 1 0 176 176A176 176 0 0 0 256 80Z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M200 202.29s.84-17.5 19.57-32.57C230.68 160.77 244 158.18 256 158c10.93-.14 20.69 1.67 26.53 4.45 10 4.76 29.47 16.38 29.47 41.09 0 26-17 37.81-36.37 50.8S251 281.43 251 296" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="28"/><circle cx="250" cy="348" r="20"/></svg>
+      </button>
+
       <button class="topbar-btn" id="theme-btn" onclick="toggleTheme()" title="Dark / Light mode">
         <svg id="theme-icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         <svg id="theme-icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -400,6 +406,8 @@
       <!-- Tableau de bord composable (js/pages/dashboard/home.js) : les blocs
            choisis par l'organisation. Le tableau des tickets ci-dessous n'est
            affiché que si le bloc « Détail des tickets » est dans la grille. -->
+      <!-- Premiers pas d'un nouvel espace (js/pages/dashboard/first-steps.js). -->
+      <div id="first-steps"></div>
       <div id="home"></div>
 
       <!-- Tout le contenu du dashboard, dans un grand bloc arrondi posé sur le fond. -->
@@ -2293,6 +2301,8 @@
      CDN : les exports Excel doivent fonctionner sur une VM sans Internet. -->
 <!-- Connexion d'équipe : avant tout appel à l'API (voir server/auth/team-gate.js). -->
 <script src="/js/core/showcase.js"></script>
+<script src="/js/core/ionicons.js"></script>
+<script src="/js/core/help.js"></script>
 <script src="/js/core/team-gate.js"></script>
 <script src="/js/core/branding.js"></script>
 <script src="/vendor/exceljs.min.js"></script>
@@ -2321,6 +2331,7 @@
 <script src="/js/pages/dashboard/dashboard-charts.js"></script>
 <script src="/js/pages/dashboard/home.js"></script>
 <script src="/js/pages/dashboard/home-drag.js"></script>
+<script src="/js/pages/dashboard/first-steps.js"></script>
 <script src="/js/pages/dashboard/home-studio.js"></script>
 <script src="/js/core/sky.js"></script>
 <script src="/js/components/global-search.js"></script>
