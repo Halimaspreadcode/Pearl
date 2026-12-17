@@ -12,8 +12,10 @@
 // identifiant revient du navigateur, et c'est la copie du serveur, vérifiée,
 // qui est appliquée.
 //
-// Clé : ANTHROPIC_API_KEY. Sans clé ou si l'appel échoue, l'inscription
-// continue normalement et la description du client va quand même au backlog.
+// Clé : ANTHROPIC_API_KEY (ou ANTHROPIC_AUTH_TOKEN), sinon AI_API_KEY, la
+// clé de l'assistant IA de l'application, tant qu'elle vise l'API Anthropic.
+// Sans clé ou si l'appel échoue, l'inscription continue normalement et la
+// description du client va quand même au backlog.
 // ══════════════════════════════════════════════════════════════
 const crypto = require('crypto');
 const { registry } = require('../core/backend');
@@ -23,7 +25,19 @@ const home = require('../services/home');
 
 const MODEL = process.env.PEAR_SETUP_MODEL || 'claude-opus-5-5';
 const PROPOSAL_TTL_MS = 24 * 3600 * 1000;
-const enabled = () => !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+// AI_API_KEY ne sert ici que si AI_BASE_URL est absent ou pointe vers
+// api.anthropic.com : une clé d'un autre fournisseur n'irait nulle part.
+function aiKey() {
+  const k = String(process.env.AI_API_KEY || '').trim();
+  if (!k) return '';
+  const base = String(process.env.AI_BASE_URL || '').trim();
+  if (base && !/^https:\/\/api\.anthropic\.com(\/|$)/i.test(base)) return '';
+  return k;
+}
+const enabled = () => !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN || aiKey());
+// Une fonction Vercel s'arrête à 60 s : la réponse doit revenir avant, sinon
+// le navigateur reçoit une coupure au lieu de la suite sans assistant.
+const TIMEOUT_MS = Number(process.env.PEAR_SETUP_TIMEOUT_MS) || 50 * 1000;
 const err = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const str = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 
@@ -35,7 +49,8 @@ function client() {
   // Derrière un proxy HTTPS (poste d'entreprise, conteneur), le fetch de Node
   // ne le suit pas tout seul : même aiguillage que les autres appels sortants.
   const d = require('../core/http-client').dispatcher('api.anthropic.com');
-  _client = new Ctor({ timeout: 90 * 1000, maxRetries: 2, ...(d ? { fetchOptions: { dispatcher: d } } : {}) });
+  const own = process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN ? {} : { apiKey: aiKey() };
+  _client = new Ctor({ ...own, timeout: TIMEOUT_MS, maxRetries: 0, ...(d ? { fetchOptions: { dispatcher: d } } : {}) });
   return _client;
 }
 

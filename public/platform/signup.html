@@ -322,8 +322,9 @@ async function proposeSetup(answers) {
   try {
     const r = await fetch('/api/platform/setup/propose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description, answers }) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error || 'Erreur');
-    if (!j.available) {
+    // Coupure côté serveur (délai dépassé, 502/504) : même suite que sans assistant.
+    if (!r.ok && r.status < 500) throw new Error(j.error || 'Erreur');
+    if (!r.ok || !j.available) {
       // Assistant indisponible : on prévient, et on déduit le métier de la
       // description pour ne pas reposer la question (la description est notée).
       if (refining) { renderProposal(); toastAsk(T('Assistant indisponible pour le moment.')); return; }

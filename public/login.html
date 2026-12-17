@@ -22,6 +22,8 @@
     text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--rule-2); }
   .auth-alt button:hover, .auth-alt a:hover { text-decoration-color: currentColor; }
   .auth-alt .row { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .f-forgot { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: transparent; }
+  .f-forgot:hover { color: var(--ink); text-decoration-color: currentColor; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -44,6 +46,7 @@
         </div>
         <label class="f-label" for="pw" id="pw-lbl">Mot de passe</label>
         <input class="f-input" id="pw" type="password" autocomplete="current-password" required>
+        <a class="f-forgot" id="forgot" href="/mot-de-passe-oublie" hidden>Mot de passe oublié ?</a>
         <div class="f-err" id="err" role="alert"></div>
         <button class="b-black" id="go" type="submit">Se connecter</button>
         <div class="auth-alt">
@@ -80,6 +83,7 @@
     const c = compte();
     $('b-id').hidden = !perso && !c;
     $('err').textContent = '';
+    $('forgot').hidden = !c;
     if (c) {
       $('id-lbl').textContent = T('Email');
       $('id').type = 'email'; $('id').placeholder = T('vous@entreprise.com');
@@ -100,6 +104,7 @@
     $('alt').hidden = (ecrire && !perso) || !S.actif;
   }
 
+  $('forgot').addEventListener('click', () => { const v = $('id').value.trim(); if (compte() && v) $('forgot').href = '/mot-de-passe-oublie?email=' + encodeURIComponent(v); });
   $('alt').addEventListener('click', () => {
     if (compte()) { choixCode = true; perso = true; } else perso = !perso;
     mode(); (perso ? $('id') : $('pw')).focus();

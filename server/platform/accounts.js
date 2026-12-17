@@ -77,6 +77,20 @@ function supabaseProvider() {
         body: JSON.stringify({ password }) });
       if (r.status >= 300) throw err('Changement de mot de passe impossible.', 502);
     },
+    // Mot de passe oublié sans serveur d'emails à Pear : Supabase envoie
+    // lui-même le lien, qui revient sur `redirectTo` avec un jeton de session.
+    async recover(email, redirectTo) {
+      const r = await request(`${url}/auth/v1/recover?redirect_to=${encodeURIComponent(redirectTo)}`, { method: 'POST',
+        headers: { apikey: anon, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: normEmail(email) }) });
+      if (r.status === 429) throw err('Trop de demandes. Réessayez dans quelques minutes.', 429);
+      if (r.status >= 300) throw err("Envoi de l'email impossible pour le moment.", 502);
+    },
+    async userFromAccessToken(token) {
+      const r = await request(`${url}/auth/v1/user`, { headers: { apikey: anon, Authorization: `Bearer ${String(token || '')}` } });
+      if (r.status >= 300 || !r.json || !r.json.id) return null;
+      return user(r.json);
+    },
   };
 }
 
