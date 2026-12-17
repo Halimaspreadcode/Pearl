@@ -39,9 +39,8 @@
         <div class="ob-err" id="err0" role="alert"></div>
         <div class="ob-actions"><button class="btn primary" type="submit" id="ai-go">Préparer mon espace</button><button class="ob-back" type="button" id="ai-skip">Je préfère tout régler moi-même</button></div>
         <div class="ob-think" id="think" aria-live="polite">
-          <div class="ob-pears" aria-hidden="true"><i></i><i></i><i></i></div>
           <div class="ob-think-msg" id="think-msg"></div>
-          <div class="ob-think-sub">Claude prépare votre espace, quelques secondes.</div>
+          <div class="ob-think-sub"><i class="ob-spin" aria-hidden="true"></i>Claude prépare votre espace, quelques secondes.</div>
         </div>
       </section>
 
@@ -58,6 +57,7 @@
       <!-- 1. Nom -->
       <section class="ob-step" data-step="1">
         <span class="ob-k">Votre espace</span>
+        <div class="ob-note" id="note1" role="status" hidden></div>
         <h1 class="ob-q">Comment s'appelle votre équipe ?</h1>
         <p class="ob-h">Le nom de votre entreprise ou de votre service. Il apparaîtra partout.</p>
         <input class="ob-big" id="org" maxlength="80" placeholder="Acme Services" autocomplete="organization" aria-label="Nom de l'équipe">
@@ -142,7 +142,7 @@ const PACK_ICON = {
 };
 const PACK_COLOR = { generic: '#93AFCB', 'support-it': '#9EE6D5', 'call-center': '#F2A65A', 'field-maintenance': '#6DD58C', 'retail-network': '#C4A7E7' };
 const MOD_LABEL = { core: 'Socle', tickets: 'Tickets', planning: 'Planning', absences: 'Absences', objectives: 'Objectifs', academy: 'Formation', reporting: 'Rapports', mailing: 'Diffusion', ai: 'Assistant IA', ideas: 'Idées' };
-const S = { step: 0, prop: null, propId: null, packs: [], pack: null, color: COLORS[0], sites: [], slugTouched: false, slugOk: false, sitesTouched: false };
+const S = { step: 0, prop: null, propId: null, packs: [], pack: null, packGuessed: false, color: COLORS[0], sites: [], slugTouched: false, slugOk: false, sitesTouched: false };
 
 const slugify = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
 function siteCode(name) {
@@ -268,7 +268,7 @@ $('f').addEventListener('submit', async e => {
     const j = await fetch(`/api/platform/slug?slug=${encodeURIComponent($('slug').value)}`).then(r => r.json()).catch(() => ({}));
     S.slugOk = j.valid && j.available;
     if (!S.slugOk) { $('err1').textContent = j.valid ? 'Cette adresse est déjà prise : modifiez-la.' : 'Adresse invalide : lettres, chiffres et tirets.'; $('slug-row').classList.add('on'); return; }
-    return go(S.prop ? 3 : 2);
+    return go(S.prop || S.packGuessed ? 3 : 2);
   }
   if (S.step === 3) {
     addSite();
@@ -308,7 +308,7 @@ const IDEAS = [
 $('ideas').innerHTML = IDEAS.map((t, i) => `<button type="button" data-i="${i}">${esc(t.split('.')[0])}</button>`).join('');
 $('ideas').querySelectorAll('button').forEach(b => b.onclick = () => { $('desc').value = IDEAS[Number(b.dataset.i)]; $('desc').focus(); });
 $('desc').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); proposeSetup(); } });
-$('ai-skip').onclick = () => { S.prop = null; go(1); };
+$('ai-skip').onclick = () => { S.prop = null; S.packGuessed = false; $('note1').hidden = true; go(1); };
 $('pr-redo').onclick = () => go(0, true);
 $('pr-ok').onclick = () => go(1);
 
@@ -324,18 +324,54 @@ async function proposeSetup(answers) {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || 'Erreur');
     if (!j.available) {
-      // Assistant indisponible : on continue normalement, la description est notée.
-      if (refining) { renderProposal(); return; }
+      // Assistant indisponible : on prévient, et on déduit le métier de la
+      // description pour ne pas reposer la question (la description est notée).
+      if (refining) { renderProposal(); toastAsk(T('Assistant indisponible pour le moment.')); return; }
       S.prop = null; thinking(false); $('ai-go').disabled = false;
-      $('err0').textContent = ''; go(1);
+      $('err0').textContent = '';
+      fallbackSetup(description);
+      go(1);
       return;
     }
+    S.packGuessed = false; $('note1').hidden = true;
     S.prop = j.proposal; S.propId = j.id; S.mods = new Set(j.proposal.modules.filter(m => m !== 'core'));
     S.answers = refining ? answers : [];
     applyProposal(); renderProposal();
     if (refining) $('prop').scrollIntoView({ behavior: 'smooth', block: 'start' }); else go(6);
   } catch (er) { if (refining) { renderProposal(); toastAsk(T(er.message)); } else $('err0').textContent = T(er.message); }
   finally { thinking(false); $('ai-go').disabled = false; }
+}
+
+// Sans l'assistant : métier deviné par mots-clés (null si rien de net).
+const PACK_HINTS = {
+  'call-center': /centres? de contact|centres? d.appels?|call ?cent|plateaux?|teleconseil|hotline|relation client|service client|appels? (entrants?|sortants?|traites?)|decroch/g,
+  'support-it': /informatique|support (it|technique)|help ?desk|service ?desk|\bdsi\b|\bit\b|incidents?|logiciels?|utilisateurs/g,
+  'field-maintenance': /maintenance|interventions?|techniciens?|astreintes?|depannages?|\bsav\b|chantiers?|terrain|installateurs?/g,
+  'retail-network': /magasins?|boutiques?|agences?|points? de vente|enseignes?|franchis|commerces?|boulangeries?|restaurants?|supermarches?|retail/g,
+};
+function guessPack(text) {
+  const t = String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  let best = null, top = 0, tie = false;
+  for (const [id, re] of Object.entries(PACK_HINTS)) {
+    if (!S.packs.some(p => p.id === id)) continue;
+    const n = (t.match(re) || []).length;
+    if (n > top) { best = id; top = n; tie = false; } else if (n && n === top) tie = true;
+  }
+  return tie ? null : best;
+}
+function fallbackSetup(description) {
+  const id = guessPack(description);
+  const p = id && S.packs.find(x => x.id === id);
+  S.packGuessed = !!p;
+  if (p) {
+    S.pack = p.id;
+    if (!S.sitesTouched) S.sites = (p.sites || []).map(s => ({ code: s.code, name: s.name }));
+    renderPacks(); renderChips(); preview();
+  }
+  $('note1').innerHTML = p
+    ? `${esc(T('Assistant indisponible pour le moment. Métier déduit de votre description :'))} <b>${esc(T(p.label))}</b>. ${esc(T('Vous pourrez le changer en revenant en arrière.'))}`
+    : esc(T('Assistant indisponible pour le moment. Quelques questions rapides suffiront pour préparer votre espace.'));
+  $('note1').hidden = false;
 }
 
 function applyProposal() {
