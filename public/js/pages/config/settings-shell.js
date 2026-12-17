@@ -25,7 +25,7 @@
   const groups = [
     { id: 'espace',   title: 'Espace de travail', desc: 'Identité, membres et structure de votre espace', icon: 'business-outline' },
     { id: 'ops',      title: 'Opérations',        desc: 'Les règles qui cadrent le travail de l’équipe',  icon: 'options-outline' },
-    { id: 'outils',   title: 'Outils',            desc: 'L’assistant IA et la formation',                icon: 'sparkles-outline' },
+    { id: 'outils',   title: 'Formation',         desc: 'La formation de l’équipe',                icon: 'school-outline' },
     { id: 'securite', title: 'Sécurité et accès', desc: 'Qui voit quoi, et qui est connecté',             icon: 'shield-checkmark-outline' },
   ];
 
@@ -37,10 +37,6 @@
       desc: 'Membres, invitations, sièges, abonnement, marque et modules', kw: 'membres invitation siege abonnement facturation logo marque modules journal' },
     { id: 'cfg-general', group: 'espace', title: 'Général', icon: 'options-outline',
       desc: 'Vos sites et les personnes de l’équipe', kw: 'sites domaines statuts fuseau equipe personnes' },
-    { id: 'cfg-parties', legacy: true, module: 'tickets', group: 'espace', title: 'Rôles et parties prenantes', icon: 'people-circle-outline',
-      desc: 'Rôles, personnes et noms reconnus dans vos autres outils', kw: 'role stakeholder initiator partie prenante' },
-    { id: 'cfg-data', legacy: true, module: 'tickets', group: 'espace', title: 'Back Office', icon: 'headset-outline',
-      desc: 'L’équipe Back Office et ses identifiants', kw: 'BO donnees export sauvegarde' },
 
     { id: 'cfg-sla', module: 'tickets', group: 'ops', title: 'Délais de traitement', icon: 'stopwatch-outline',
       desc: 'Aucun, un délai unique, ou un délai par type et priorité', kw: 'SLA delai duree echeance priorite' },
@@ -51,8 +47,6 @@
     { id: 'cfg-annonces', group: 'ops', title: 'Annonces', icon: 'megaphone-outline',
       desc: 'Messages à l’équipe et rappels automatiques', kw: 'notification cloche bande rappels' },
 
-    { id: 'ai', module: 'ai', group: 'outils', title: 'Pear AI', icon: 'sparkles-outline', own: false,
-      desc: 'L’assistant IA, ses outils et sa base de connaissances', kw: 'IA AI assistant knowledge documents cle API modele' },
     { id: 'cfg-quiz', module: 'academy', group: 'outils', title: 'Quiz', icon: 'help-circle-outline',
       desc: 'Banque de questions et quiz de l’équipe', kw: 'questions formation' },
 

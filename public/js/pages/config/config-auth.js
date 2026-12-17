@@ -85,7 +85,8 @@ function _cfgEtat(page) {
     const d = (cfg.domains || []).length;
     const tk = typeof pearlModuleOn !== 'function' || pearlModuleOn('tickets');
     if (!tk) return n ? { t: '', txt: `${n} personne${n > 1 ? 's' : ''}` } : null;
-    return n || d ? { t: '', txt: `${n} personne${n > 1 ? 's' : ''} · ${d} domaine${d > 1 ? 's' : ''}` } : null;
+    const parts = [n && `${n} personne${n > 1 ? 's' : ''}`, d && `${d} domaine${d > 1 ? 's' : ''}`].filter(Boolean);
+    return parts.length ? { t: '', txt: parts.join(' · ') } : null;
   }
 
   return null;
@@ -100,12 +101,11 @@ async function _renderCfgSubPage(page) {
 
   // renderConfig() remplit domaines, équipe, SLA, BO et rota d'un coup :
   // ces rubriques partagent la même passe de rendu.
-  if (page === 'cfg-general' || page === 'cfg-sla' || page === 'cfg-data' || page === 'cfg-rota') renderConfig();
+  if (page === 'cfg-general' || page === 'cfg-sla' || page === 'cfg-rota') renderConfig();
   if (page === 'cfg-general' && typeof renderSitesAdmin === 'function') { _sitesDraft = null; renderSitesAdmin(); }
   if (page === 'cfg-general' && typeof renderOrgAdmin === 'function') renderOrgAdmin();
   if (page === 'cfg-goals')    renderGoalsConfig();
   if (page === 'cfg-vues')     renderNavProfiles();
-  if (page === 'cfg-parties')  renderParties();
   if (page === 'cfg-glossary') renderGlossaryConfig();
   if (page === 'cfg-quiz')     renderQuizManage();
   if (page === 'cfg-security') { renderConfig(); renderAbsenceAllowList(); renderFoAccess(); renderTeamAccess(); }

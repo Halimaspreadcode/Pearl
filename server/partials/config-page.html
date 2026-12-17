@@ -509,7 +509,7 @@
 
          La barre latérale porte une trentaine d'entrées : chacune a été
          ajoutée pour de bonnes raisons, mais personne n'a besoin des
-         trente. Un Back Office ne planifie pas de shifts, un observateur
+         trente. Un observateur
          ne saisit rien. Plutôt que de trancher à notre place ce que
          chaque métier doit voir, on laisse l'admin composer la vue de
          chaque profil — et la barre redevient lisible pour tout le monde.
@@ -688,35 +688,6 @@
             <input class="form-control" type="password" id="approval-password-input" placeholder="New password" style="flex:1;min-width:160px;max-width:240px">
             <button class="btn btn-primary btn-sm" onclick="saveApprovalPassword()">Save</button>
           </div>
-        </div>
-    </div>
-
-    <div class="page gm-scope" id="page-cfg-data">
-      <div class="page-title">Data</div>
-      <div class="page-sub">Équipe Back Office</div>
-        <div class="config-grid">
-        <div class="config-card" id="config-bo-list">
-          <h3>Back Office Team (BO)</h3>
-          <div id="bo-table-wrap" style="margin-bottom:14px"></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <input class="form-control" id="new-bo-name" placeholder="Name (e.g. First LAST)" style="flex:1;min-width:160px;max-width:240px">
-            <input class="form-control" id="new-bo-phone" placeholder="BO ID (e.g. 84435353)" style="flex:1;min-width:120px;max-width:180px">
-            <button class="btn btn-primary btn-sm" onclick="addBO()">Add BO</button>
-          </div>
-        </div>
-
-        <!-- Les exports (dont la sauvegarde JSON qui était ici) sont
-             réunis dans Rapports › Exports : un seul endroit à connaître. -->
-        <div class="config-card">
-          <h3>Exports</h3>
-          <div class="config-export-row">
-            <div class="config-export-desc">
-              Les exports sont dans Rapports › Exports
-              <small>Rapports, trackers, planning, absences, sauvegarde complète (JSON)</small>
-            </div>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="rpOpen('exports')">Ouvrir Rapports › Exports</button>
-          </div>
-        </div>
         </div>
     </div>
 
@@ -979,7 +950,6 @@
     <!-- Assistant IA (js/pages/ai/ai.js) : n'existe que dans le fragment admin. -->
     <div class="page gm-scope" id="page-ai"><div id="ai-root"></div></div>
     <div class="page gm-scope" id="page-indicateurs"><div id="indicateurs-root"></div></div>
-    <div class="page gm-scope" id="page-cfg-parties"><div id="parties-root"></div></div>
     <!-- L'ancien « Tableau de bord Pear AI » est désormais l'accueil de Pear AI (page-ai). -->
     <div class="page gm-scope" id="page-ai-cockpit"></div>
 
