@@ -185,8 +185,24 @@ const _hmRender = {
   },
   'team-performance'(it) {
     const p = (HM.data.data.tasks || {}).people || [];
-    return _hmHead(it) + (p.length ? p.map(x => `<div class="hm-pbar"><span class="n">${esc(x.name)}</span><span class="b"><i style="width:${x.rate}%"></i></span><span class="r">${x.done}/${x.total}</span></div>`).join('')
-      : `<div class="hm-empty">${esc(_hmT('Aucune tâche confiée sur la période.'))}</div>`);
+    if (!p.length) return _hmHead(it) + `<div class="hm-empty">${esc(_hmT('Aucune tâche confiée sur la période.'))}</div>`;
+    const ini = n => String(n).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '—';
+    const seg = (cls, n, tot) => n ? `<i class="${cls}" style="width:${(n / tot * 100).toFixed(2)}%"></i>` : '';
+    const max = it.size === 'l' ? 12 : 6;
+    const row = (x, extra) => {
+      const open = x.open != null ? x.open : x.total - x.done - (x.overdue || 0);
+      const late = x.overdue || 0;
+      const sub = `${x.done} ${esc(_hmT('sur'))} ${x.total}${late ? ` · <span class="hm-warn">${late} ${esc(_hmT('en retard'))}</span>` : ''}`;
+      return `<li class="hm-pp${extra ? ' more' : ''}"${extra ? ' hidden' : ''}>
+        <span class="av" aria-hidden="true">${esc(ini(x.name))}</span>
+        <span class="who"><b>${esc(x.name)}</b><small>${sub}</small></span>
+        <span class="bar" role="img" aria-label="${esc(`${x.done} ${_hmT('réalisées')}, ${open} ${_hmT('en cours')}, ${late} ${_hmT('en retard')}`)}">${seg('d', x.done, x.total)}${seg('o', open, x.total)}${seg('l', late, x.total)}</span>
+        <span class="pct">${x.rate}<small>%</small></span></li>`;
+    };
+    const rest = p.length - max;
+    return _hmHead(it) + `<div class="hm-pp-legend"><span><i class="d"></i>${esc(_hmT('Réalisées'))}</span><span><i class="o"></i>${esc(_hmT('En cours'))}</span><span><i class="l"></i>${esc(_hmT('En retard'))}</span></div>
+      <ul class="hm-pp-list">${p.map((x, i) => row(x, i >= max)).join('')}</ul>
+      ${rest > 0 ? `<div class="hm-foot"><button type="button" class="hm-link" onclick="this.closest('.hm-w').querySelectorAll('.hm-pp.more').forEach(l => l.hidden = false); this.parentNode.remove()">+ ${rest} ${esc(_hmT(rest > 1 ? 'autres personnes' : 'autre personne'))}</button></div>` : ''}`;
   },
   training(it) {
     const t = HM.data.data.training || {};

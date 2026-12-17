@@ -246,11 +246,13 @@ function tasksData(b, today) {
   for (const t of inP) {
     const who = String(t.assigned_to || '').trim() || '—';
     for (const name of who.split(/\s*,\s*/)) {
-      per[name] = per[name] || { name, total: 0, done: 0 };
-      per[name].total++; if (t.status === 'Done') per[name].done++;
+      per[name] = per[name] || { name, total: 0, done: 0, overdue: 0 };
+      per[name].total++;
+      if (t.status === 'Done') per[name].done++;
+      else if (t.due_date && t.due_date < today) per[name].overdue++;
     }
   }
-  const people = Object.values(per).map(p => ({ ...p, rate: p.total ? Math.round(p.done / p.total * 100) : 0 }))
+  const people = Object.values(per).map(p => ({ ...p, open: p.total - p.done - p.overdue, rate: p.total ? Math.round(p.done / p.total * 100) : 0 }))
     .sort((x, y) => y.rate - x.rate || y.done - x.done).slice(0, 12);
   return { total: inP.length, done, open: inP.length - done, overdue, rate: inP.length ? Math.round(done / inP.length * 100) : null, people };
 }
@@ -294,7 +296,7 @@ function build({ mods, period, userKey, isAdmin, packHome, full }) {
   const need = new Set(full ? WIDGETS.map(w => w.type) : layout.map(x => x.w));
   const data = {};
   if (need.has('team-today') || need.has('absences') || need.has('upcoming-absences')) data.team = teamData(mods, b, today);
-  if ((need.has('tasks') || need.has('team-performance')) && mods.includes('planning')) data.tasks = tasksData(b, today);
+  if ((need.has('tasks') || need.has('team-performance')) && mods.includes('objectives')) data.tasks = tasksData(b, today);
   if (need.has('training') && mods.includes('academy')) data.training = trainingData(b);
   if (need.has('tickets') && mods.includes('tickets')) { try { data.tickets = ticketsData(b); } catch (e) { data.tickets = null; } }
   return {

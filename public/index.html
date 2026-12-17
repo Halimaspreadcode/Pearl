@@ -367,13 +367,6 @@
       <!-- Langue de l'interface (js/core/i18n.js). -->
       <span class="tb-lang" data-lang-switch></span>
 
-      <!-- Visible uniquement quand une session admin est ouverte :
-           sinon rien n'indiquait qu'un accès élevé était actif. -->
-      <button class="topbar-btn" id="admin-session-btn" onclick="AdminSession.logout()"
-        title="Admin session active — click to close" style="display:none">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
-      </button>
-
       <!-- Cloche de rappels — FO uniquement. Masquée par défaut : c'est
            le JS qui la révèle selon le rôle, pour qu'un BO ou un
            observateur ne voie jamais un compteur qui ne le concerne pas. -->

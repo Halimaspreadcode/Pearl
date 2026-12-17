@@ -155,6 +155,7 @@
     add(T('Replier ou déplier le menu'), 'Ctrl+B', 'menu barre laterale replier deplier sidebar', () => toggleSidebarRail(), typeof toggleSidebarRail === 'function');
     add(T('Exporter le rapport du jour'), 'Excel', 'export excel daily rapport quotidien telecharger', () => exportDailyExcel(), typeof exportDailyExcel === 'function' && ticketsOn());
     add(T('Mon profil'), T('Nom, rôle, préférences'), 'profil compte moi identite', () => openUserModal(), typeof openUserModal === 'function');
+    add(T('Fermer la session administrateur'), T('Revenir à la vue sans administration'), 'admin administration cadenas session fermer quitter', () => AdminSession.logout(), typeof AdminSession !== 'undefined' && AdminSession.active);
     add(T('Se déconnecter'), T('Fermer la session'), 'deconnexion logout quitter', () => window.teamLogout(), typeof window.teamLogout === 'function' && !!(window.TeamIdentity && TeamIdentity.actif));
     return A;
   }
