@@ -30,8 +30,10 @@
     }
     if (HEX.test(b.primary || '')) {
       const r = document.documentElement.style;
-      r.setProperty('--accent', b.primary);
-      r.setProperty('--m3-primary', b.primary);
+      // Couleur de marque : tous les accents en découlent (pear-theme.css) ;
+      // en sombre, une version éclaircie pour garder le contraste.
+      r.setProperty('--pear-green', b.primary);
+      r.setProperty('--pear-green-dk', `color-mix(in srgb, ${b.primary} 70%, #fff)`);
     }
   }
 
