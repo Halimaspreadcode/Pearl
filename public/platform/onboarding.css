@@ -314,3 +314,106 @@ body.ob { min-height: 100vh; }
 @media (prefers-reduced-motion: reduce) { .ob-mod, .ob-ask, .ob-q2 { animation: none !important; } .ob-spin { animation-duration: 2s; } }
 .ob-opts input.ob-free[type="text"] { height: 32px; min-height: 0; padding: 0 12px; border-radius: 999px; font-size: 13.5px; box-shadow: none; }
 .ob-opts input.ob-free[type="text"]:focus { border-color: rgba(126,154,53,.32); box-shadow: 0 0 0 5px rgba(126,154,53,.07); }
+
+/* ── Briques : l'espace se construit pendant que Claude prépare (bricks.js) ── */
+.pb-well { --pb-cell-h: 30px; --pb-cell-w: calc(100% / 8); position: relative; width: min(100%, 440px); height: calc(6 * var(--pb-cell-h));
+  border-bottom: 1px solid rgba(0,0,0,.14); overflow: hidden; }
+.pb-b { position: absolute; height: var(--pb-cell-h); box-sizing: border-box; padding: 2px; display: block; font-style: normal;
+  transition: bottom .5s var(--ease-soft), opacity .5s var(--ease-soft), transform .5s var(--ease-soft); }
+.pb-b::before { content: ''; position: absolute; inset: 2px; border-radius: 7px; border: 1px solid; }
+.pb-g::before { background: rgba(126,154,53,.16); border-color: rgba(126,154,53,.34); }
+.pb-y::before { background: rgba(227,189,58,.18); border-color: rgba(227,189,58,.42); }
+.pb-o::before { background: rgba(224,132,58,.15); border-color: rgba(224,132,58,.36); }
+.pb-base::before { background: #7E9A35; border-color: #7E9A35; }
+.pb-b span { position: relative; display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 12px; font-size: 12.5px; font-weight: 500;
+  color: rgba(0,0,0,.74); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-base span { color: #FBFAF6; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; font-weight: 400; }
+.pb-named.pb-g::before, .pb-named.pb-y::before, .pb-named.pb-o::before { background: #fff; }
+.pb-named.pb-g::before { box-shadow: inset 3px 0 0 #7E9A35; } .pb-named.pb-y::before { box-shadow: inset 3px 0 0 #E3BD3A; } .pb-named.pb-o::before { box-shadow: inset 3px 0 0 #E0843A; }
+.pb-gone { opacity: 0; transform: scaleY(.6); }
+@media (prefers-reduced-motion: reduce) { .pb-b { transition: none; } }
+
+/* ══ Finition : écran d'attente, cartes de modules, aperçu ══
+   (l'emporte sur ce qui précède) */
+
+/* Attente : le puits dans une carte, les étapes qui se cochent dessous. */
+.ob-step.busy { align-self: center; }
+.ob-think { gap: 22px; margin-top: 0; width: 100%; }
+.ob-build { width: 100%; box-sizing: border-box; padding: 14px 16px 16px; border-radius: 18px; background: #fff;
+  border: 1px solid rgba(0,0,0,.07); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 24px 48px -32px rgba(60,70,20,.35); }
+.ob-build-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px;
+  font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: rgba(0,0,0,.42); }
+.ob-build-n { font-variant-numeric: tabular-nums; letter-spacing: .04em; color: #5E7A22; }
+.pb-well { width: 100%; --pb-cell-h: 34px; border-bottom: 0; border-radius: 12px;
+  background: radial-gradient(circle, rgba(0,0,0,.07) 1px, transparent 1.2px) 0 0 / 16px 16px, #FAF9F5; }
+.pb-b::before { border-radius: 8px; box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 1px 1px rgba(0,0,0,.03); }
+.pb-named::before { box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 10px -6px rgba(0,0,0,.18) !important; border-color: rgba(0,0,0,.08) !important; }
+.pb-named.pb-g::before, .pb-named.pb-y::before, .pb-named.pb-o::before { background: #fff; }
+.pb-b span { font-size: 13px; color: rgba(0,0,0,.78); }
+.pb-ic { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; flex: none; font-style: normal; }
+.pb-ic svg { width: 12px; height: 12px; }
+.pb-g .pb-ic { background: rgba(126,154,53,.14); color: #5E7A22; }
+.pb-y .pb-ic { background: rgba(227,189,58,.18); color: #8A6A0C; }
+.pb-o .pb-ic { background: rgba(224,132,58,.15); color: #A2531A; }
+.pb-base .pb-ic { background: rgba(255,255,255,.18); color: #fff; }
+.pb-base span { gap: 8px; }
+
+.ob-steps { list-style: none; margin: 0; padding: 0 4px; display: flex; flex-direction: column; gap: 10px; }
+.ob-steps li { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: rgba(0,0,0,.36); transition: color .5s var(--ease-soft); }
+.ob-steps li i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; box-sizing: border-box;
+  border: 1.5px solid rgba(0,0,0,.14); transition: background .4s var(--ease-soft), border-color .4s var(--ease-soft); }
+.ob-steps li.now { color: rgba(0,0,0,.86); }
+.ob-steps li.now i { border-color: rgba(126,154,53,.3); border-top-color: #7E9A35; animation: obSpin .9s linear infinite; }
+.ob-steps li.done { color: rgba(0,0,0,.6); }
+.ob-steps li.done i { background: #7E9A35; border-color: #7E9A35; color: #fff; }
+.ob-steps li.done i svg { width: 11px; height: 11px; }
+
+/* La brique qui rejoint sa carte. */
+.pb-ghost { position: fixed; z-index: 50; pointer-events: none; }
+.pb-ghost .pb-b { position: absolute; inset: 0; width: 100% !important; height: 100% !important; left: 0; bottom: auto; }
+.ob-mod.pb-target { opacity: 0; animation: none !important; }
+.ob-mod { transition: opacity .35s var(--ease-soft), border-color .25s, background .25s, box-shadow .25s; }
+
+/* Proposition : la page défile, les boutons restent à portée. */
+.ob-prop, .ob-step[data-step="6"] .ob-prop { max-height: none; overflow: visible; padding-right: 0; gap: 22px; }
+.ob-step[data-step="6"] { padding-bottom: 8px; }
+.ob-step[data-step="6"] .ob-actions { position: sticky; bottom: 0; z-index: 5; margin-top: 8px; padding: 22px 0 18px;
+  background: linear-gradient(to bottom, rgba(251,250,246,0), #FBFAF6 38%); }
+.ob-step[data-step="6"] .ob-h { margin-bottom: 22px; }
+.ob-ask { margin: 22px 0 0; }
+
+.ob-mods { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.ob-mod { padding: 14px; border-radius: 14px; gap: 6px; }
+.ob-mod.on { border-color: rgba(126,154,53,.4); box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.ob-mod:not(.on) { background: transparent; border-style: dashed; }
+.ob-mod:not(.on) b, .ob-mod:not(.on) .ob-mod-why { opacity: .7; }
+.ob-mod-h { gap: 10px; }
+.ob-mod-ic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex: none;
+  background: rgba(0,0,0,.045); color: rgba(0,0,0,.55); transition: background .25s, color .25s; }
+.ob-mod-ic svg { width: 14px; height: 14px; }
+.ob-mod.on .ob-mod-ic { background: rgba(126,154,53,.14); color: #5E7A22; }
+.ob-mod-why { padding-left: 36px; }
+.ob-mod-tag { display: none; }
+.ob-mods-more { margin-top: 16px; }
+.ob-mods-more > small { display: block; margin-bottom: 8px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: rgba(0,0,0,.38); }
+.ob-mods-s .ob-mod { padding: 11px 14px; }
+.ob-mods-s .ob-mod-why { font-size: 12.5px; }
+
+/* Aperçu : icônes des modules, sites résumés. */
+.pv-rail-items { display: contents; }
+.pv-rail i { display: grid; place-items: center; color: rgba(0,0,0,.45); }
+.pv-rail i svg { width: 13px; height: 13px; }
+.pv-rail i.on { color: var(--brand, #7E9A35); }
+.pv-mods span { display: inline-flex; align-items: center; gap: 6px; }
+.pv-mods span svg { width: 12px; height: 12px; opacity: .6; }
+.pv-top { gap: 12px; }
+.pv-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-sites { flex: none; flex-wrap: nowrap; }
+
+/* L'aperçu reste dans la fenêtre quand la proposition défile. */
+.ob-right { position: sticky; top: 12px; height: calc(100vh - 24px); box-sizing: border-box; align-self: start; }
+.ob-step[data-step="6"] { padding-top: 28px; }
+.pb-base span { color: #FBFAF6; }
+
+@media (max-width: 900px) { .ob-step[data-step="6"] .ob-actions { padding-bottom: 14px; } .ob-mod-why { padding-left: 0; } }
+@media (prefers-reduced-motion: reduce) { .ob-steps li.now i { animation: none; border-color: #7E9A35; } .ob-mod { transition: none; } }

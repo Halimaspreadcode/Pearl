@@ -60,7 +60,7 @@ const MODULE_IDS = MODULES.filter(m => !m.always).map(m => m.id);
 function schema() {
   return {
     type: 'object', additionalProperties: false,
-    required: ['summary', 'org_name', 'pack', 'modules', 'suggestions', 'questions', 'sites', 'domains', 'metrics', 'dashboard', 'unsupported'],
+    required: ['summary', 'org_name', 'pack', 'modules', 'suggestions', 'questions', 'sites', 'sites_named', 'domains', 'metrics', 'dashboard', 'unsupported'],
     properties: {
       summary: { type: 'string', description: "2 à 3 phrases, à la deuxième personne, qui expliquent ce qui est préparé et pourquoi." },
       org_name: { type: 'string', description: "Nom de l'organisation s'il est donné dans la description, sinon chaîne vide." },
@@ -72,6 +72,7 @@ function schema() {
       questions: { type: 'array', description: '0 à 3 questions pour affiner, seulement sur ce qui change le réglage.',
         items: { type: 'object', additionalProperties: false, required: ['question', 'options'],
           properties: { question: { type: 'string' }, options: { type: 'array', items: { type: 'string' }, description: '2 à 4 réponses courtes possibles.' } } } },
+      sites_named: { type: 'boolean', description: 'Vrai si la description (ou une précision du client) nomme au moins un site, une ville, une agence ou une boutique ; faux si les sites sont inventés par défaut.' },
       sites: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['code', 'name'],
         properties: { code: { type: 'string', description: '2 à 8 lettres majuscules ou chiffres' }, name: { type: 'string' } } } },
       domains: { type: 'array', items: { type: 'string' }, description: 'Catégories de demandes ou de tickets, 3 à 8.' },
@@ -114,7 +115,7 @@ ${widgets}
 Règles :
 - Choisis le pack le plus proche ; « generic » si aucun ne correspond vraiment.
 - N'active que les modules utiles à ce client. Respecte les dépendances. N'active « tickets » que si le client traite des demandes, réclamations, interventions ou incidents.
-- Sites : ceux que le client nomme (boutiques, agences, villes, entrepôts…). Code de 2 à 8 lettres majuscules ou chiffres, sans accent, lisible (ex. « LYON », « PAR2 »). Si aucun site n'est nommé, propose un seul site au nom de l'activité.
+- Sites : ceux que le client nomme (boutiques, agences, villes, entrepôts…). Code de 2 à 8 lettres majuscules ou chiffres, sans accent, lisible (ex. « LYON », « PAR2 »). Si aucun site n'est nommé, propose un seul site au nom de l'activité et mets « sites_named » à faux ; sinon à vrai. Un nombre seul (« 4 boutiques ») sans nom ne compte pas comme nommé.
 - Indicateurs : 2 à 6 indicateurs business que le client voudra suivre (chiffre d'affaires, panier moyen, satisfaction, production, délais…). Ce sont des valeurs saisies ou importées : ne promets aucune connexion automatique à un autre logiciel. Donne une cible seulement si le client en cite une, sinon null.
 - Tableau de bord : 5 à 9 blocs, les plus utiles d'abord, seulement des blocs dont le module est actif. « metric » et « metric-trend » reprennent les indicateurs dans l'ordre.
 - Catégories : 3 à 8 catégories de demandes adaptées au métier, seulement si « tickets » est actif ; sinon liste vide.
@@ -149,7 +150,9 @@ function clean(raw) {
   const questions = (Array.isArray(raw.questions) ? raw.questions : []).map(q => ({
     question: str(q && q.question, 160), options: [...new Set((Array.isArray(q && q.options) ? q.options : []).map(o => str(o, 60)).filter(Boolean))].slice(0, 4),
   })).filter(q => q.question.length >= 5).slice(0, 3);
-  return { summary: str(raw.summary, 600), org_name: str(raw.org_name, 80), pack, modules, suggestions, questions, sites, domains, metrics, dashboard, unsupported };
+  // Sites nommés par le client : l'inscription ne les redemande pas.
+  const sites_named = raw.sites_named === true && sites.length > 0;
+  return { summary: str(raw.summary, 600), org_name: str(raw.org_name, 80), pack, modules, suggestions, questions, sites, sites_named, domains, metrics, dashboard, unsupported };
 }
 
 // Modules choisis par le client à partir de la proposition : validés, et le
