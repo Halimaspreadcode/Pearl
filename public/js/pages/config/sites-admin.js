@@ -25,7 +25,7 @@ function renderSitesAdmin() {
       <span class="text-muted" style="font-size:12px;min-width:70px">${s._known ? `${ticketsOf(s.code).length} ticket(s)` : 'nouveau'}</span>
       <button type="button" class="btn btn-ghost btn-sm" onclick="_sitesDraft.splice(${i}, 1); renderSitesAdmin()" aria-label="Retirer">Retirer</button>
     </div>`;
-  box.innerHTML = (_sitesDraft.length ? _sitesDraft.map(row).join('') : '<div class="text-muted" style="margin-bottom:8px">Aucun site : ajoutez-en un pour créer des tickets.</div>')
+  box.innerHTML = (_sitesDraft.length ? _sitesDraft.map(row).join('') : '<div class="text-muted" style="margin-bottom:8px">Aucun site pour l’instant : ajoutez le premier.</div>')
     + `<div style="display:flex;gap:8px;margin-top:6px">
          <button type="button" class="btn btn-ghost btn-sm" onclick="_sitesDraft.push({ code: '', name: '', city: '', country: '' }); renderSitesAdmin()">+ Ajouter un site</button>
          <button type="button" class="btn btn-primary btn-sm" onclick="saveSitesAdmin()">Enregistrer les sites</button>

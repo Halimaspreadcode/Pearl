@@ -60,7 +60,7 @@ function _slaLegLabel(leg) {
 }
 function slaTarget(ticket) {
   const key = `${ticket.type} ${ticket.priority}`;
-  const raw = state.config.sla_hours?.[key];
+  const raw = state.config.sla_style === 'none' ? null : state.config.sla_hours?.[key];
   if (!raw) return '-';
   if (isDualSLAEntry(raw)) {
     const wa    = raw.workaround ? _slaLegLabel(raw.workaround) : null;

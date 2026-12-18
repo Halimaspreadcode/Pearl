@@ -162,7 +162,7 @@ function _wpEmptyState(weekCount) {
   const filtered = wpFilter || (wpOwner && !mine) || wpSearch.trim();
   if (filtered) {
     return `<div class="wp-empty">
-      <div class="wp-empty-ico"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14"/></svg></div>
+      <div class="wp-empty-ico"><svg class="ion" width="26" height="26" aria-hidden="true" viewBox="0 0 512 512"><path d="M456.69 421.39 362.6 327.3a173.8 173.8 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.8 173.8 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3M97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8"/></svg></div>
       <div class="wp-empty-t">No item matches</div>
       <div class="wp-empty-s">${weekCount} item${weekCount > 1 ? 's' : ''} this week, but none match the active filters.</div>
       <div class="wp-empty-act"><button class="wp-empty-btn primary" onclick="wpClearFilters()">Clear the filters</button></div>
@@ -170,7 +170,7 @@ function _wpEmptyState(weekCount) {
   }
   const isCur = _progressWeekRange(progressAnchorDate).weekStart === _wpCurWeek();
   return `<div class="wp-empty">
-    <div class="wp-empty-ico"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2m0 16H5V9h14zM7 11h5v5H7z"/></svg></div>
+    <div class="wp-empty-ico"><svg class="ion" width="26" height="26" aria-hidden="true" viewBox="0 0 512 512"><rect width="416" height="384" x="48" y="80" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="32" rx="48"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M128 48v32M384 48v32"/><rect width="96" height="96" x="112" y="224" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" rx="13"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M464 160H48"/></svg></div>
     <div class="wp-empty-t">Empty week</div>
     <div class="wp-empty-s">No item has been logged for this week yet. Add what is planned, then tick as you go.</div>
     <div class="wp-empty-act">
@@ -440,7 +440,7 @@ function _wpRenderLockNote(item, locked) {
     ? `Assigned by <b>${esc(item.assigned_by || 'the admin')}</b>${item.assigned_at ? ` on ${esc(_wpFmtDate(item.assigned_at.slice(0, 10)))}` : ''}`
     : `Agreed in the review of <b>${esc(_wpFmtDate(item.o2o_date || item.week_start))}</b>`;
   box.innerHTML = `
-    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2M9 6a3 3 0 0 1 6 0v2H9z"/></svg>
+    <svg class="ion" width="17" height="17" aria-hidden="true" viewBox="0 0 512 512"><path d="M368 192h-16v-80a96 96 0 1 0-192 0v80h-16a64.07 64.07 0 0 0-64 64v176a64.07 64.07 0 0 0 64 64h224a64.07 64.07 0 0 0 64-64V256a64.07 64.07 0 0 0-64-64m-48 0H192v-80a64 64 0 1 1 128 0Z"/></svg>
     <div>
       <div class="wp-locknote-t">${src}</div>
       <div class="wp-locknote-d">You can move the status. The wording${item.admin_task ? ', due date and priority' : ''} can only be changed by the admin.</div>

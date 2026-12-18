@@ -23,6 +23,8 @@ const invites = require('./invites');
 const activity = require('./activity');
 const stripe = require('./stripe');
 const assistant = require('./setup-assistant');
+const passwordReset = require('./password-reset');
+const support = require('./support');
 
 const router = express.Router();
 const PLATFORM_DIR = path.join(__dirname, '../../public/platform');
@@ -63,7 +65,23 @@ const publicTenant = t => ({
 // ═════════════════════ DOMAINE DE LA PLATEFORME ═════════════════════
 const platform = express.Router();
 
-platform.get('/', (req, res) => res.sendFile(path.join(PLATFORM_DIR, 'index.html')));
+// Pages publiques avec aperçu de lien : og:image et og:url doivent être des
+// adresses complètes (WhatsApp, LinkedIn), d'où l'origine posée à l'envoi.
+const _pages = new Map();
+function sendShareable(file) {
+  return (req, res, next) => {
+    let html = _pages.get(file);
+    if (html === undefined) {
+      try { html = require('fs').readFileSync(path.join(PLATFORM_DIR, file), 'utf8'); } catch (e) { return next(e); }
+      if (process.env.NODE_ENV === 'production' || process.env.VERCEL) _pages.set(file, html);
+    }
+    const host = String(req.headers.host || '').replace(/[^a-zA-Z0-9.:[\]-]/g, '');
+    const origin = `${req.protocol === 'https' || req.secure ? 'https' : 'http'}://${host}`;
+    res.type('html').send(html.split('__ORIGIN__').join(origin));
+  };
+}
+
+platform.get('/', sendShareable('index.html'));
 
 // Entrée d'un espace en mode chemin : /o/acme (puis /o/acme/<chemin>).
 // Le cookie retient l'organisation ; /o/- revient à la plateforme.
@@ -81,6 +99,9 @@ platform.get(/^\/o\/([^/]+)(\/.*)?$/, wrap(async (req, res) => {
 }));
 platform.get('/signup', (req, res) => res.sendFile(path.join(PLATFORM_DIR, 'signup.html')));
 platform.get(['/connexion', '/login'], (req, res) => res.sendFile(path.join(PLATFORM_DIR, 'connexion.html')));
+// Mot de passe oublié : même parcours sur le site et dans chaque espace.
+platform.use(passwordReset);
+platform.use(support);
 // Connexion depuis le site : email + mot de passe, puis l'espace (ou le
 // choix entre plusieurs) avec un jeton de transfert à usage court.
 platform.post('/api/platform/login', authLimiter, wrap(async (req, res) => {
@@ -98,7 +119,7 @@ platform.post('/api/platform/login', authLimiter, wrap(async (req, res) => {
   if (!spaces.length) return res.status(404).json({ error: "Ce compte n'est rattaché à aucun espace. Demandez une invitation à votre administrateur." });
   res.json({ ok: true, spaces });
 }));
-platform.get(['/securite', '/security'], (req, res) => res.sendFile(path.join(PLATFORM_DIR, 'securite.html')));
+platform.get(['/securite', '/security'], sendShareable('securite.html'));
 // Offres dans la devise du visiteur (pays détecté, ou ?currency=).
 platform.get('/api/platform/plans', (req, res) => {
   const d = billing.detectCurrency(req, req.query.currency);
@@ -490,6 +511,9 @@ tenantRouter.post('/api/team/account-logout', (req, res) => {
   res.clearCookie(S.ADMIN_COOKIE, { path: '/' });
   res.json({ ok: true });
 });
+
+tenantRouter.use(passwordReset);
+tenantRouter.use(support);
 
 // Arrivée depuis l'inscription : jeton de transfert à usage court.
 tenantRouter.get('/auth/handoff', (req, res) => {

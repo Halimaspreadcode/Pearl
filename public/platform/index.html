@@ -8,11 +8,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pear · Le tableau de bord de votre entreprise</title>
 <meta name="description" content="Le tableau de bord de votre entreprise : indicateurs business, équipes, plannings, absences, objectifs et rapports. Un espace à vos couleurs.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pear">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Pear · Le tableau de bord de votre entreprise">
+<meta property="og:description" content="Indicateurs business, équipes, plannings, absences, objectifs et rapports, dans un espace à vos couleurs. Essai gratuit de 14 jours.">
+<meta property="og:url" content="__ORIGIN__/">
+<meta property="og:image" content="__ORIGIN__/img/og-pear.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pear : vos chiffres, vos équipes, un seul tableau de bord.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pear · Le tableau de bord de votre entreprise">
+<meta name="twitter:description" content="Indicateurs business, équipes, plannings, absences, objectifs et rapports, dans un espace à vos couleurs. Essai gratuit de 14 jours.">
+<meta name="twitter:image" content="__ORIGIN__/img/og-pear.jpg">
 <link rel="icon" type="image/svg+xml" href="/img/pear-icon.svg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/img/pear-icon-180.png">
+<script src="/platform/theme.js"></script>
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/platform/site.css">
+<link rel="stylesheet" href="/css/ionicons.css">
+<link rel="stylesheet" href="/css/help.css">
 <link rel="stylesheet" href="/css/fields.css">
 </head>
 <body>
@@ -24,6 +42,7 @@
   <a class="l opt" href="/securite">Sécurité</a>
   <a class="l" href="/connexion">Se connecter</a>
   <span data-lang-switch></span>
+  <button type="button" class="theme-t" data-theme-toggle aria-label="Mode sombre"></button>
   <a class="cta" href="/signup">Commencer</a>
 </nav>
 
@@ -138,14 +157,19 @@
 <!-- ═══ SÉCURITÉ ═══ -->
 <section class="sec-tight">
   <div class="wrap">
-    <div class="safe rv">
-      <span class="ic t" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>
-      <h2 class="h-serif">Vos données d'abord,</h2>
-      <div class="toggles" aria-hidden="true"><div class="tr" id="toggles"></div></div>
-      <h2 class="h-serif">et vous gardez la main</h2>
-      <p class="lead">Chaque organisation a ses données à elle, isolées des autres. Vous décidez qui voit quoi, chaque action importante est tracée, et vous pouvez tout exporter quand vous le voulez.</p>
-      <a class="b-soft" href="/securite">En savoir plus sur la sécurité →</a>
-      <span class="ic b" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/></svg></span>
+    <div class="trust rv">
+      <div class="trust-l">
+        <span class="tag-pill">Sécurité</span>
+        <h2 class="h-serif">Vos données d'abord, <em>et vous gardez la main.</em></h2>
+        <p class="lead">Chaque organisation a ses données à elle, isolées des autres. Vous décidez qui voit quoi, chaque action importante est tracée, et vous pouvez tout exporter quand vous le voulez.</p>
+        <a class="b-soft" href="/securite">En savoir plus sur la sécurité →</a>
+      </div>
+      <ul class="trust-r">
+          <li><span class="ti" aria-hidden="true"><svg class="ion" viewBox="0 0 512 512" aria-hidden="true"><ellipse cx="256" cy="112" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" rx="176" ry="80"/><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M432 112v288c0 44.183-78.798 80-176 80S80 444.183 80 400V112"/><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M432 256c0 44.183-78.798 80-176 80S80 300.183 80 256"/></svg></span><span><b>Isolées par organisation</b><span>Chaque espace a ses propres données, jamais mélangées avec celles d’un autre.</span></span></li>
+          <li><span class="ti" aria-hidden="true"><svg class="ion" viewBox="0 0 512 512" aria-hidden="true"><path d="M402 168c-2.93 40.67-33.1 72-66 72s-63.12-31.32-66-72c-3-42.31 26.37-72 66-72s69 30.46 66 72" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M336 304c-65.17 0-127.84 32.37-143.54 95.41-2.08 8.34 3.15 16.59 11.72 16.59h263.65c8.57 0 13.77-8.25 11.72-16.59C463.85 335.36 401.18 304 336 304Z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M200 185.94c-2.34 32.48-26.72 58.06-53 58.06s-50.7-25.57-53-58.06C91.61 152.15 115.34 128 147 128s55.39 24.77 53 57.94" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M206 306c-18.05-8.27-37.93-11.45-59-11.45-52 0-102.1 25.85-114.65 76.2-1.65 6.66 2.53 13.25 9.37 13.25H154" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"/></svg></span><span><b>Accès par rôle</b><span>Propriétaire, administrateur, manager, membre ou lecture seule : chacun voit ce qu’il doit voir.</span></span></li>
+          <li><span class="ti" aria-hidden="true"><svg class="ion" viewBox="0 0 512 512" aria-hidden="true"><path d="M256 64C150 64 64 150 64 256s86 192 192 192 192-86 192-192S362 64 256 64Z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M256 128v144h96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg></span><span><b>Tout est tracé</b><span>Connexions, droits modifiés, exports : le journal d’activité en garde la trace.</span></span></li>
+          <li><span class="ti" aria-hidden="true"><svg class="ion" viewBox="0 0 512 512" aria-hidden="true"><path d="M336 176h40a40 40 0 0 1 40 40v208a40 40 0 0 1-40 40H136a40 40 0 0 1-40-40V216a40 40 0 0 1 40-40h40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="m176 272 80 80 80-80M256 48v288" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg></span><span><b>Export à tout moment</b><span>Vos données vous appartiennent : exportez tout quand vous voulez. Jamais revendues.</span></span></li>
+      </ul>
     </div>
   </div>
 </section>
@@ -165,8 +189,10 @@
       <div><h4>Métiers</h4><ul id="foot-packs"></ul></div>
       <div><h4>Ressources</h4><ul><li><a href="/securite">Sécurité</a></li><li><a href="/securite#faq">Questions fréquentes</a></li><li><a href="mailto:contact@pear.app">Contact</a></li></ul></div>
       <div><h4>Mon espace</h4><ul><li><a href="/signup">Créer un espace</a></li><li><a href="/connexion">Se connecter</a></li><li><a href="/o/-">Changer d'espace</a></li></ul></div>
-      <div class="seal" translate="no">Pear</div>
     </div>
+  </div>
+  <div class="wordmark" aria-hidden="true" translate="no"><span>Pear</span></div>
+  <div class="wrap">
     <div class="foot-bottom">
       <span>Copyright &nbsp; © <span id="year"></span></span>
       <span>Conçu et développé par Pear</span>
@@ -176,5 +202,8 @@
 </footer>
 
 <script src="/platform/site.js"></script>
+<div data-help-fab></div>
+<script src="/js/core/ionicons.js"></script>
+<script src="/js/core/help.js"></script>
 </body>
 </html>

@@ -60,7 +60,7 @@ function _wpCard(item, opts = {}) {
 
       <button class="wp-check ${checkCls}" title="${nextLabel}" aria-label="${nextLabel}"
               onclick="event.stopPropagation();wpCycleStatus('${esc(item.id)}')">
-        <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+        <svg class="ion" width="13" height="13" aria-hidden="true" viewBox="0 0 512 512"><path d="M416 128 192 384l-96-96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
       </button>
 
       <div class="wp-card-main">
@@ -69,10 +69,10 @@ function _wpCard(item, opts = {}) {
           ? `<div class="wp-card-note">${esc(item.instructions)}</div>` : ''}
         <div class="wp-card-meta">
           ${adm ? `<span class="wp-pill s-adm" title="${esc(reason || ('Assigned by ' + (item.assigned_by || 'the admin')))}">
-            <svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true"><path fill="currentColor" d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2M9 6a3 3 0 0 1 6 0v2H9z"/></svg>
+            <svg class="ion" width="10" height="10" aria-hidden="true" viewBox="0 0 512 512"><path d="M368 192h-16v-80a96 96 0 1 0-192 0v80h-16a64.07 64.07 0 0 0-64 64v176a64.07 64.07 0 0 0 64 64h224a64.07 64.07 0 0 0 64-64V256a64.07 64.07 0 0 0-64-64m-48 0H192v-80a64 64 0 1 1 128 0Z"/></svg>
             Assigned</span>` : ''}
           ${o2o ? `<span class="wp-pill s-o2o" title="Action agreed in the review of ${esc(_wpFmtDate(item.o2o_date || item.week_start))} — counts towards the score">
-            <svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true"><path fill="currentColor" d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10m0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5"/></svg>
+            <svg class="ion" width="10" height="10" aria-hidden="true" viewBox="0 0 512 512"><path d="M332.64 64.58C313.18 43.57 286 32 256 32c-30.16 0-57.43 11.5-76.8 32.38-19.58 21.11-29.12 49.8-26.88 80.78C156.76 206.28 203.27 256 256 256s99.16-49.71 103.67-110.82c2.27-30.7-7.33-59.33-27.03-80.6M432 480H80a31 31 0 0 1-24.2-11.13c-6.5-7.77-9.12-18.38-7.18-29.11C57.06 392.94 83.4 353.61 124.8 326c36.78-24.51 83.37-38 131.2-38s94.42 13.5 131.2 38c41.4 27.6 67.74 66.93 76.18 113.75 1.94 10.73-.68 21.34-7.18 29.11A31 31 0 0 1 432 480"/></svg>
             Review</span>` : ''}
           ${prio ? `<span class="wp-pill s-prio-${esc(prio.toLowerCase())}">${esc(prio)}</span>` : ''}
           ${opts.hideOwner ? '' : `<span class="wp-meta-owner">${_wpAvatar(item.modified_by)}${esc(item.modified_by || 'Unassigned')}</span><span class="wp-sep">·</span>`}
@@ -83,7 +83,7 @@ function _wpCard(item, opts = {}) {
           ${opts.showWeek && !late ? `<span class="wp-sep">·</span><span>week of ${esc(_wpFmtDate(item.week_start))}</span>` : ''}
         </div>
         ${adm ? `<div class="wp-card-from">
-          <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10m0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5"/></svg>
+          <svg class="ion" width="12" height="12" aria-hidden="true" viewBox="0 0 512 512"><path d="M332.64 64.58C313.18 43.57 286 32 256 32c-30.16 0-57.43 11.5-76.8 32.38-19.58 21.11-29.12 49.8-26.88 80.78C156.76 206.28 203.27 256 256 256s99.16-49.71 103.67-110.82c2.27-30.7-7.33-59.33-27.03-80.6M432 480H80a31 31 0 0 1-24.2-11.13c-6.5-7.77-9.12-18.38-7.18-29.11C57.06 392.94 83.4 353.61 124.8 326c36.78-24.51 83.37-38 131.2-38s94.42 13.5 131.2 38c41.4 27.6 67.74 66.93 76.18 113.75 1.94 10.73-.68 21.34-7.18 29.11A31 31 0 0 1 432 480"/></svg>
           Assigned by ${esc(item.assigned_by || 'Admin')}${locked ? ' · wording locked' : ''}
         </div>` : ''}
       </div>
@@ -91,19 +91,19 @@ function _wpCard(item, opts = {}) {
       <div class="wp-card-acts">
         ${locked ? `
           <span class="wp-lockmark" title="${esc(reason)}" aria-label="${esc(reason)}">
-            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2M9 6a3 3 0 0 1 6 0v2H9z"/></svg>
+            <svg class="ion" width="15" height="15" aria-hidden="true" viewBox="0 0 512 512"><path d="M368 192h-16v-80a96 96 0 1 0-192 0v80h-16a64.07 64.07 0 0 0-64 64v176a64.07 64.07 0 0 0 64 64h224a64.07 64.07 0 0 0 64-64V256a64.07 64.07 0 0 0-64-64m-48 0H192v-80a64 64 0 1 1 128 0Z"/></svg>
           </span>` : `
           <button class="wp-iact" title="Modifier" aria-label="Modifier"
                   onclick="event.stopPropagation();openEditProgressItem('${esc(item.id)}')">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zm17.71-10.21a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg>
+            <svg class="ion" width="16" height="16" aria-hidden="true" viewBox="0 0 512 512"><path d="M358.62 129.28 86.49 402.08 70 442l39.92-16.49 272.8-272.13zM413.07 74.84l-11.79 11.78 24.1 24.1 11.79-11.79a16.51 16.51 0 0 0 0-23.34l-.75-.75a16.51 16.51 0 0 0-23.35 0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="44"/></svg>
           </button>
           <button class="wp-iact" title="Carry over to next week" aria-label="Carry over to next week"
                   onclick="event.stopPropagation();wpPushToNextWeek('${esc(item.id)}')">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8"/></svg>
+            <svg class="ion" width="16" height="16" aria-hidden="true" viewBox="0 0 512 512"><path d="M320 146s24.36-12-64-12a160 160 0 1 0 160 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"/><path d="m256 58 80 80-80 80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
           </button>
           <button class="wp-iact danger" title="Supprimer" aria-label="Supprimer"
                   onclick="event.stopPropagation();wpDeleteItem('${esc(item.id)}')">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg>
+            <svg class="ion" width="16" height="16" aria-hidden="true" viewBox="0 0 512 512"><path d="M296 64h-80a7.91 7.91 0 0 0-8 8v24h96V72a7.91 7.91 0 0 0-8-8" fill="none"/><path d="M432 96h-96V72a40 40 0 0 0-40-40h-80a40 40 0 0 0-40 40v24H80a16 16 0 0 0 0 32h17l19 304.92c1.42 26.85 22 47.08 48 47.08h184c26.13 0 46.3-19.78 48-47l19-305h17a16 16 0 0 0 0-32M192.57 416H192a16 16 0 0 1-16-15.43l-8-224a16 16 0 1 1 32-1.14l8 224A16 16 0 0 1 192.57 416M272 400a16 16 0 0 1-32 0V176a16 16 0 0 1 32 0Zm32-304h-96V72a7.91 7.91 0 0 1 8-8h80a7.91 7.91 0 0 1 8 8Zm32 304.57A16 16 0 0 1 320 416h-.58A16 16 0 0 1 304 399.43l8-224a16 16 0 1 1 32 1.14Z"/></svg>
           </button>`}
       </div>
     </div>`;

@@ -274,9 +274,11 @@ function _aicTodo(items, ia) {
 // Aujourd'hui : les chiffres des opérations, une ligne chacun, cliquables.
 function _aicToday() {
   const r = AIC.ops.resume || {};
+  // Le délai ne s'affiche que si l'espace en suit un (Configuration › Délais).
+  const st = typeof slaStyleOf === 'function' ? slaStyleOf() : 'priority';
   const row = (v, l, alerte) => `<button class="b3-kv${v && alerte ? ' is-alert' : ''}" onclick="renderPage('${_aicTracker()}')"><span>${l}</span><b>${v ?? '—'}</b></button>`;
   return `<section class="b3-card"><header class="b3-card-h"><h2>Opérations</h2><button class="b3-link" onclick="renderPage('${_aicTracker()}')">Tickets ↗</button></header>
-    <div class="b3-kvs">${row(r.ouverts, 'Tickets ouverts')}${row(r.breach, 'En rupture de SLA', true)}${row(r.near, 'Proches de la rupture', true)}${row(r.p12, 'P1 / P2 ouverts', true)}</div></section>`;
+    <div class="b3-kvs">${row(r.ouverts, 'Tickets ouverts')}${st !== 'none' ? row(r.breach, 'Hors délai', true) + row(r.near, 'Proches de la rupture', true) : ''}${st === 'priority' ? row(r.p12, 'P1 / P2 ouverts', true) : ''}</div></section>`;
 }
 
 // Équipe du jour : qui est en poste, qui est absent, ce qui attend côté absences.

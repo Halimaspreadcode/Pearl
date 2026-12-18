@@ -9,6 +9,8 @@ process.env.AUTH_PROVIDER = 'local';
 process.env.PEARL_SETUP_CODE = 'CODE-AI-1';
 delete process.env.ANTHROPIC_API_KEY;
 delete process.env.ANTHROPIC_AUTH_TOKEN;
+delete process.env.AI_API_KEY;
+delete process.env.AI_BASE_URL;
 delete process.env.STORE;
 useTempDataDir({});
 
@@ -107,4 +109,16 @@ test('suggestions et questions nettoyées, modules choisis validés', () => {
   const off = assistant.withModules({ ...p, dashboard: ['team-today', 'tickets'], domains: ['x'] }, ['planning']);
   assert.deepEqual(off.dashboard, ['team-today']);
   assert.deepEqual(off.domains, []);
+});
+
+test('clé de l’assistant de l’application (AI_API_KEY) reprise si elle vise Anthropic', () => {
+  assert.equal(assistant.enabled(), false);
+  process.env.AI_API_KEY = 'sk-ant-test';
+  try {
+    assert.equal(assistant.enabled(), true);
+    process.env.AI_BASE_URL = 'https://api.anthropic.com/v1';
+    assert.equal(assistant.enabled(), true);
+    process.env.AI_BASE_URL = 'https://autre-fournisseur.example/v1';
+    assert.equal(assistant.enabled(), false, 'clé d’un autre fournisseur ignorée');
+  } finally { delete process.env.AI_API_KEY; delete process.env.AI_BASE_URL; }
 });

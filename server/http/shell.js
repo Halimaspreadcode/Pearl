@@ -93,11 +93,17 @@ router.get('/admin/app', (req, res) => {
   envoyerShell(req, res, true);
 });
 
-// ── PAGE DE CONNEXION (mise de côté) ──────────────────────────
-// La page /login est conservée (public/login.html) mais n'est plus utilisée
-// pour l'instant : on est revenu à l'écran de connexion affiché par-dessus
-// l'app (public/js/core/team-gate.js). Ses adresses ramènent à l'app.
-router.get(['/login', '/login.html'], (req, res) => res.redirect(302, '/'));
+// ── PAGE DE CONNEXION ─────────────────────────────────────────
+// Vraie page (public/login.html), plus d'écran posé par-dessus l'app :
+// team-gate.js y envoie dès que l'API demande une session, avec ?next=
+// pour revenir à la page d'origine. Le domaine nu de la plateforme a sa
+// propre page /login (platform/routes.js), montée avant celle-ci.
+const LOGIN_PAGE = path.join(__dirname, '../../public/login.html');
+router.get(['/login', '/connexion'], (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.sendFile(LOGIN_PAGE);
+});
+router.get('/login.html', (req, res) => res.redirect(302, '/login'));
 // Boîte à idées : page autonome, ouverte aussi par lien de partage
 // (/idees?k=…). Les données restent derrière le verrou (routes/ideas.js).
 router.get(['/idees', '/ideas'], (req, res) => {

@@ -139,6 +139,7 @@ function _orgMembres(body) {
       </div>
       <div class="org-note" id="org-role-help">${esc(_orgT(ORG_ROLES.find(r => r[0] === 'agent')[2]))}</div>
       <div id="org-inv-result"></div>
+      <div class="org-note">${esc(_orgT('Vos équipes sont déjà dans un fichier Excel ? L’import se fait avec l’équipe Pear et nécessite un compte Business.'))} <a href="#" onclick="event.preventDefault();window.PearHelp&&PearHelp.open('import')">${esc(_orgT('Contacter l’équipe Pear'))}</a></div>
     </div>
     ${d.invites.length ? `<div class="org-card">
       <h3>Invitations en attente</h3>

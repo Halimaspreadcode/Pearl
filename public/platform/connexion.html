@@ -15,6 +15,9 @@
 <link rel="stylesheet" href="/css/showcase.css">
 <script src="/js/core/showcase.js"></script>
 <link rel="stylesheet" href="/css/fields.css">
+<style>.f-forgot { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: transparent; }
+.f-forgot:hover { color: var(--ink); text-decoration-color: currentColor; }</style>
+<link rel="stylesheet" href="/css/ionicons.css">
 </head>
 <body>
 <div class="auth-split">
@@ -29,6 +32,7 @@
         <input class="f-input" id="email" type="email" autocomplete="username" required>
         <label class="f-label" for="pw">Mot de passe</label>
         <input class="f-input" id="pw" type="password" autocomplete="current-password" required>
+        <a class="f-forgot" id="forgot" href="/mot-de-passe-oublie">Mot de passe oublié ?</a>
         <div class="f-err" id="err" role="alert"></div>
         <button class="b-black" id="go" type="submit">Se connecter</button>
         <p class="auth-alt">Pas encore d'espace ? <a href="/signup">Créer mon espace</a></p>
@@ -48,6 +52,8 @@
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const T = s => (window.pearTr ? window.pearTr(s) : s);
   const ROLE = { owner: 'Propriétaire', admin: 'Administrateur', manager: 'Manager', agent: 'Membre', observer: 'Lecture seule' };
+  // L'email saisi suit vers « Mot de passe oublié ».
+  $('forgot').addEventListener('click', () => { const v = $('email').value.trim(); if (v) $('forgot').href = '/mot-de-passe-oublie?email=' + encodeURIComponent(v); });
   $('f').addEventListener('submit', async e => {
     e.preventDefault(); $('err').textContent = ''; $('go').disabled = true;
     try {

@@ -4,7 +4,7 @@
       <div id="config-login-screen" style="display:flex;align-items:center;justify-content:center;min-height:60vh">
         <div class="m3-lock-card">
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <svg class="ion" width="20" height="20" viewBox="0 0 512 512" aria-hidden="true"><path d="M336 208v-95a80 80 0 0 0-160 0v95" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><rect width="320" height="272" x="96" y="208" rx="48" ry="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
             <span style="font-size:16px;font-weight:600">Restricted access</span>
           </div>
           <p style="font-size:13px;color:var(--mute);margin-bottom:20px">This page is restricted to administrators. Enter the password to continue.</p>
@@ -23,15 +23,7 @@
            page à part entière, atteignable depuis la barre latérale ou
            depuis ces raccourcis. -->
       <div id="config-main-screen" style="display:none">
-      <div class="cfh-head"><div>
-      <div class="page-title">Configuration</div>
-      <div class="page-sub">Everything that sets up Pear, grouped by purpose</div></div>
-      <div class="cfg-hub-search">
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14"/></svg>
-        <input id="cfg-hub-q" type="search" placeholder="Search a section…"
-               autocomplete="off" aria-label="Search a section" oninput="renderConfigHub()">
-      </div></div>
-      <div class="cfg-hub" id="cfg-hub"></div>
+      <div id="cfg-home"></div>
       </div><!-- /config-main-screen -->
     </div>
 
@@ -42,7 +34,7 @@
           <div class="page-sub">Broadcast a message to the whole FO team</div>
         </div>
         <button class="gann-fab" type="button" onclick="ouvrirCompositeur()">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <svg class="ion" width="18" height="18" viewBox="0 0 512 512" aria-hidden="true"><path d="M256 112v288M400 256H112" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
           New announcement
         </button>
       </div>
@@ -58,7 +50,7 @@
         <div class="gann-compose-bar">
           <span class="gann-compose-t">New announcement</span>
           <button class="gann-icon-btn" type="button" onclick="fermerCompositeur()" aria-label="Fermer">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <svg class="ion" width="18" height="18" viewBox="0 0 512 512" aria-hidden="true"><path d="m289.94 256 95-95A24 24 0 0 0 351 127l-95 95-95-95a24 24 0 0 0-34 34l95 95-95 95a24 24 0 1 0 34 34l95-95 95 95a24 24 0 0 0 34-34Z"/></svg>
           </button>
         </div>
 
@@ -119,21 +111,17 @@
       </div>
       <div id="ann-list"></div>
       </section>
-      <section class="gann-col gann-col-rules">
+      <section class="gann-col gann-col-rules" id="nfr-col">
 
       <!-- Rappels automatiques : l'autre moitié de ce que la cloche
            affiche. Une annonce est écrite à la main ; un rappel est
            déduit des données. Les deux arrivent au même endroit chez
            le FO, ils se règlent donc au même endroit ici. -->
       <div class="gann-list-head">
-        <span>Automatic reminders</span>
+        <span>Rappels automatiques</span>
         <span class="gann-count" id="nfr-total"></span>
       </div>
-      <div class="gann-rules-note">
-        These reminders are not written by hand: they fire on their own from the
-        FO's data (progress, tickets, tasks, quizzes). Disabling a rule removes it
-        from the bell for the whole team.
-      </div>
+      <div class="gann-rules-note">Ces rappels partent tout seuls, à partir du travail de chacun. Désactiver une règle la retire de la cloche pour toute l’équipe.</div>
       <div id="nfr-list"></div>
       </section>
       </div>
@@ -143,20 +131,15 @@
       <div class="page-title">General</div>
       <div class="page-sub">Sites, domains, team, statuses and time references</div>
         <div class="config-grid">
-        <!-- Organisation (comptes SaaS) : marque, modules, membres
-             (js/pages/config/org-admin.js). Masqué hors comptes. -->
-        <div class="config-card" style="grid-column:1/-1;display:none">
-          <h3>Organisation</h3>
-          <div id="org-admin"></div>
-        </div>
+        
         <!-- Sites de l'organisation (js/pages/config/sites-admin.js) : un
              tracker de tickets par site. -->
         <div class="config-card" style="grid-column:1/-1">
           <h3>Sites</h3>
-          <p class="text-muted" style="margin:0 0 12px;font-size:13px">Agences, plateaux, zones ou pays : chaque site a son tracker de tickets et son périmètre dans les rapports. Le code (2 à 8 lettres ou chiffres) ne se change plus une fois des tickets créés.</p>
+          <p class="text-muted" style="margin:0 0 12px;font-size:13px">Agences, boutiques, zones ou pays : les lieux où votre équipe travaille. Le code (2 à 8 lettres ou chiffres) sert de repère court.</p>
           <div id="sites-admin"></div>
         </div>
-        <div class="config-card">
+        <div data-module="tickets" class="config-card">
           <h3>Active domains</h3>
           <div id="config-domains" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"></div>
           <div style="display:flex;gap:8px">
@@ -170,18 +153,14 @@
           <div id="config-fo-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"></div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <input class="form-control" id="new-fo" placeholder="Full name..." style="flex:1;min-width:180px;max-width:240px">
-            <input class="form-control idt-mono" id="new-fo-id" placeholder="ID employé" style="width:150px" maxlength="12">
+            <input class="form-control idt-mono" data-legacy-id id="new-fo-id" placeholder="ID employé" style="width:150px" maxlength="12">
             <select class="form-control" id="new-fo-tracker" style="width:96px" data-sites="only" aria-label="Site"></select>
             <button class="btn btn-primary btn-sm" onclick="addFo()">Add</button>
           </div>
-          <p style="font-size:11.5px;color:var(--mute);margin:8px 0 0;line-height:1.5">
-            L’identifiant employé sert à reconnaître la personne quand elle
-            consulte sa performance. Il peut être ajouté plus tard en cliquant
-            sur l’identifiant d’une personne dans la liste.
-          </p>
+          <p data-legacy-id style="font-size:11.5px;color:var(--mute);margin:8px 0 0;line-height:1.5">Les personnes suivies dans l’espace. Pour leur donner un accès, invitez-les depuis Organisation.</p>
         </div>
 
-        <div class="config-card">
+        <div data-module="objectives" data-legacy-id class="config-card">
           <h3>Notation FO - Performance &amp; Engagement</h3>
           <p style="font-size:11.5px;color:var(--mute);margin:-4px 0 12px">
             Manual score (0-100) used for the ranking and the Trust Matrix. The displayed performance combines this score with automatic ticket indicators (50/50).
@@ -189,7 +168,7 @@
           <div id="config-fo-ratings"></div>
         </div>
 
-        <div class="config-card">
+        <div data-module="tickets" class="config-card">
           <h3>Ticket Statuses</h3>
           <div id="config-ticket-statuses" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"></div>
           <div style="display:flex;gap:8px">
@@ -198,13 +177,13 @@
           </div>
         </div>
 
-        <div class="config-card">
+        <div data-module="tickets" class="config-card">
           <h3>Point de départ du délai</h3>
-          <p style="font-size:12.5px;color:var(--mute);margin:0 0 10px">Heure à partir de laquelle le temps restant d’un ticket est compté, pour tous les sites.</p>
+          <p style="font-size:12.5px;color:var(--mute);margin:0 0 10px">Moment à partir duquel le délai d’une demande commence à courir, pour tous les sites.</p>
           <div style="max-width:260px">
             <div class="form-group">
               <select class="form-control" id="cfg-tref-osn" onchange="saveTimeRef()" aria-label="Point de départ du délai">
-                <option value="Occur Time">Heure de l’incident</option><option value="Detection Time">Heure de détection</option>
+                <option value="Occur Time">Création de la demande</option><option value="Detection Time">Prise en compte de la demande</option>
               </select>
               <select id="cfg-tref-oci" hidden aria-hidden="true"><option>Occur Time</option><option>Detection Time</option></select>
             </div>
@@ -224,68 +203,63 @@
           <div class="page-sub">Contractual durations and counting mode</div>
         </div>
         <button class="gsla-fab" onclick="saveSlaHours()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          <svg class="ion" width="18" height="18" viewBox="0 0 512 512" aria-hidden="true"><path d="M416 128 192 384l-96-96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
           Save
         </button>
       </div>
 
+      <!-- Niveau de suivi des délais : tous les métiers n'ont pas des
+           priorités P1/P2. Trois niveaux, du plus simple au plus fin. -->
       <div class="gsla-card">
         <div class="gsla-card-head">
-          <h3 class="gsla-card-t">Reference durations</h3>
-          <p class="gsla-card-d">
-            Les types <strong>Problème P1/P2</strong> ont deux délais indépendants :
-            contournement et résolution définitive. L’état du délai du ticket
-            suit le plus urgent des deux.
-          </p>
+          <h3 class="gsla-card-t">Comment suivez-vous vos délais ?</h3>
+          <p class="gsla-card-d">Choisissez le niveau qui correspond à votre activité. Vous pourrez en changer à tout moment.</p>
+        </div>
+        <div class="gsla-modes sla-styles" role="radiogroup" aria-label="Niveau de suivi des délais">
+          <label class="gsla-mode">
+            <input type="radio" name="cfg-sla-style" value="none" onchange="setSlaStyle(this.value)">
+            <span class="gsla-mode-body">
+              <span class="gsla-mode-t">Pas de délai</span>
+              <span class="gsla-mode-d">Les demandes n’ont pas d’échéance suivie</span>
+            </span>
+            <span class="gsla-mode-tick" aria-hidden="true"></span>
+          </label>
+          <label class="gsla-mode">
+            <input type="radio" name="cfg-sla-style" value="single" onchange="setSlaStyle(this.value)">
+            <span class="gsla-mode-body">
+              <span class="gsla-mode-t">Un délai unique</span>
+              <span class="gsla-mode-d">Le même délai pour toutes les demandes</span>
+            </span>
+            <span class="gsla-mode-tick" aria-hidden="true"></span>
+          </label>
+          <label class="gsla-mode">
+            <input type="radio" name="cfg-sla-style" value="priority" onchange="setSlaStyle(this.value)">
+            <span class="gsla-mode-body">
+              <span class="gsla-mode-t">Par type et priorité</span>
+              <span class="gsla-mode-d">Un délai pour chaque type de demande et chaque priorité</span>
+            </span>
+            <span class="gsla-mode-tick" aria-hidden="true"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="gsla-card" id="sla-single-card" hidden>
+        <div class="gsla-card-head">
+          <h3 class="gsla-card-t">Délai de traitement</h3>
+          <p class="gsla-card-d">Le temps donné pour traiter une demande, à partir de sa création.</p>
+        </div>
+        <div id="config-sla-single" class="gsla-list"></div>
+      </div>
+
+      <div class="gsla-card" id="sla-priority-card">
+        <div class="gsla-card-head">
+          <h3 class="gsla-card-t">Délais par type et priorité</h3>
+          <p class="gsla-card-d">Un délai pour chaque type de demande et chaque priorité. Cal : week-ends compris ; Biz : jours ouvrés seulement.</p>
         </div>
         <div id="config-sla" class="gsla-list"></div>
       </div>
 
-      <div class="gsla-card">
-        <div class="gsla-card-head">
-          <h3 class="gsla-card-t">Working mode</h3>
-          <p class="gsla-card-d">
-            Détermine l’horloge qui décompte les délais. Le réglage
-            <strong>calendaire / ouvré</strong> (week-ends inclus ou non) se fait
-            ligne par ligne ci-dessus.
-          </p>
-        </div>
-
-        <!-- Deux choix exclusifs : des cartes radio plutôt qu'un select,
-             pour que la différence entre Live et Drill se lise sans ouvrir
-             un menu. -->
-        <div class="gsla-modes" role="radiogroup" aria-label="Operational context">
-          <label class="gsla-mode">
-            <input type="radio" name="cfg-work-mode-opt" value="live" onchange="saveSLAMode()">
-            <span class="gsla-mode-body">
-              <span class="gsla-mode-t">Live</span>
-              <span class="gsla-mode-d">Horloge continue, 24 h/24 et 7 j/7</span>
-            </span>
-            <span class="gsla-mode-tick" aria-hidden="true"></span>
-          </label>
-          <label class="gsla-mode">
-            <input type="radio" name="cfg-work-mode-opt" value="drill" onchange="saveSLAMode()">
-            <span class="gsla-mode-body">
-              <span class="gsla-mode-t">Drill</span>
-              <span class="gsla-mode-d">Business hours only, 8:30 – 17:30</span>
-            </span>
-            <span class="gsla-mode-tick" aria-hidden="true"></span>
-          </label>
-        </div>
-
-        <!-- Conservé (masqué) : saveSLAMode() et le reste de l'app lisent
-             encore cette valeur par son identifiant. -->
-        <select id="cfg-work-mode" hidden aria-hidden="true" tabindex="-1">
-          <option value="live">Live</option>
-          <option value="drill">Drill</option>
-        </select>
-
-        <div class="gsla-hint">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
-          <span id="cfg-sla-hint"></span>
-        </div>
-      </div>
-    </div>
+</div>
 
     <div class="page gm-scope gsla" id="page-cfg-goals">
       <div class="gsla-head">
@@ -294,28 +268,17 @@
           <div class="page-sub">Team targets and performance tracking</div>
         </div>
         <button class="gsla-fab" onclick="saveGoals()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          <svg class="ion" width="18" height="18" viewBox="0 0 512 512" aria-hidden="true"><path d="M416 128 192 384l-96-96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
           Save
         </button>
       </div>
 
       <div class="gsla-card">
         <div class="gsla-card-head">
-          <h3 class="gsla-card-t">Team targets</h3>
-          <p class="gsla-card-d">
-            Quatre familles, reprises du plan trimestriel. Chaque cible est
-            affichée dans le suivi des agents avec son avancement, mesuré sur la
-            période choisie. <strong>Laisser un champ vide</strong> retire
-            l’objectif de l’affichage : la ligne passe en pointillés.
-          </p>
+          <h3 class="gsla-card-t">Cibles de l’équipe</h3>
+          <p class="gsla-card-d">Les cibles que l’équipe se fixe, comparées sur le tableau de bord pour la période choisie. <strong>Laisser un champ vide</strong> retire l’objectif.</p>
         </div>
         <div id="config-goals" class="gsla-list"></div>
-        <div class="gsla-hint">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
-          <span>La mention <strong>Plan</strong> en regard d'une ligne rappelle la cible
-          officielle du trimestre. C’est un repère : l’équipe peut viser une autre
-          valeur sur une période donnée sans la modifier.</span>
-        </div>
       </div>
     </div>
 
@@ -344,7 +307,7 @@
       <div class="eq-shell">
       <aside class="eq-rail" aria-label="Agents">
         <div class="eq-rail-search">
-          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14"/></svg>
+          <svg class="ion" width="15" height="15" aria-hidden="true" viewBox="0 0 512 512"><path d="M456.69 421.39 362.6 327.3a173.8 173.8 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.8 173.8 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3M97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8"/></svg>
           <input id="eq-rail-q" type="search" placeholder="Chercher un agent…" autocomplete="off" aria-label="Chercher un agent" oninput="eqRailSearch(this.value)">
         </div>
         <nav id="eq-rail-list"></nav>
@@ -362,7 +325,7 @@
         <div class="eq-agents" id="eq-agents" hidden>
           <div class="eq-toolbar">
             <div class="eq-search">
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14"/></svg>
+              <svg class="ion" width="16" height="16" aria-hidden="true" viewBox="0 0 512 512"><path d="M456.69 421.39 362.6 327.3a173.8 173.8 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.8 173.8 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3M97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8"/></svg>
               <input id="eq-q" type="search" placeholder="Rechercher un agent…" autocomplete="off"
                      aria-label="Rechercher un agent" oninput="eqOnSearch(this.value)">
             </div>
@@ -392,7 +355,7 @@
            team-hub.js). La vue affichée suit perfUI.tab (setPerfTab). -->
       <div class="gsla-head">
         <button class="gsla-fab" onclick="savePerfScorecard()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          <svg class="ion" width="18" height="18" viewBox="0 0 512 512" aria-hidden="true"><path d="M416 128 192 384l-96-96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
           Save
         </button>
       </div>
@@ -546,7 +509,7 @@
 
          La barre latérale porte une trentaine d'entrées : chacune a été
          ajoutée pour de bonnes raisons, mais personne n'a besoin des
-         trente. Un Back Office ne planifie pas de shifts, un observateur
+         trente. Un observateur
          ne saisit rien. Plutôt que de trancher à notre place ce que
          chaque métier doit voir, on laisse l'admin composer la vue de
          chaque profil — et la barre redevient lisible pour tout le monde.
@@ -558,7 +521,7 @@
           <div class="page-sub">Les pages que chaque profil voit dans la barre latérale</div>
         </div>
         <button class="gsla-fab" onclick="saveNavProfiles()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          <svg class="ion" width="18" height="18" viewBox="0 0 512 512" aria-hidden="true"><path d="M416 128 192 384l-96-96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
           Enregistrer
         </button>
       </div>
@@ -613,7 +576,7 @@
               </div>
               <button class="btn btn-ghost btn-sm" onclick="previewRota()">Preview</button>
               <button class="btn btn-primary btn-sm" id="rota-save-btn" onclick="saveRotaToPlanning()" style="display:none">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <svg class="ion" width="11" height="11" viewBox="0 0 512 512" aria-hidden="true"><path d="M416 128 192 384l-96-96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
                 Save to planning
               </button>
             </div>
@@ -728,35 +691,6 @@
         </div>
     </div>
 
-    <div class="page gm-scope" id="page-cfg-data">
-      <div class="page-title">Data</div>
-      <div class="page-sub">Équipe Back Office</div>
-        <div class="config-grid">
-        <div class="config-card" id="config-bo-list">
-          <h3>Back Office Team (BO)</h3>
-          <div id="bo-table-wrap" style="margin-bottom:14px"></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <input class="form-control" id="new-bo-name" placeholder="Name (e.g. First LAST)" style="flex:1;min-width:160px;max-width:240px">
-            <input class="form-control" id="new-bo-phone" placeholder="BO ID (e.g. 84435353)" style="flex:1;min-width:120px;max-width:180px">
-            <button class="btn btn-primary btn-sm" onclick="addBO()">Add BO</button>
-          </div>
-        </div>
-
-        <!-- Les exports (dont la sauvegarde JSON qui était ici) sont
-             réunis dans Rapports › Exports : un seul endroit à connaître. -->
-        <div class="config-card">
-          <h3>Exports</h3>
-          <div class="config-export-row">
-            <div class="config-export-desc">
-              Les exports sont dans Rapports › Exports
-              <small>Rapports, trackers, planning, absences, sauvegarde complète (JSON)</small>
-            </div>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="rpOpen('exports')">Ouvrir Rapports › Exports</button>
-          </div>
-        </div>
-        </div>
-    </div>
-
     <div class="page gm-scope" id="page-cfg-quiz">
       <div class="page-title">Quiz</div>
       <div class="page-sub">Team question bank and quizzes</div>
@@ -771,13 +705,13 @@
                  pose devant 30 cours répartis sur six niveaux. -->
             <div class="cfgq-toolbar">
               <div class="cfgq-search">
-                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14"/></svg>
+                <svg class="ion" width="16" height="16" aria-hidden="true" viewBox="0 0 512 512"><path d="M456.69 421.39 362.6 327.3a173.8 173.8 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.8 173.8 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3M97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8"/></svg>
                 <input id="cfg-quiz-search" type="search" autocomplete="off"
                        placeholder="Search a course, a module, a level…"
                        aria-label="Search a quiz" oninput="renderQuizManage()">
               </div>
               <select class="filter-select" id="cfg-quiz-filter" aria-label="Filter quizzes" onchange="renderQuizManage()">
-                <option value="">All courses</option>
+                <option value="">Tous les cours</option>
                 <option value="online">En ligne</option>
                 <option value="draft">Brouillons</option>
                 <option value="custom">Maison</option>
@@ -795,13 +729,13 @@
               <div style="display:flex;align-items:center;gap:8px">
                 <button class="btn btn-primary btn-sm" onclick="openNewQuizQuestion()">+ Add question</button>
                 <button class="btn btn-ghost btn-sm" type="button" onclick="closeQuizQuestions()" aria-label="Close questions" title="Close">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  <svg class="ion" width="14" height="14" viewBox="0 0 512 512" aria-hidden="true"><path d="m289.94 256 95-95A24 24 0 0 0 351 127l-95 95-95-95a24 24 0 0 0-34 34l95 95-95 95a24 24 0 1 0 34 34l95-95 95 95a24 24 0 0 0 34-34Z"/></svg>
                 </button>
               </div>
             </div>
             <div class="cfgq-toolbar">
               <div class="cfgq-search">
-                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14"/></svg>
+                <svg class="ion" width="16" height="16" aria-hidden="true" viewBox="0 0 512 512"><path d="M456.69 421.39 362.6 327.3a173.8 173.8 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.8 173.8 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3M97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8"/></svg>
                 <input id="cfg-question-search" type="search" autocomplete="off"
                        placeholder="Search a question, an answer, a topic…"
                        aria-label="Search a question" oninput="renderQuizQuestionsManage()">
@@ -892,7 +826,7 @@
                     placeholder="What should be done? e.g. Clear the pending MMC queue…"
                     oninput="asgOnInput(this)"></textarea>
           <button class="asg-send" id="asg-send" onclick="asgSubmit()" disabled>
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            <svg class="ion" width="18" height="18" aria-hidden="true" viewBox="0 0 512 512"><path d="m476.59 227.05-.16-.07L49.35 49.84A23.56 23.56 0 0 0 27.14 52 24.65 24.65 0 0 0 16 72.59v113.29a24 24 0 0 0 19.52 23.57l232.93 43.07a4 4 0 0 1 0 7.86L35.53 303.45A24 24 0 0 0 16 327v113.31A23.57 23.57 0 0 0 26.59 460a23.94 23.94 0 0 0 13.22 4 24.55 24.55 0 0 0 9.52-1.93L476.4 285.94l.19-.09a32 32 0 0 0 0-58.8"/></svg>
             <span id="asg-send-label">Assign</span>
           </button>
         </div>
@@ -1016,7 +950,6 @@
     <!-- Assistant IA (js/pages/ai/ai.js) : n'existe que dans le fragment admin. -->
     <div class="page gm-scope" id="page-ai"><div id="ai-root"></div></div>
     <div class="page gm-scope" id="page-indicateurs"><div id="indicateurs-root"></div></div>
-    <div class="page gm-scope" id="page-cfg-parties"><div id="parties-root"></div></div>
     <!-- L'ancien « Tableau de bord Pear AI » est désormais l'accueil de Pear AI (page-ai). -->
     <div class="page gm-scope" id="page-ai-cockpit"></div>
 
@@ -1051,7 +984,7 @@
         </div>
         <div class="ap-header-actions">
           <div class="ap-search">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14"/></svg>
+            <svg class="ion" width="18" height="18" aria-hidden="true" viewBox="0 0 512 512"><path d="M456.69 421.39 362.6 327.3a173.8 173.8 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.8 173.8 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3M97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8"/></svg>
             <input id="ap-search" type="search" placeholder="Search an FO, a date, a reason…"
                    autocomplete="off" oninput="renderShiftApprovals()">
           </div>
@@ -1214,7 +1147,7 @@
                 <p class="ml-sec-d" id="ml-tz-note"></p>
               </div>
               <button class="ml-btn ml-btn-tonal" onclick="mlAddSchedule()">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                <svg class="ion" width="16" height="16" viewBox="0 0 512 512" aria-hidden="true"><path d="M256 112v288M400 256H112" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
                 Nouvel envoi
               </button>
             </div>
@@ -1235,7 +1168,7 @@
                   <button role="tab" data-f="ko" onclick="mlLogFilter('ko')">Échecs</button>
                 </div>
                 <button class="ml-icon-btn" onclick="mlLoadLog()" title="Rafraîchir" aria-label="Rafraîchir le journal">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+                  <svg class="ion" width="16" height="16" viewBox="0 0 512 512" aria-hidden="true"><path d="M320 146s24.36-12-64-12a160 160 0 1 0 160 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"/><path d="m256 58 80 80-80 80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
                 </button>
               </div>
             </div>
@@ -1264,7 +1197,7 @@
                   <h3 class="ml-sec-t">Serveur d'envoi</h3>
                   <p class="ml-sec-d" id="ml-smtp-sum"></p>
                 </div>
-                <svg class="ml-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                <svg class="ion ml-chev" width="18" height="18" viewBox="0 0 512 512" aria-hidden="true"><path d="m112 184 144 144 144-144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48"/></svg>
               </summary>
               <div class="ml-grid">
                 <label class="ml-f ml-f-wide">Serveur SMTP
@@ -1341,7 +1274,7 @@
               <div class="ml-pv-row"><span class="ml-pv-l">Pièce jointe</span> <span id="ml-pv-att"></span></div>
             </div>
             <button class="ml-icon-btn" onclick="mlClosePreview()" aria-label="Fermer l'aperçu">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              <svg class="ion" width="18" height="18" viewBox="0 0 512 512" aria-hidden="true"><path d="m289.94 256 95-95A24 24 0 0 0 351 127l-95 95-95-95a24 24 0 0 0-34 34l95 95-95 95a24 24 0 1 0 34 34l95-95 95 95a24 24 0 0 0 34-34Z"/></svg>
             </button>
           </div>
           <iframe class="ml-pv-frame" id="ml-pv-frame" title="Corps du mail" sandbox=""></iframe>
@@ -1353,7 +1286,7 @@
            laissaient croire que chacun ne sauvait que sa section. -->
       <div class="ml-savebar" id="ml-savebar" hidden>
         <span class="ml-savebar-t">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+          <svg class="ion" width="16" height="16" viewBox="0 0 512 512" aria-hidden="true"><path d="M448 256c0-106-86-192-192-192S64 150 64 256s86 192 192 192 192-86 192-192Z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M250.26 166.05 256 288l5.73-121.95a5.74 5.74 0 0 0-5.79-6h0a5.74 5.74 0 0 0-5.68 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M256 367.91a20 20 0 1 1 20-20 20 20 0 0 1-20 20"/></svg>
           Modifications non enregistrées
         </span>
         <button class="ml-btn ml-btn-text" onclick="renderMailingPage()">Annuler</button>

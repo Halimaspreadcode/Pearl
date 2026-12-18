@@ -60,12 +60,12 @@ async function myInsightOpen(id) {
 }
 
 const _INS_ICO = {
-  spark: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>',
-  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>',
-  refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>',
+  spark: 'sparkles-outline',
+  check: 'checkmark',
+  target: 'locate-outline',
+  refresh: 'refresh-outline',
 };
-const _insIco = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${_INS_ICO[n]}</svg>`;
+const _insIco = n => ion(_INS_ICO[n]);
 
 function _insPaint() {
   const h = _insHost();

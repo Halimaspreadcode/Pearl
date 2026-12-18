@@ -185,16 +185,16 @@ function _identityRole(name) {
   if ((cfg.fo_list || []).includes(name))
     return { key: 'FO', cls: 'fo', label: 'Front Office',
              note: 'Your tickets and score appear in My Space.',
-             ico: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' };
+             ico: 'person-outline' };
   if ((state.boList || []).some(b => b.name === name))
     return { key: 'BO', cls: 'bo', label: 'Back Office',
              note: 'Full write access, your actions are logged.',
-             ico: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>' };
+             ico: 'book-outline' };
   // Parties prenantes (Configuration › Rôles et parties prenantes).
   const pp = _identityPartie(name);
   if (pp) return { key: pp.role.key, cls: 'obs', label: pp.role.label,
     note: `${pp.role.key} — your actions are logged under this name.`,
-    ico: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17.5" cy="9" r="2.4"/><path d="M15.5 14.2A5 5 0 0 1 21.5 19"/>' };
+    ico: 'people-outline' };
   // Hors listes FO / BO : le rôle Observateur reste ouvert — des gens
   // légitimes consultent le tracker sans y être affectés. Mais il exige un
   // nom qui ressemble à un nom : « sddd » ou « dncje » ne sont pas des
@@ -202,10 +202,10 @@ function _identityRole(name) {
   if (!_isPlausibleName(name))
     return { key: 'Invalid', cls: 'obs', label: 'Nom invalide',
              note: 'Enter your full name (first and last), as it appears in the directory.',
-             ico: '<path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="10"/>' };
+             ico: 'alert-circle-outline' };
   return { key: 'Observer', cls: 'obs', label: 'Observateur',
            note: 'Name not in the FO / BO lists — read access, your actions are still logged under this name.',
-           ico: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>' };
+           ico: 'eye-outline' };
 }
 
 // Puces de suggestion : rend visible la liste FO/BO, filtrée par ce
@@ -275,7 +275,7 @@ function updateIdentityPreview() {
       const r = _identityRole(name);
       roleEl.innerHTML =
         `<span class="idt-role ${r.cls}">
-           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${r.ico}</svg>
+           ${ion(r.ico)}
            ${r.label}${employeeId.trim() ? ' · ' + esc(employeeId.trim()) : ''}
          </span>
          <div class="idt-role-note">${r.note}</div>`;
@@ -388,6 +388,7 @@ function requireUser(action) {
 // qui ouvre ou non l'administration.
 const _SB_ROLE_LABEL = { owner: 'Propriétaire', admin: 'Administrateur', manager: 'Manager', agent: 'Membre', observer: 'Lecture seule' };
 function updateUserPill() {
+  if (typeof renderDashGreeting === 'function') renderDashGreeting();
   const org = window.PearlOrg || {};
   const acct = org.account || null;
   const name = (currentUser && currentUser.name) || (acct && (acct.person_name || String(acct.email || '').split('@')[0])) || '';

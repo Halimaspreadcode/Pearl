@@ -52,10 +52,9 @@ const AdminSession = {
     } catch { return false; }
   },
 
-  // Reflète l'état de la session dans la barre du haut.
+  // Reflète l'état de la session dans la barre latérale (plus de cadenas
+  // dans la barre du haut : on ferme la session par la palette ⌘K).
   syncIndicator() {
-    const b = document.getElementById('admin-session-btn');
-    if (b) b.style.display = this.active ? 'flex' : 'none';
     // La barre montre les écrans d'administration à la session ouverte.
     if (typeof applyNavMode === 'function') applyNavMode();
   },

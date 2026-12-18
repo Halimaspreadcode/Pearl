@@ -11,28 +11,28 @@
 // affichée à titre de repère, elle ne remplace pas la valeur saisie —
 // l'équipe peut viser autre chose sur une période donnée.
 const FO_GOAL_DEFS = [
-  { id: 'sla_rate',  label: 'Taux SLA',              unit: '%',       dir: 'min', dflt: 90,
+  { id: 'sla_rate', module: 'tickets',  label: 'Taux SLA',              unit: '%',       dir: 'min', dflt: 90,
     group: 'Reliability', plan: 98,
     hint: 'Share of tickets handled within SLA.' },
-  { id: 'breach',    label: 'Ruptures SLA',          unit: '',        dir: 'max', dflt: 0,
+  { id: 'breach', module: 'tickets',    label: 'Ruptures SLA',          unit: '',        dir: 'max', dflt: 0,
     group: 'Reliability', plan: 0,
     hint: 'Number of breaches tolerated.' },
-  { id: 'mttr',      label: 'Average resolution',    unit: 'h',       dir: 'max', dflt: 24,
+  { id: 'mttr', module: 'tickets',      label: 'Average resolution',    unit: 'h',       dir: 'max', dflt: 24,
     group: 'Responsiveness',
-    hint: 'Target average resolution time — the plan aims for −15 % vs 2025.' },
-  { id: 'resolved',  label: 'Resolved tickets',       unit: '',        dir: 'min', dflt: 50,
+    hint: 'Target average time to resolve a request.' },
+  { id: 'resolved', module: 'tickets',  label: 'Resolved tickets',       unit: '',        dir: 'min', dflt: 50,
     group: 'Responsiveness',
     hint: 'Volume resolved in the displayed period.' },
   { id: 'tasks',     label: 'Tâches accomplies',     unit: '%',       dir: 'min', dflt: 80,
     group: 'Continuity', plan: 95,
     hint: 'Part des tâches confiées réalisées (Équipe › Tâches).' },
-  { id: 'progress',  label: 'Weekly progress delivered', unit: '%',       dir: 'min', dflt: 80,
+  { id: 'progress', module: 'objectives',  label: 'Weekly progress delivered', unit: '%',       dir: 'min', dflt: 80,
     group: 'Continuity', plan: 100,
     hint: 'Share of the items agents plan themselves in “Done” (assigned tasks count above).' },
-  { id: 'training',  label: 'Quizzes passed',          unit: '%',       dir: 'min', dflt: 70,
+  { id: 'training', module: 'academy',  label: 'Quizzes passed',          unit: '%',       dir: 'min', dflt: 70,
     group: 'Discipline', plan: 80,
     hint: 'Average score on training quizzes.' },
-  { id: 'absence',   label: 'Taux d\'absence',       unit: '%',       dir: 'max', dflt: 8,
+  { id: 'absence', module: 'absences',   label: 'Taux d\'absence',       unit: '%',       dir: 'max', dflt: 8,
     group: 'Discipline', plan: 2,
     hint: 'Maximum accepted absenteeism.' },
 ];
@@ -49,8 +49,7 @@ function renderGoalsConfig() {
   const row = d => {
     const v   = g[d.id];
     const val = (v === undefined || v === null || v === '') ? '' : v;
-    const ref = d.plan === undefined ? ''
-      : `<span class="gsla-plan" title="Quarterly plan target">Plan ${d.dir === 'min' ? '≥' : '≤'} ${d.plan}${d.unit}</span>`;
+    const ref = '';
     // Un champ vide = objectif désactivé : la ligne le dit d'elle-même
     // (contour pointillé) plutôt que de laisser deviner au placeholder.
     return `<div class="gsla-row gsla-row-goal${val === '' ? ' is-unset' : ''}">
@@ -70,8 +69,14 @@ function renderGoalsConfig() {
     </div>`;
   };
 
+  // Seuls les objectifs mesurables avec les modules actifs : pas de taux
+  // SLA sans tickets (ni quand les délais ne sont pas suivis), pas de
+  // quiz sans formation, pas d'absentéisme sans absences.
+  const on = m => !m || typeof pearlModuleOn !== 'function' || pearlModuleOn(m);
+  const slaOff = (typeof slaStyleOf === 'function' ? slaStyleOf() : state.config.sla_style) === 'none';
+  const defs = FO_GOAL_DEFS.filter(d => on(d.module) && !(slaOff && (d.id === 'sla_rate' || d.id === 'breach')));
   const groups = [];
-  FO_GOAL_DEFS.forEach(d => {
+  defs.forEach(d => {
     const last = groups[groups.length - 1];
     if (last && last.name === d.group) last.defs.push(d);
     else groups.push({ name: d.group, defs: [d] });

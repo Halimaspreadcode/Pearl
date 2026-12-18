@@ -1,0 +1,39 @@
+/* ── Aide (js/core/help.js) ───────────────────────────────── */
+.ph-fab { position: fixed; right: 20px; bottom: 20px; z-index: 900; display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px 10px 12px; border-radius: 999px; border: 1px solid rgba(0,0,0,.08); background: #fff; color: #111;
+  font: 500 14px/1 var(--sans, 'Quicksand', sans-serif); box-shadow: 0 10px 30px -12px rgba(0,0,0,.35); cursor: pointer; }
+.ph-fab svg { width: 20px; height: 20px; }
+.ph-fab:hover { transform: translateY(-1px); }
+.ph-bg { position: fixed; inset: 0; z-index: 1000; background: rgba(20,20,15,.28); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.ph-bg.on { opacity: 1; pointer-events: auto; }
+.ph { position: fixed; z-index: 1001; right: 20px; bottom: 20px; width: min(380px, calc(100vw - 24px)); max-height: calc(100vh - 40px); overflow: auto;
+  background: #fff; color: #111; border-radius: 18px; padding: 22px 22px 18px; box-shadow: 0 30px 80px -30px rgba(0,0,0,.45);
+  font-family: var(--sans, 'Quicksand', sans-serif); transform: translateY(12px) scale(.98); opacity: 0; pointer-events: none;
+  transition: transform .25s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+.ph.on { transform: none; opacity: 1; pointer-events: auto; }
+.ph-x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: none; color: inherit; cursor: pointer; display: grid; place-items: center; }
+.ph-x:hover { background: rgba(0,0,0,.05); }
+.ph-x svg { width: 20px; height: 20px; }
+.ph h2 { margin: 0 0 4px; font-size: 20px; font-weight: 500; letter-spacing: -.01em; }
+.ph p { margin: 0; font-size: 13.5px; line-height: 1.5; color: rgba(0,0,0,.6); }
+.ph-ways { display: grid; gap: 8px; margin: 16px 0 6px; }
+.ph-way { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(0,0,0,.08);
+  color: inherit; text-decoration: none; font-size: 14px; }
+.ph-way:hover { border-color: rgba(0,0,0,.3); text-decoration: none; }
+.ph-way svg { width: 20px; height: 20px; }
+.ph-way small { display: block; color: rgba(0,0,0,.5); font-size: 12px; margin-top: 1px; }
+.ph-way.wa svg { color: #1FA855; }
+.ph-imp { margin-top: 14px; padding: 14px; border-radius: 12px; background: #F5F3EA; }
+.ph-imp b { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.ph-imp b svg { width: 18px; height: 18px; }
+.ph-imp a { display: inline-block; margin-top: 10px; font-size: 13.5px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.ph-tag { display: inline-block; margin-left: auto; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: #111; color: #fff; vertical-align: 1px; }
+@media (max-width: 560px) { .ph { right: 12px; left: 12px; bottom: 12px; width: auto; } .ph-fab { right: 14px; bottom: 14px; } }
+@media (prefers-reduced-motion: reduce) { .ph, .ph-bg { transition: none; } }
+[data-theme="dark"] .ph, [data-theme="dark"] .ph-fab { background: #1B1B18; color: #F4F2EA; border-color: rgba(255,255,255,.1); }
+[data-theme="dark"] .ph p, [data-theme="dark"] .ph-way small { color: rgba(255,255,255,.6); }
+[data-theme="dark"] .ph-way { border-color: rgba(255,255,255,.12); }
+[data-theme="dark"] .ph-way:hover { border-color: rgba(255,255,255,.35); }
+[data-theme="dark"] .ph-imp { background: #262620; }
+[data-theme="dark"] .ph-x:hover { background: rgba(255,255,255,.08); }
+[data-theme="dark"] .ph-tag { background: #F4F2EA; color: #111; }

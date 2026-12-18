@@ -27,14 +27,14 @@ const NF_SNOOZE_KEY = 'fo-nf-snooze';   // { [id]: ISO-date de réveil }
 const NF_ANNONCE_KEY = 'fo-nf-annonces-lues'; // { [id]: ISO-date de lecture }
 
 const NF_ICO = {
-  progress: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
-  ticket:   '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 6v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-6z"/><path d="M13 5v14"/></svg>',
-  quiz:     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg>',
-  task:     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
-  shift:    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
-  handover: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8l4 4-4 4"/><path d="M3 12h18"/></svg>',
-  chevron:  '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
-  done:     '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+  progress: '<svg class="ion" width="18" height="18" viewBox="0 0 512 512" aria-hidden="true"><path d="M352 176 217.6 336 160 272" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><rect width="384" height="384" x="64" y="64" rx="48" ry="48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="32"/></svg>',
+  ticket:   '<svg class="ion" width="18" height="18" viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32" d="M366.05 146a46.7 46.7 0 0 1-2.42-63.42 3.87 3.87 0 0 0-.22-5.26l-44.13-44.18a3.89 3.89 0 0 0-5.5 0l-70.34 70.34a23.6 23.6 0 0 0-5.71 9.24 23.66 23.66 0 0 1-14.95 15 23.7 23.7 0 0 0-9.25 5.71L33.14 313.78a3.89 3.89 0 0 0 0 5.5l44.13 44.13a3.87 3.87 0 0 0 5.26.22 46.69 46.69 0 0 1 65.84 65.84 3.87 3.87 0 0 0 .22 5.26l44.13 44.13a3.89 3.89 0 0 0 5.5 0l180.4-180.39a23.7 23.7 0 0 0 5.71-9.25 23.66 23.66 0 0 1 14.95-15 23.6 23.6 0 0 0 9.24-5.71l70.34-70.34a3.89 3.89 0 0 0 0-5.5l-44.13-44.13a3.87 3.87 0 0 0-5.26-.22 46.7 46.7 0 0 1-63.42-2.32Z"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32" d="m250.5 140.44-16.51-16.51M294.52 184.46l-11.01-11M338.54 228.49l-11-11.01M388.07 278.01l-16.51-16.51"/></svg>',
+  quiz:     '<svg class="ion" width="18" height="18" viewBox="0 0 512 512" aria-hidden="true"><path d="M256 80a176 176 0 1 0 176 176A176 176 0 0 0 256 80Z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M200 202.29s.84-17.5 19.57-32.57C230.68 160.77 244 158.18 256 158c10.93-.14 20.69 1.67 26.53 4.45 10 4.76 29.47 16.38 29.47 41.09 0 26-17 37.81-36.37 50.8S251 281.43 251 296" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="28"/><circle cx="250" cy="348" r="20"/></svg>',
+  task:     '<svg class="ion" width="18" height="18" viewBox="0 0 512 512" aria-hidden="true"><path d="M352 176 217.6 336 160 272" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><rect width="384" height="384" x="64" y="64" rx="48" ry="48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="32"/></svg>',
+  shift:    '<svg class="ion" width="18" height="18" viewBox="0 0 512 512" aria-hidden="true"><path d="M256 64C150 64 64 150 64 256s86 192 192 192 192-86 192-192S362 64 256 64Z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M256 128v144h96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>',
+  handover: '<svg class="ion" width="18" height="18" viewBox="0 0 512 512" aria-hidden="true"><path d="m268 112 144 144-144 144M392 256H100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48"/></svg>',
+  chevron:  '<svg class="ion" width="16" height="16" viewBox="0 0 512 512" aria-hidden="true"><path d="m184 112 144 144-144 144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48"/></svg>',
+  done:     '<svg class="ion" width="24" height="24" viewBox="0 0 512 512" aria-hidden="true"><path d="M416 128 192 384l-96-96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>',
 };
 
 // Trois niveaux, trois couleurs. `late` est le seul rouge de tout
@@ -56,17 +56,17 @@ const NF_TONE = {
 // périodique : tout est réévalué toutes les 60 s, mais une règle de
 // shift ne peut être vraie que pendant le créneau du FO.
 const NF_RULES = [
-  { id: 'wp-empty',  cat: 'My Tasks',      label: 'Progression hebdo non remplie',
+  { id: 'wp-empty', module: 'objectives',  cat: 'My Tasks',      label: 'Progression hebdo non remplie',
     freq: 'All week, while nothing is entered',      tone: 'due',  def: true },
-  { id: 'wp-open',   cat: 'My Tasks',      label: 'Unfinished items this week',
+  { id: 'wp-open', module: 'objectives',   cat: 'My Tasks',      label: 'Unfinished items this week',
     freq: 'All week, if items remain open',   tone: 'info', def: true },
-  { id: 'wp-late',   cat: 'My Tasks',      label: 'Overdue items from past weeks',
+  { id: 'wp-late', module: 'objectives',   cat: 'My Tasks',      label: 'Overdue items from past weeks',
     freq: 'Continuously until resolved',                    tone: 'late', def: true },
-  { id: 'tk-shift',  cat: 'Trackers',      label: 'Log today\'s tickets',
+  { id: 'tk-shift', module: 'tickets',  cat: 'Trackers',      label: 'Log today\'s tickets',
     freq: 'During the shift only',                      tone: 'due',  def: true },
-  { id: 'tk-open',   cat: 'Trackers',      label: 'Tickets still open',
+  { id: 'tk-open', module: 'tickets',   cat: 'Trackers',      label: 'Tickets still open',
     freq: 'During the shift only',                      tone: 'info', def: true },
-  { id: 'qz-week',   cat: 'Formation',     label: 'Weekly quiz not taken',
+  { id: 'qz-week', module: 'academy',   cat: 'Formation',     label: 'Weekly quiz not taken',
     freq: 'Once a week, if no quiz',              tone: 'due',  def: true },
 ];
 
@@ -76,9 +76,15 @@ const NF_RULE_BY_ID = Object.fromEntries(NF_RULES.map(r => [r.id, r]));
 // personne. Le réglage vit dans la config serveur (et non en
 // localStorage) : c'est une décision d'équipe, pas une préférence de
 // navigateur — elle doit valoir sur tous les postes.
+// Une règle n'existe que si son module est actif (pas de rappel de
+// tickets sans le module Tickets).
+function nfRuleAvailable(r) {
+  return !r || !r.module || typeof pearlModuleOn !== 'function' || pearlModuleOn(r.module);
+}
 function nfRuleOn(id) {
   const rules = (typeof state !== 'undefined' && state.config?.nf_rules) || {};
   const r = NF_RULE_BY_ID[id];
+  if (!nfRuleAvailable(r)) return false;
   return id in rules ? !!rules[id] : (r ? r.def : true);
 }
 

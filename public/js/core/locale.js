@@ -57,25 +57,70 @@ function _applyCountryNav() {
 }
 
 function _syncCountryDot() {
-  document.querySelectorAll('#country-toggle .country-toggle-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.scope === getActiveCountry());
+  const scope = getActiveCountry();
+  document.querySelectorAll('#country-toggle .site-opt').forEach(btn => {
+    const on = btn.dataset.scope === scope;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
   });
+  const v = document.getElementById('site-pick-v');
+  if (v) v.textContent = scope === 'ALL' ? 'All sites' : siteName(scope);
 }
 
-// Boutons du sélecteur : « All » puis un par site. Masqué avec un seul site.
+// Sélecteur de site : un bouton qui dit le site affiché (« Site · Dakar »)
+// et ouvre la liste des sites, nom et code écrits en clair. Plus de
+// pastilles de couleur seules. Masqué avec un seul site.
 function renderCountryToggle() {
   const box = document.getElementById('country-toggle');
   if (!box) return;
   const sites = siteList();
   box.style.display = sites.length > 1 ? '' : 'none';
-  const globe = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
-  box.innerHTML = [`<button type="button" class="country-toggle-btn" data-scope="ALL" onclick="setActiveCountry('ALL')" title="All sites">${globe}<span>All</span></button>`]
-    .concat(sites.map(s => `<button type="button" class="country-toggle-btn" data-scope="${esc(s.code)}" onclick="setActiveCountry('${esc(s.code)}')" title="${esc(siteLabel(s.code))}">`
-      + `<span class="site-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${siteColor(s.code)}"></span><span>${esc(s.code)}</span></button>`))
-    .join('');
+  box.classList.add('site-picker');
+  const opt = (scope, name, code) => `<button type="button" class="site-opt" role="option" data-scope="${esc(scope)}" onclick="pickSite('${esc(scope)}')">`
+    + `<span class="so-name">${esc(name)}</span>${code ? `<span class="so-code">${esc(code)}</span>` : ''}`
+    + '<svg class="ion so-check" aria-hidden="true" viewBox="0 0 512 512"><path d="M416 128 192 384l-96-96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg></button>';
+  box.innerHTML = '<button type="button" class="site-pick" id="site-pick-btn" aria-haspopup="listbox" aria-expanded="false" onclick="toggleSitePicker(event)">'
+    + '<span class="sp-k">Site</span><span class="sp-v" id="site-pick-v"></span>'
+    + '<svg class="ion sp-chev" aria-hidden="true" viewBox="0 0 512 512"><path d="m112 184 144 144 144-144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48"/></svg></button>'
+    + '<div class="site-menu" id="site-menu" role="listbox" aria-label="Site" hidden>'
+    + opt('ALL', 'All sites', '')
+    + sites.map(s => { const n = siteName(s.code); return opt(s.code, n, n !== s.code ? s.code : ''); }).join('')
+    + '</div>';
   _syncCountryDot();
   _applyCountryNav();
 }
+
+function toggleSitePicker(e, force) {
+  if (e) e.stopPropagation();
+  const menu = document.getElementById('site-menu'), btn = document.getElementById('site-pick-btn');
+  if (!menu || !btn) return;
+  const open = force != null ? force : menu.hidden;
+  menu.hidden = !open;
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) { const a = menu.querySelector('.site-opt.active') || menu.querySelector('.site-opt'); if (a) a.focus(); }
+}
+function pickSite(scope) {
+  toggleSitePicker(null, false);
+  setActiveCountry(scope);
+  const btn = document.getElementById('site-pick-btn');
+  if (btn) btn.focus();
+}
+document.addEventListener('click', e => {
+  const menu = document.getElementById('site-menu');
+  if (menu && !menu.hidden && !e.target.closest('#country-toggle')) toggleSitePicker(null, false);
+});
+document.addEventListener('keydown', e => {
+  const menu = document.getElementById('site-menu');
+  if (!menu || menu.hidden) return;
+  if (e.key === 'Escape') { toggleSitePicker(null, false); const b = document.getElementById('site-pick-btn'); if (b) b.focus(); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const items = [...menu.querySelectorAll('.site-opt')];
+    const i = items.indexOf(document.activeElement);
+    const n = items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
+    if (n) n.focus();
+  }
+});
 
 function _syncCountryDropdowns() {
   const auditSel  = document.getElementById('audit-filter-tracker');

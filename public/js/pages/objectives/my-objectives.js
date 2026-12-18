@@ -670,9 +670,7 @@ function _objCardHtml(o) {
             ${steps.length ? `<span class="mo-cnt">${doneSteps}/${steps.length} milestones</span>` : ''}
           </div>
         </div>
-        <svg class="mo-caret" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <path fill="currentColor" d="M8.6 16.6 13.2 12 8.6 7.4 10 6l6 6-6 6z"/>
-        </svg>
+        <svg class="ion mo-caret" width="18" height="18" aria-hidden="true" viewBox="0 0 512 512"><path d="m184 112 144 144-144 144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48"/></svg>
       </div>
 
       ${o.pending ? Object.entries(o.pending).map(([k, v]) =>

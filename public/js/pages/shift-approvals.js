@@ -4,16 +4,16 @@
 // calculé ici et rendu visible sur la carte — pas caché dans le texte libre.
 
 const AP_TYPE = {
-  swap:    { label:'Permutation', icon:'M6.99 11 3 15l3.99 4v-3H14v-2H6.99zM21 9l-3.99-4v3H10v2h7.01v3z' },
-  change:  { label:'Changement',  icon:'M12 6v3l4-4-4-4v3a8 8 0 0 0-6.55 12.6l1.46-1.46A6 6 0 0 1 12 6m6.09 1.4-1.46 1.46A6 6 0 0 1 12 18v-3l-4 4 4 4v-3a8 8 0 0 0 6.09-12.6' },
-  absence: { label:'Absence',     icon:'M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2m0 16H5V8h14zm-2.5-6.9L15.1 10.7 12 13.8l-1.4-1.4-1.4 1.4L12 16.6z' },
-  onsite:  { label:'On-Site (Delivery)', icon:'M20 8h-3V4H3a2 2 0 0 0-2 2v11h2a3 3 0 0 0 6 0h6a3 3 0 0 0 6 0h2v-5zM6 18.5A1.5 1.5 0 1 1 7.5 17 1.5 1.5 0 0 1 6 18.5m12 0A1.5 1.5 0 1 1 19.5 17 1.5 1.5 0 0 1 18 18.5M17 12V9.5h2.5l1.96 2.5z' },
-  other:   { label:'Autre',       icon:'M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16' },
+  swap:    { label:'Permutation', icon:'swap-horizontal' },
+  change:  { label:'Changement',  icon:'sync' },
+  absence: { label:'Absence',     icon:'calendar' },
+  onsite:  { label:'On-Site (Delivery)', icon:'car' },
+  other:   { label:'Autre',       icon:'information-circle' },
 };
 const AP_STATUS = {
-  pending:  { label:'En attente', tone:'wait', icon:'M11.99 2A10 10 0 1 0 12 22a10 10 0 0 0 0-20m.01 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16m.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z' },
-  approved: { label:'Approved',  tone:'ok',   icon:'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z' },
-  rejected: { label:'Rejected',    tone:'no',   icon:'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z' },
+  pending:  { label:'En attente', tone:'wait', icon:'time' },
+  approved: { label:'Approved',  tone:'ok',   icon:'checkmark' },
+  rejected: { label:'Rejected',    tone:'no',   icon:'close' },
 };
 
 // Filtre actif piloté par les tuiles de la vue d'ensemble.
@@ -257,8 +257,8 @@ function _apCard(r, hasConflict) {
   const pastille = isPending
     ? `<button type="button" class="ap-icon ap-icon-sel${sel ? ' is-sel' : ''}" role="checkbox" aria-checked="${sel}"
          title="${sel ? 'Deselect' : 'Select'}" aria-label="Select ${esc(r.fo_name)}'s request"
-         onclick="apToggleSel('${r.id}',event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${sel ? AP_STATUS.approved.icon : type.icon}"/></svg></button>`
-    : `<div class="ap-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${st.icon}"/></svg></div>`;
+         onclick="apToggleSel('${r.id}',event)">${ion(sel ? AP_STATUS.approved.icon : type.icon)}</button>`
+    : `<div class="ap-icon">${ion(st.icon)}</div>`;
   return `<div class="ap-card ${isPending ? '' : 'is-done'}${sel ? ' is-sel' : ''}"
     style="--ap-c-fg:var(--ap-${tone});--ap-c-cont:var(--ap-${tone}-cont)">
     ${pastille}
@@ -274,7 +274,7 @@ function _apCard(r, hasConflict) {
         <span class="ap-date">${_apDateLabel(r.date)}</span>
         <span class="ap-dot">·</span>
         <span class="ap-shift">${esc(current)}</span>
-        ${target ? `<span class="ap-arrow"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M10 17l5-5-5-5v10z"/></svg></span>
+        ${target ? `<span class="ap-arrow"><svg class="ion" width="16" height="16" aria-hidden="true" viewBox="0 0 512 512"><path d="m190.06 414 163.12-139.78a24 24 0 0 0 0-36.44L190.06 98c-15.57-13.34-39.62-2.28-39.62 18.22v279.6c0 20.5 24.05 31.56 39.62 18.18"/></svg></span>
                     <span class="ap-shift is-target">${esc(target)}</span>` : ''}
         ${r.swap_with ? `<span class="ap-dot">·</span><span>avec <b>${esc(r.swap_with)}</b></span>` : ''}
       </div>
@@ -293,7 +293,7 @@ function _apCard(r, hasConflict) {
         <button class="ap-act ap-act-icon" title="Delete request"
                 aria-label="Delete ${esc(r.fo_name)}'s request"
                 onclick="apDeleteRequest('${r.id}')">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg>
+          <svg class="ion" aria-hidden="true" viewBox="0 0 512 512"><path d="M296 64h-80a7.91 7.91 0 0 0-8 8v24h96V72a7.91 7.91 0 0 0-8-8" fill="none"/><path d="M432 96h-96V72a40 40 0 0 0-40-40h-80a40 40 0 0 0-40 40v24H80a16 16 0 0 0 0 32h17l19 304.92c1.42 26.85 22 47.08 48 47.08h184c26.13 0 46.3-19.78 48-47l19-305h17a16 16 0 0 0 0-32M192.57 416H192a16 16 0 0 1-16-15.43l-8-224a16 16 0 1 1 32-1.14l8 224A16 16 0 0 1 192.57 416M272 400a16 16 0 0 1-32 0V176a16 16 0 0 1 32 0Zm32-304h-96V72a7.91 7.91 0 0 1 8-8h80a7.91 7.91 0 0 1 8 8Zm32 304.57A16 16 0 0 1 320 416h-.58A16 16 0 0 1 304 399.43l8-224a16 16 0 1 1 32 1.14Z"/></svg>
         </button>
       `}
     </div>
@@ -312,7 +312,7 @@ function _apEmptyState() {
   const [t, s] = q ? ['No result', `No request matches “${q}”.`]
                    : (M[_apFilter] || M.all);
   return `<div class="ap-empty">
-    <div class="ap-empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+    <div class="ap-empty-icon"><svg class="ion" aria-hidden="true" viewBox="0 0 512 512"><path d="M416 128 192 384l-96-96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg></div>
     <div class="ap-empty-t">${esc(t)}</div>
     <div class="ap-empty-s">${esc(s)}</div>
   </div>`;

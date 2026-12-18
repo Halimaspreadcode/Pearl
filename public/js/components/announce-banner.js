@@ -25,7 +25,7 @@ const ANN_BANNER_TONS = {
 function annBannerHtml(a, apercu) {
   const t = ANN_BANNER_TONS[a.level] || ANN_BANNER_TONS.info;
   return `<div class="ann-band" role="${apercu ? 'presentation' : 'alert'}" style="--ab-bg:${t.bg};--ab-fg:${t.fg}">
-    <svg class="ann-band-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+    <svg class="ion ann-band-i" width="20" height="20" aria-hidden="true" viewBox="0 0 512 512"><path d="M407.94 52.22S321.3 160 240 160H80a16 16 0 0 0-16 16v96a16 16 0 0 0 16 16h160c81.3 0 167.94 108.23 167.94 108.23 6.06 8 24.06 2.52 24.06-9.83V62c0-12.31-17-18.82-24.06-9.78M64 256s-16-6-16-32 16-32 16-32M448 246s16-4.33 16-22-16-22-16-22M256 160v128M112 160v128" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M144 288v168a8 8 0 0 0 8 8h53a16 16 0 0 0 15.29-20.73C211.91 416.39 192 386.08 192 336h16a16 16 0 0 0 16-16v-16a16 16 0 0 0-16-16h-16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
     <div class="ann-band-txt">
       <span class="ann-band-tag">${esc(t.mot)}</span>
       <b class="ann-band-t">${esc(a.title || '')}</b>

@@ -208,7 +208,7 @@ function renderQuizManage() {
              onclick="toggleQuizLevel(${n})" role="button" tabindex="0"
              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleQuizLevel(${n})}"
              aria-expanded="${!shut}" title="${shut ? 'Expand' : 'Collapse'} level ${n}">
-          <svg class="cfgq-caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          <svg class="ion cfgq-caret" width="14" height="14" aria-hidden="true" viewBox="0 0 512 512"><path d="m112 184 144 144 144-144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48"/></svg>
           <span style="font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:${lv.c};background:${lv.cc};border-radius:20px;padding:2px 9px">Niveau ${n}</span>
           <span style="font-size:13px;font-weight:600;color:var(--m3-on-surface)">${_cfgqMark(theme, term)}</span>
           ${theme === lv.label ? '' : `<span style="font-size:11px;color:var(--mute)">${esc(lv.label)}</span>`}

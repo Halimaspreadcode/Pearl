@@ -74,7 +74,7 @@ function _hmPaint() {
       <div class="hm-bar-l"><span class="hm-title">${esc(_hmT('Tableau de bord'))}</span><span class="hm-src">${esc(_hmT(src))}</span></div>
       <div class="hm-bar-r">
         <div class="hm-seg" role="group" aria-label="${esc(_hmT('Période'))}">${periods.map(([k, l]) => `<button type="button" class="${HM.period === k ? 'on' : ''}" onclick="renderHome('${k}')">${esc(_hmT(l))}</button>`).join('')}</div>
-        ${HM.edit ? '' : `<button type="button" class="hm-btn" onclick="hmStartEdit()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>${esc(_hmT('Personnaliser'))}</button>`}
+        ${HM.edit ? '' : `<button type="button" class="hm-btn" onclick="hmStartEdit()"><svg class="ion" viewBox="0 0 512 512" aria-hidden="true"><path d="M384 224v184a40 40 0 0 1-40 40H104a40 40 0 0 1-40-40V168a40 40 0 0 1 40-40h167.48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M459.94 53.25a16.06 16.06 0 0 0-23.22-.56L424.35 65a8 8 0 0 0 0 11.31l11.34 11.32a8 8 0 0 0 11.34 0l12.06-12c6.1-6.09 6.67-16.01.85-22.38M399.34 90 218.82 270.2a9 9 0 0 0-2.31 3.93L208.16 299a3.91 3.91 0 0 0 4.86 4.86l24.85-8.35a9 9 0 0 0 3.93-2.31L422 112.66a9 9 0 0 0 0-12.66l-9.95-10a9 9 0 0 0-12.71 0"/></svg>${esc(_hmT('Personnaliser'))}</button>`}
       </div>
     </div>
     ${HM.edit ? `<div class="hm-edit-bar">
@@ -92,6 +92,8 @@ function _hmPaint() {
     </div>`;
   _hmMountTickets();
   if (HM.edit) _hmBindDrag();
+  else if (typeof hmBindWidgets === 'function') hmBindWidgets();
+  if (typeof renderFirstSteps === 'function') renderFirstSteps();
 }
 
 function _hmTools(it) {
@@ -185,8 +187,24 @@ const _hmRender = {
   },
   'team-performance'(it) {
     const p = (HM.data.data.tasks || {}).people || [];
-    return _hmHead(it) + (p.length ? p.map(x => `<div class="hm-pbar"><span class="n">${esc(x.name)}</span><span class="b"><i style="width:${x.rate}%"></i></span><span class="r">${x.done}/${x.total}</span></div>`).join('')
-      : `<div class="hm-empty">${esc(_hmT('Aucune tâche confiée sur la période.'))}</div>`);
+    if (!p.length) return _hmHead(it) + `<div class="hm-empty">${esc(_hmT('Aucune tâche confiée sur la période.'))}</div>`;
+    const ini = n => String(n).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '—';
+    const seg = (cls, n, tot) => n ? `<i class="${cls}" style="width:${(n / tot * 100).toFixed(2)}%"></i>` : '';
+    const max = it.size === 'l' ? 12 : 6;
+    const row = (x, extra) => {
+      const open = x.open != null ? x.open : x.total - x.done - (x.overdue || 0);
+      const late = x.overdue || 0;
+      const sub = `${x.done} ${esc(_hmT('sur'))} ${x.total}${late ? ` · <span class="hm-warn">${late} ${esc(_hmT('en retard'))}</span>` : ''}`;
+      return `<li class="hm-pp${extra ? ' more' : ''}"${extra ? ' hidden' : ''}>
+        <span class="av" aria-hidden="true">${esc(ini(x.name))}</span>
+        <span class="who"><b>${esc(x.name)}</b><small>${sub}</small></span>
+        <span class="bar" role="img" aria-label="${esc(`${x.done} ${_hmT('réalisées')}, ${open} ${_hmT('en cours')}, ${late} ${_hmT('en retard')}`)}">${seg('d', x.done, x.total)}${seg('o', open, x.total)}${seg('l', late, x.total)}</span>
+        <span class="pct">${x.rate}<small>%</small></span></li>`;
+    };
+    const rest = p.length - max;
+    return _hmHead(it) + `<div class="hm-pp-legend"><span><i class="d"></i>${esc(_hmT('Réalisées'))}</span><span><i class="o"></i>${esc(_hmT('En cours'))}</span><span><i class="l"></i>${esc(_hmT('En retard'))}</span></div>
+      <ul class="hm-pp-list">${p.map((x, i) => row(x, i >= max)).join('')}</ul>
+      ${rest > 0 ? `<div class="hm-foot"><button type="button" class="hm-link" onclick="this.closest('.hm-w').querySelectorAll('.hm-pp.more').forEach(l => l.hidden = false); this.parentNode.remove()">+ ${rest} ${esc(_hmT(rest > 1 ? 'autres personnes' : 'autre personne'))}</button></div>` : ''}`;
   },
   training(it) {
     const t = HM.data.data.training || {};

@@ -5,8 +5,8 @@ const _origRP = window.renderPage;
 
 const ADMIN_ONLY_PAGES = ['organisation', 'config', 'audit', 'shift-approvals', 'export', 'mailing',
   'cfg-annonces', 'cfg-general', 'cfg-sla', 'cfg-goals', 'cfg-perf', 'cfg-rota',
-  'cfg-security', 'cfg-data', 'cfg-quiz', 'cfg-glossary', 'cfg-sessions', 'cfg-training', 'cfg-o2o',
-  'cfg-assign', 'cfg-myteam', 'cfg-objectifs', 'cfg-vues', 'equipe', 'ai', 'ai-cockpit', 'indicateurs', 'cfg-parties'];
+  'cfg-security', 'cfg-quiz', 'cfg-glossary', 'cfg-sessions', 'cfg-training', 'cfg-o2o',
+  'cfg-assign', 'cfg-myteam', 'cfg-objectifs', 'cfg-vues', 'equipe', 'ai', 'ai-cockpit', 'indicateurs'];
 
 const REMOVED_PAGES = ['observations', 'fo-dashboard', 'fo-handover', 'fo-tasks', 'data-quality', 'ops-review'];
 
@@ -91,7 +91,7 @@ window.renderPage = function(page) {
   if (page === 'config')          { _origRP(page); _renderConfigPage();   return; }
   // Rubriques de configuration : chacune est une page, toutes derrière
   // le même verrou admin que la page Configuration d'origine.
-  if (page.startsWith('cfg-'))    { _origRP(page); _renderCfgSubPage(page); _admCrumb(page); return; }
+  if (page.startsWith('cfg-'))    { _origRP(page); _renderCfgSubPage(page); return; }
   _origRP(page);
 };
 
@@ -115,7 +115,7 @@ function _admCrumb(page) {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'adm-crumb';
-  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Configuration';
+  b.innerHTML = '<svg class="ion" viewBox="0 0 512 512" aria-hidden="true"><path d="M328 112 184 256l144 144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48"/></svg>Configuration';
   b.addEventListener('click', () => window.renderPage('config'));
   el.prepend(b);
 }

@@ -354,8 +354,7 @@ function _obtRenderAlert(rows) {
 
   if (!over.length && !stepsOnly.length) {
     el.innerHTML = `<div class="obt-ok">
-      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
-           stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      <svg class="ion" width="17" height="17" viewBox="0 0 512 512" aria-hidden="true"><path d="M416 128 192 384l-96-96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
       <span>No objective past its deadline. ${rows.length
         ? `${rows.length} objective${rows.length > 1 ? 's' : ''} on track.`
         : 'Nothing is being tracked yet.'}</span>
@@ -373,10 +372,7 @@ function _obtRenderAlert(rows) {
     ${over.length ? `
     <div class="obt-alert" role="alert">
       <div class="obt-alert-ico">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <svg class="ion" width="22" height="22" viewBox="0 0 512 512" aria-hidden="true"><path d="M85.57 446.25h340.86a32 32 0 0 0 28.17-47.17L284.18 82.58c-12.09-22.44-44.27-22.44-56.36 0L57.4 399.08a32 32 0 0 0 28.17 47.17" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="m250.26 195.39 5.74 122 5.73-121.95a5.74 5.74 0 0 0-5.79-6h0a5.74 5.74 0 0 0-5.68 5.95" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path fill="currentColor" d="M256 397.25a20 20 0 1 1 20-20 20 20 0 0 1-20 20"/></svg>
       </div>
       <div class="obt-alert-body">
         <div class="obt-alert-t">${over.length} objectif${over.length > 1 ? 's' : ''} dépassé${over.length > 1 ? 's' : ''}</div>
@@ -396,9 +392,7 @@ function _obtRenderAlert(rows) {
     ${stepsOnly.length ? `
     <div class="obt-alert is-warn">
       <div class="obt-alert-ico">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 2"/></svg>
+        <svg class="ion" width="20" height="20" viewBox="0 0 512 512" aria-hidden="true"><path d="M256 64C150 64 64 150 64 256s86 192 192 192 192-86 192-192S362 64 256 64Z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M256 128v144h96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>
       </div>
       <div class="obt-alert-body">
         <div class="obt-alert-t">${stepsOnly.reduce((n, r) => n + r.lateSteps, 0)} jalon(s) en retard</div>
