@@ -299,14 +299,31 @@
     try { it.run(); } catch (e) { console.error('[recherche]', e); }
   }
   function saisir(q) { input.value = q; sel = 0; rendu(); input.focus(); }
-  function ouvrir() { if (!input) return; if (!ouvert) { ouvert = true; document.body.classList.add('cmd-open'); sel = 0; rendu(); } input.focus(); }
+  function ouvrir() { if (!input) return; input.readOnly = false; if (!ouvert) { ouvert = true; document.body.classList.add('cmd-open'); sel = 0; rendu(); } input.focus(); }
   function fermer() { if (!input) return; ouvert = false; document.body.classList.remove('cmd-open'); input.blur(); }
 
   function monter() {
     input = document.getElementById('cmd-input'); panel = document.getElementById('cmd-panel');
     if (!input || !panel) return;
+    // Le gestionnaire de mots de passe du navigateur prend ce champ pour un
+    // identifiant (des champs mot de passe hors formulaire existent sur la
+    // page) et y met l'email de connexion. autocomplete="off" ne l'arrête
+    // pas : le champ reste en lecture seule tant qu'on n'y est pas (le
+    // navigateur ne remplit pas un champ en lecture seule), et une valeur
+    // posée par le remplissage automatique est effacée.
+    const auto = () => { try { return input.matches(':autofill'); } catch { try { return input.matches(':-webkit-autofill'); } catch { return false; } } };
+    const purger = () => { if (input.value && (auto() || document.activeElement !== input)) input.value = ''; };
+    input.readOnly = true;
+    input.addEventListener('pointerdown', () => { input.readOnly = false; });
+    input.addEventListener('focus', () => { input.readOnly = false; });
+    input.addEventListener('blur', () => { input.readOnly = true; });
+    setTimeout(purger, 0); setTimeout(purger, 800);
+    window.addEventListener('pageshow', purger);
     input.addEventListener('focus', ouvrir);
-    input.addEventListener('input', () => { sel = 0; if (!ouvert) ouvrir(); else rendu(); });
+    input.addEventListener('input', () => {
+      if (auto()) { input.value = ''; return; }
+      sel = 0; if (!ouvert) ouvrir(); else rendu();
+    });
     input.addEventListener('keydown', e => {
       if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(items.length - 1, sel + 1); marquer(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); marquer(); }

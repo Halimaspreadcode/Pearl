@@ -185,6 +185,13 @@ async function ensureAdminFragment() {
 // serveur ne doit pas relancer la requête à chaque rafraîchissement.
 let _adminFragmentTriedFor = null;
 
+// Un item compte comme présent s'il n'est masqué ni par le profil
+// (nav-mode-off) ni parce que son module n'est pas activé (branding.js).
+function navItemAlive(el) {
+  if (el.classList.contains('nav-mode-off')) return false;
+  return typeof window.pearlPageOn !== 'function' || !el.dataset.page || window.pearlPageOn(el.dataset.page);
+}
+
 function applyNavMode() {
   const canAdmin = typeof AdminSession !== 'undefined' && AdminSession.active;
   // Session admin ouverte hors de /admin/app : les écrans d'administration
@@ -234,7 +241,7 @@ function applyNavMode() {
   // Un titre de section dont tous les items sont masqués n'a plus lieu
   // d'être : on le retire aussi, sinon la barre garde des en-têtes vides.
   document.querySelectorAll('.sidebar-group[data-group]').forEach(g => {
-    const alive = !!g.querySelector('.nav-item:not(.nav-mode-off)');
+    const alive = [...g.querySelectorAll('.nav-item')].some(navItemAlive);
     g.classList.toggle('nav-mode-off', !alive);
     const section = document.querySelector(`.sidebar-section[data-section="${g.dataset.group}"]`);
     if (section) section.classList.toggle('nav-mode-off', !alive);
@@ -244,7 +251,7 @@ function applyNavMode() {
   document.querySelectorAll('.sidebar-subsection').forEach(sub => {
     let alive = false;
     for (let el = sub.nextElementSibling; el && el.classList.contains('nav-item'); el = el.nextElementSibling) {
-      if (!el.classList.contains('nav-mode-off')) { alive = true; break; }
+      if (navItemAlive(el)) { alive = true; break; }
     }
     sub.classList.toggle('nav-mode-off', !alive);
   });
@@ -262,7 +269,7 @@ function applyNavMode() {
   document.querySelectorAll('.sidebar-section:not([data-section])').forEach(section => {
     let alive = false;
     for (let el = section.nextElementSibling; el && !el.classList.contains('sidebar-section'); el = el.nextElementSibling) {
-      if (el.classList.contains('nav-item') && !el.classList.contains('nav-mode-off')) { alive = true; break; }
+      if (el.classList.contains('nav-item') && navItemAlive(el)) { alive = true; break; }
     }
     section.classList.toggle('nav-mode-off', !alive);
   });
