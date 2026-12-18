@@ -44,6 +44,8 @@
     let st = document.getElementById('pearl-mod-style');
     if (!st) { st = document.createElement('style'); st.id = 'pearl-mod-style'; document.head.appendChild(st); }
     st.textContent = [...off].map(p => `.nav-item[data-page="${CSS.escape(p)}"]`).join(',') + (off.size ? '{display:none !important}' : '');
+    // Les titres de section restés sans item disparaissent avec eux.
+    if (typeof window.applyNavMode === 'function') { try { window.applyNavMode(); } catch (e) {} }
   }
   window.pearlModuleOn = id => !window.PearlOrg.modules || window.PearlOrg.modules.includes(id);
   window.pearlPageOn = p => !window.PearlOrg.pages || !window.PearlOrg.all_pages.includes(p) || window.PearlOrg.pages.includes(p);

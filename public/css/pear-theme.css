@@ -120,3 +120,14 @@ body { color: var(--m3-on-surface); -webkit-font-smoothing: antialiased; }
 :root[data-theme="dark"] .hm-w, :root[data-theme="dark"] .org-card, :root[data-theme="dark"] .org-kpi, :root[data-theme="dark"] .config-card,
 :root[data-theme="dark"] .d-card, :root[data-theme="dark"] .d-kpi, :root[data-theme="dark"] .gsla-card { background: #1A1914 !important; }
 :root[data-theme="light"] .tb-search { background: #FFFFFF !important; }
+
+/* Barre latérale : de l'air sous chaque titre de section et entre les
+   sections (hors barre repliée en icônes). */
+.app:not(.sb-rail) .sidebar-section { padding: 22px 12px 8px !important; }
+.app:not(.sb-rail) .sidebar-body > .sidebar-section:first-child,
+.app:not(.sb-rail) #nav-pinned-wrap .sidebar-section { padding-top: 8px !important; }
+.app:not(.sb-rail) .sidebar-section[data-section] { padding: 9px 12px !important; margin: 14px 4px 6px !important; }
+.app:not(.sb-rail) .sidebar-section[data-section].collapsed { margin-bottom: 2px !important; }
+.app:not(.sb-rail) .sidebar-section[data-section].collapsed + .sidebar-group + .sidebar-section[data-section],
+.app:not(.sb-rail) .sidebar-section[data-section].collapsed + .sidebar-section[data-section] { margin-top: 4px !important; }
+.app:not(.sb-rail) .sidebar-body .nav-item + .nav-item { margin-top: 2px; }
