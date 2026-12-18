@@ -42,6 +42,13 @@ test('nettoyage : seul ce que Pear sait faire est retenu', () => {
   assert.deepEqual(p.dashboard, ['metric', 'tickets']);
 });
 
+test('sites nommés : signalés seulement s’il en reste après nettoyage', () => {
+  const base = { summary: 's', org_name: '', pack: 'generic', modules: [], domains: [], metrics: [], dashboard: [], unsupported: [] };
+  assert.equal(assistant._clean({ ...base, sites_named: true, sites: [{ code: 'LYON', name: 'Lyon' }] }).sites_named, true);
+  assert.equal(assistant._clean({ ...base, sites_named: true, sites: [] }).sites_named, false);
+  assert.equal(assistant._clean({ ...base, sites: [{ code: 'BOUL', name: 'Boulangerie' }] }).sites_named, false);
+});
+
 test('sans clé : l’inscription continue, la description va au backlog', async () => {
   const r = await (await post('/api/platform/setup/propose', { description: 'Nous gérons 3 hôtels et voulons suivre le taux d’occupation.' })).json();
   assert.equal(r.available, false);

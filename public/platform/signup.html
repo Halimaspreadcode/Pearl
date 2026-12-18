@@ -288,6 +288,9 @@ $('f').addEventListener('submit', async e => {
     const j = await fetch(`/api/platform/slug?slug=${encodeURIComponent($('slug').value)}`).then(r => r.json()).catch(() => ({}));
     S.slugOk = j.valid && j.available;
     if (!S.slugOk) { $('err1').textContent = j.valid ? 'Cette adresse est déjà prise : modifiez-la.' : 'Adresse invalide : lettres, chiffres et tirets.'; $('slug-row').classList.add('on'); return; }
+    // Sites déjà nommés dans la description (Claude ou repli) : on ne les
+    // redemande pas, ils restent modifiables en revenant en arrière.
+    if (S.sitesFromDesc && S.sites.length) return go(4);
     return go(S.prop || S.packGuessed ? 3 : 2);
   }
   if (S.step === 3) {
@@ -396,7 +399,21 @@ function guessPack(text) {
   }
   return tie ? null : best;
 }
+// Sans l'assistant : sites nommés après « à », « sur », « : » (« 3 agences à
+// Lyon, Bron et Vienne »). Pré-remplis seulement : l'étape Sites les montre.
+const NOT_SITE = /^(France|Europe|Afrique|Belgique|Suisse|Canada|Maroc|Sénégal|Nous|Notre|Nos|Je|Le|La|Les|Un|Une|Des)$/;
+function extractSites(text) {
+  const W = "[A-ZÀ-ÖØ-Þ][\\p{L}'’-]+(?:[ -](?:sur|en|la|le|de)?[ -]?[A-ZÀ-ÖØ-Þ][\\p{L}'’-]+)?(?: \\d{1,3}\\b)?";
+  const re = new RegExp(`(?:(?:^|\\s)(?:à|au|sur)|:)\\s+(${W}(?:\\s*(?:,|et)\\s*${W})*)`, 'gu');
+  const out = [];
+  for (const m of String(text).matchAll(re))
+    for (const n of m[1].split(/\s*(?:,|\bet\b)\s*/u)) if (n && !NOT_SITE.test(n) && !out.includes(n)) out.push(n);
+  return out.slice(0, 12);
+}
 function fallbackSetup(description) {
+  const named = extractSites(description);
+  S.sitesFromDesc = false;
+  if (named.length && !S.sitesTouched) { S.sites = []; named.forEach(n => S.sites.push({ code: siteCode(n), name: n })); S.sitesTouched = true; renderChips(); preview(); }
   const id = guessPack(description);
   const p = id && S.packs.find(x => x.id === id);
   S.packGuessed = !!p;
@@ -415,6 +432,7 @@ function applyProposal() {
   const p = S.prop;
   S.pack = p.pack;
   if (p.sites.length) { S.sites = p.sites.map(x => ({ code: x.code, name: x.name })); S.sitesTouched = true; }
+  S.sitesFromDesc = !!p.sites_named;
   if (p.org_name && !$('org').value.trim()) { $('org').value = p.org_name; if (!S.slugTouched) { $('slug').value = slugify(p.org_name); checkSlug(); } }
   renderPacks(); renderChips(); preview();
 }
@@ -430,7 +448,7 @@ function renderProposal() {
   $('pr-summary').textContent = p.summary;
   $('prop').innerHTML = `
     <div class="ob-pblock ob-pmods"><small>${esc(T('Modules conseillés'))} <em>${esc(T('touchez pour activer ou retirer'))}</em></small>${modCards(p)}</div>
-    ${p.sites.length ? `<div class="ob-pblock"><small>${esc(T('Sites'))}</small>${chips(p.sites, x => x.name)}</div>` : ''}
+    ${p.sites.length ? `<div class="ob-pblock"><small>${esc(T(p.sites_named ? 'Sites repérés dans votre description' : 'Sites'))}</small>${chips(p.sites, x => x.name)}</div>` : ''}
     ${p.metrics.length ? `<div class="ob-pblock"><small>${esc(T('Indicateurs suivis'))}</small>${chips(p.metrics, fmt)}</div>` : ''}
     ${p.domains.length ? `<div class="ob-pblock"><small>${esc(T('Catégories de demandes'))}</small>${chips(p.domains)}</div>` : ''}
     ${p.dashboard.length ? `<div class="ob-pblock"><small>${esc(T('Tableau de bord'))}</small>${chips(p.dashboard, w => WL[w] || w)}</div>` : ''}
