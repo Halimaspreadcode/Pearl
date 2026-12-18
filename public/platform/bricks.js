@@ -7,9 +7,14 @@
 // puits se vide et les vrais modules tombent à leur tour : le socle d'abord,
 // sur toute la largeur, puis chaque module choisi, deux par rangée.
 //
-//   PearBricks.start(el)             → briques d'attente, en boucle
-//   await PearBricks.build(el, mods) → modules nommés, puis rend la main
-//   PearBricks.stop(el)              → arrêt net (erreur, retour)
+//   PearBricks.start(el)                     → briques d'attente, en boucle
+//   await PearBricks.build(el, items, onOne) → modules nommés ({ id, label,
+//                                              icon }), onOne(i, n) à chaque
+//                                              brique posée, puis rend la main
+//   PearBricks.capture(el)                   → positions des briques nommées
+//   PearBricks.fly(shots, target)            → chaque brique rejoint la carte
+//                                              [data-m] de son module
+//   PearBricks.stop(el)                      → arrêt net (erreur, retour)
 //
 // Mouvements doux, sans rebond. prefers-reduced-motion : le mur apparaît
 // d'un coup, sans chute.
@@ -34,14 +39,20 @@
   }
 
   // Une brique : position en cellules (col, rangée depuis le bas, largeur).
-  function brick(el, { col, row, w, tone, label }) {
+  function brick(el, { col, row, w, tone, label, icon, id }) {
     const b = document.createElement('i');
     b.className = `pb-b pb-${tone}${label ? ' pb-named' : ''}`;
     b.style.left = `calc(${col} * var(--pb-cell-w))`;
     b.style.bottom = `calc(${row} * var(--pb-cell-h))`;
     b.style.width = `calc(${w} * var(--pb-cell-w))`;
     b.dataset.row = row; b.dataset.w = w;
-    if (label) { const t = document.createElement('span'); t.textContent = label; b.appendChild(t); }
+    if (id) b.dataset.m = id;
+    if (label) {
+      const t = document.createElement('span');
+      if (icon && window.ion) t.insertAdjacentHTML('beforeend', `<em class="pb-ic">${window.ion(icon)}</em>`);
+      t.appendChild(document.createTextNode(label));
+      b.appendChild(t);
+    }
     el.appendChild(b);
     if (!reduce() && b.animate) {
       // Chute depuis le haut du puits jusqu'à sa place, en ralentissant.
@@ -104,25 +115,64 @@
   }
 
   // Les vrais modules : socle sur toute la largeur, puis deux par rangée.
-  async function build(el, labels) {
+  async function build(el, items, onOne) {
     const s = well(el);
     const run = ++s.run;
     stop(el);
     reset(el, s);
     if (!reduce()) await wait(420);
-    const [base, ...rest] = labels;
-    const plan = [{ col: 0, row: 0, w: COLS, tone: 'base', label: base }];
-    rest.slice(0, (ROWS - 1) * 2).forEach((label, i) => {
-      plan.push({ col: (i % 2) * (COLS / 2), row: 1 + Math.floor(i / 2), w: COLS / 2, tone: TONES[i % TONES.length], label });
+    const [base, ...rest] = items;
+    const plan = [{ col: 0, row: 0, w: COLS, tone: 'base', ...base }];
+    rest.slice(0, (ROWS - 1) * 2).forEach((it, i) => {
+      plan.push({ col: (i % 2) * (COLS / 2), row: 1 + Math.floor(i / 2), w: COLS / 2, tone: TONES[i % TONES.length], ...it });
     });
-    for (const p of plan) {
+    for (let i = 0; i < plan.length; i++) {
       if (s.run !== run) return;
-      brick(el, p);
-      if (!reduce()) await wait(260);
+      brick(el, plan[i]);
+      if (onOne) onOne(i + 1, plan.length);
+      if (!reduce()) await wait(240);
     }
     // Le temps de voir le mur fini avant de passer à la proposition.
-    await wait(reduce() ? 300 : 700);
+    await wait(reduce() ? 250 : 650);
   }
 
-  window.PearBricks = { start, build, stop };
+  // Photo des briques nommées, à prendre avant que l'écran ne change.
+  function capture(el) {
+    return [...el.querySelectorAll('.pb-named[data-m]')].map(b => {
+      const r = b.getBoundingClientRect();
+      return { id: b.dataset.m, rect: r, html: b.outerHTML, cls: b.className };
+    });
+  }
+
+  // Chaque brique glisse jusqu'à la carte de son module, puis s'efface
+  // pendant que la carte apparaît. Les cartes hors de vue arrivent seules.
+  function fly(shots, root) {
+    if (reduce() || !shots.length || !root) return;
+    const view = root.getBoundingClientRect();
+    shots.forEach((sh, i) => {
+      const card = root.querySelector(`[data-m="${sh.id}"]`);
+      if (!card) return;
+      const to = card.getBoundingClientRect();
+      if (to.bottom > Math.min(innerHeight, view.bottom + 40) || to.width === 0) return;
+      card.classList.add('pb-target');
+      const ghost = document.createElement('div');
+      ghost.className = 'pb-ghost';
+      ghost.innerHTML = sh.html;
+      const inner = ghost.firstChild;
+      inner.style.cssText = '';
+      Object.assign(ghost.style, { left: `${sh.rect.left}px`, top: `${sh.rect.top}px`, width: `${sh.rect.width}px`, height: `${sh.rect.height}px` });
+      document.body.appendChild(ghost);
+      const dx = to.left - sh.rect.left, dy = to.top - sh.rect.top;
+      const delay = i * 45;
+      const a = ghost.animate([
+        { transform: 'none', width: `${sh.rect.width}px`, height: `${sh.rect.height}px`, opacity: 1 },
+        { opacity: 1, offset: .7 },
+        { transform: `translate(${dx}px, ${dy}px)`, width: `${to.width}px`, height: `${to.height}px`, opacity: 0 },
+      ], { duration: 620, delay, easing: EASE, fill: 'both' });
+      setTimeout(() => card.classList.remove('pb-target'), delay + 360);
+      a.onfinish = () => ghost.remove();
+    });
+  }
+
+  window.PearBricks = { start, build, capture, fly, stop };
 })();
