@@ -51,6 +51,8 @@
     const modsOff = Array.isArray(o.modules) && Array.isArray(o.all_modules) ? o.all_modules.filter(m => !o.modules.includes(m)) : [];
     const sel = [...[...off].map(p => `.nav-item[data-page="${CSS.escape(p)}"]`), ...modsOff.map(m => `[data-module="${CSS.escape(m)}"]`)];
     st.textContent = sel.length ? `${sel.join(',')}{display:none !important}` : '';
+    // Gardée pour le prochain chargement : la barre s'affiche d'emblée juste.
+    try { localStorage.setItem('pearl-org-pages', JSON.stringify({ css: st.textContent })); } catch (e) {}
     // Les titres de section restés sans item disparaissent avec eux.
     if (typeof window.applyNavMode === 'function') { try { window.applyNavMode(); } catch (e) {} }
   }
@@ -71,7 +73,10 @@
         appliquerModules();
       })
       .catch(() => { window.PearlOrg.pret = true; })
-      .then(() => { if (typeof window.applyNavMode === 'function') { try { window.applyNavMode(); } catch (e) {} } });
+      .then(() => {
+        if (typeof window.applyNavMode === 'function') { try { window.applyNavMode(); } catch (e) {} }
+        document.documentElement.classList.remove('org-loading');
+      });
   }
   window.pearlReloadOrg = charger;
   const go = () => charger();

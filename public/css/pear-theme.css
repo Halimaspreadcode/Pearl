@@ -131,3 +131,14 @@ body { color: var(--m3-on-surface); -webkit-font-smoothing: antialiased; }
 .app:not(.sb-rail) .sidebar-section[data-section].collapsed + .sidebar-group + .sidebar-section[data-section],
 .app:not(.sb-rail) .sidebar-section[data-section].collapsed + .sidebar-section[data-section] { margin-top: 4px !important; }
 .app:not(.sb-rail) .sidebar-body .nav-item + .nav-item { margin-top: 2px; }
+
+/* Tant que l'organisation n'est pas chargée (branding.js), les entrées de
+   la barre restent invisibles : rien n'apparaît pour disparaître ensuite. */
+html.org-loading .sidebar-body { visibility: hidden; }
+.sidebar-body { animation: sbIn .35s ease both; }
+@keyframes sbIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sidebar-body { animation: none; } }
+
+/* Liens dans le texte : couleur d'accent, lisible en clair comme en sombre. */
+a:not([class]) { color: var(--accent); text-underline-offset: 2px; }
+a:not([class]):hover { color: color-mix(in srgb, var(--accent) 80%, var(--m3-on-surface, #000)); }

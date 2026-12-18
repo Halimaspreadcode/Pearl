@@ -271,7 +271,7 @@ window.PEAR_I18N = window.PEAR_I18N || {};
     'Employee ID (ex. hw1)': 'Identifiant employé (ex. hw1)', 'Expand menu (Ctrl+B)': 'Déployer le menu (Ctrl+B)', 'Move down': 'Descendre', 'Move up': 'Monter',
     'Notes (optional)': 'Notes (facultatif)', 'Operational context': 'Contexte opérationnel', 'Owner...': 'Responsable…', 'Quick views': 'Vues rapides', 'Sections': 'Rubriques',
     'Sort': 'Trier', 'vs previous 7 days': 'par rapport aux 7 jours précédents', 'What should be done? e.g. Clear the pending MMC queue…': 'Que faut-il faire ? Ex. traiter la file en attente…',
-    'Filter menu': 'Filtrer le menu', 'Pinned': 'Épinglés', 'All sites': 'Tous les sites', 'My reminders': 'Mes rappels', 'Detailed description': 'Description détaillée',
+    'Filter menu': 'Filtrer le menu', 'Manage sites': 'Gérer les sites', 'Pinned': 'Épinglés', 'All sites': 'Tous les sites', 'My reminders': 'Mes rappels', 'Detailed description': 'Description détaillée',
     'Observation description': "Description de l'observation", 'Short description': 'Description courte', 'Quiz name and description': 'Nom et description du quiz',
     'Goes to Admin for approval': 'Envoyé pour validation', 'Submit a shift request — it goes to Admin for approval.': "Faites une demande de créneau : elle part en validation.",
     'Admin password': 'Mot de passe admin', 'Idea box': 'Boîte à idées', 'Academy': 'Formations', 'Academy (formations)': 'Formations',

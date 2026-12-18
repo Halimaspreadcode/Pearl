@@ -80,6 +80,23 @@
 <link rel="stylesheet" href="/css/help.css">
 </head>
 <body>
+<script>
+// Barre latérale : tant que l'organisation n'est pas chargée, on ne montre
+// pas d'entrées de modules qui pourraient disparaître une seconde plus tard.
+// La dernière liste connue s'applique tout de suite (branding.js la garde).
+(function () {
+  var d = document.documentElement;
+  try {
+    var c = JSON.parse(localStorage.getItem('pearl-org-pages') || 'null');
+    if (c && typeof c.css === 'string' && !/[<@]/.test(c.css)) {
+      var st = document.createElement('style'); st.id = 'pearl-mod-style';
+      st.textContent = c.css;
+      document.head.appendChild(st);
+    } else d.classList.add('org-loading');
+  } catch (e) { d.classList.add('org-loading'); }
+  setTimeout(function () { d.classList.remove('org-loading'); }, 4000);
+})();
+</script>
 <div class="app">
 
   <!-- ══ SIDEBAR ══ -->
@@ -98,6 +115,10 @@
         <svg class="ion" viewBox="0 0 512 512" aria-hidden="true"><path d="M80 160h352M80 256h352M80 352h352" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"/></svg>
       </button>
     </div>
+
+    <!-- Sélecteur de site, en tête du menu pour qu'on le voie toujours
+         (rempli par renderCountryToggle, js/core/locale.js). -->
+    <div id="country-toggle"></div>
 
     <div class="nav-filter-wrap">
       <svg class="ion" viewBox="0 0 512 512" aria-hidden="true"><path d="M221.09 64a157.09 157.09 0 1 0 157.09 157.09A157.1 157.1 0 0 0 221.09 64Z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M338.29 338.29 448 448" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"/></svg>
@@ -156,7 +177,6 @@
         <span class="nav-item-badge" id="mes-badge" style="display:none"></span>
       </div>
 
-      <div class="sidebar-section">Trackers</div>
 
 
       <!-- Un seul tracker dans la barre : celui du site choisi en haut
@@ -361,9 +381,6 @@
         <span id="breach-count-label">0 BREACH</span>
       </div>
 
-      <!-- Sélecteur de site : « All » puis un bouton par site configuré
-           (rempli par renderCountryToggle, js/core/locale.js). -->
-      <div id="country-toggle"></div>
 
       <div class="tb-clock" id="topbar-clock"></div>
 
@@ -2303,6 +2320,7 @@
 <script src="/js/core/ionicons.js"></script>
 <script src="/js/core/help.js"></script>
 <script src="/js/core/team-gate.js"></script>
+<script src="/js/core/no-autofill.js"></script>
 <script src="/js/core/branding.js"></script>
 <script src="/vendor/exceljs.min.js"></script>
 <!-- Coquille : thème, barre latérale, bascule Simple/Admin, langue/pays,

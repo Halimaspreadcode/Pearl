@@ -74,17 +74,23 @@ function renderCountryToggle() {
   const box = document.getElementById('country-toggle');
   if (!box) return;
   const sites = siteList();
-  box.style.display = sites.length > 1 ? '' : 'none';
+  // Visible dès qu'un site existe : on voit où l'on est, et on sait où
+  // en ajouter un. Rien sans site du tout.
+  box.style.display = sites.length ? '' : 'none';
   box.classList.add('site-picker');
   const opt = (scope, name, code) => `<button type="button" class="site-opt" role="option" data-scope="${esc(scope)}" onclick="pickSite('${esc(scope)}')">`
     + `<span class="so-name">${esc(name)}</span>${code ? `<span class="so-code">${esc(code)}</span>` : ''}`
     + '<svg class="ion so-check" aria-hidden="true" viewBox="0 0 512 512"><path d="M416 128 192 384l-96-96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg></button>';
   box.innerHTML = '<button type="button" class="site-pick" id="site-pick-btn" aria-haspopup="listbox" aria-expanded="false" onclick="toggleSitePicker(event)">'
-    + '<span class="sp-k">Site</span><span class="sp-v" id="site-pick-v"></span>'
+    + '<svg class="ion sp-ico" aria-hidden="true" viewBox="0 0 512 512"><path d="M256 48c-79.5 0-144 61.39-144 137 0 87 96 224.87 131.25 272.49a15.77 15.77 0 0 0 25.5 0C304 409.89 400 272.07 400 185c0-75.61-64.5-137-144-137" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><circle cx="256" cy="192" r="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>'
+    + '<span class="sp-txt"><span class="sp-k">' + 'Site' + '</span><span class="sp-v" id="site-pick-v"></span></span>'
     + '<svg class="ion sp-chev" aria-hidden="true" viewBox="0 0 512 512"><path d="m112 184 144 144 144-144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48"/></svg></button>'
     + '<div class="site-menu" id="site-menu" role="listbox" aria-label="Site" hidden>'
-    + opt('ALL', 'All sites', '')
+    + (sites.length > 1 ? opt('ALL', 'All sites', '') : '')
     + sites.map(s => { const n = siteName(s.code); return opt(s.code, n, n !== s.code ? s.code : ''); }).join('')
+    + '<button type="button" class="site-manage" onclick="toggleSitePicker(null,false);window.PearSettings&&PearSettings.open(\'cfg-general\')">'
+    + '<svg class="ion" aria-hidden="true" viewBox="0 0 512 512"><path d="M256 112v288M400 256H112" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></svg>'
+    + 'Manage sites' + '</button>'
     + '</div>';
   _syncCountryDot();
   _applyCountryNav();

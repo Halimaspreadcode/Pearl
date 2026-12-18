@@ -20,3 +20,16 @@ input:focus, textarea:focus, select:focus, .form-control:focus, .f-input:focus, 
 input::placeholder, textarea::placeholder { color: rgba(0,0,0,.34); }
 :root[data-theme="dark"] input::placeholder, :root[data-theme="dark"] textarea::placeholder { color: rgba(255,255,255,.3); }
 @media (prefers-reduced-motion: reduce) { .ob-big:focus, .f-input:focus { transform: none; } }
+
+/* Listes déroulantes : flèche dessinée, posée à 12 px du bord.
+   Les :not(#…) donnent au sélecteur le poids de deux identifiants, pour
+   passer devant les règles de page qui remettent « background » à zéro. */
+select:not([multiple]):not([size]):not(#_pa):not(#_pb) {
+  -webkit-appearance: none !important; appearance: none !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='m112 184 144 144 144-144' fill='none' stroke='%23000' stroke-opacity='.5' stroke-linecap='round' stroke-linejoin='round' stroke-width='48'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 12px center !important; background-size: 12px 12px !important;
+  padding-right: 32px !important;
+}
+:root[data-theme="dark"] select:not([multiple]):not([size]):not(#_pa):not(#_pb) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='m112 184 144 144 144-144' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-linecap='round' stroke-linejoin='round' stroke-width='48'/%3E%3C/svg%3E") !important;
+}

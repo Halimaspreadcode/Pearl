@@ -83,6 +83,9 @@
 
   function open(id) {
     ctx = true;
+    // La vue d'ensemble n'est montrée que si on la demande (lien « Vue
+    // d'ensemble », fil d'Ariane). « Paramètres » ouvre une vraie rubrique.
+    if (!id || id === 'config') S.hubAsked = true;
     window.renderPage(id || 'config');
   }
 
@@ -179,6 +182,11 @@
     const el = document.getElementById('cfg-home');
     if (!el) return;
     if (S.pending) { const p = S.pending; S.pending = null; if (p !== 'config' && S.get(p)) { open(p); return; } }
+    if (!S.hubAsked) {
+      const first = sections.find(s => S.visible(s) && s.own !== false);
+      if (first) { open(first.id); return; }
+    }
+    S.hubAsked = false;
     const o = window.PearlOrg || {};
     const name = (o.tenant && o.tenant.name) || T('Votre espace');
     const slug = o.tenant && o.tenant.slug;
