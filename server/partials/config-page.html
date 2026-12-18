@@ -129,18 +129,17 @@
 
     <div class="page gm-scope" id="page-cfg-general">
       <div class="page-title">General</div>
-      <div class="page-sub">Sites, domains, team, statuses and time references</div>
+      <div class="page-sub">Sites, team and settings of the active modules</div>
         <div class="config-grid">
         
-        <!-- Sites de l'organisation (js/pages/config/sites-admin.js) : un
-             tracker de tickets par site. -->
+        <!-- Sites de l'organisation (js/pages/config/sites-admin.js). -->
         <div class="config-card" style="grid-column:1/-1">
           <h3>Sites</h3>
           <p class="text-muted" style="margin:0 0 12px;font-size:13px">Agences, boutiques, zones ou pays : les lieux où votre équipe travaille. Le code (2 à 8 lettres ou chiffres) sert de repère court.</p>
           <div id="sites-admin"></div>
         </div>
         <div data-module="tickets" class="config-card">
-          <h3>Active domains</h3>
+          <h3>Request categories</h3>
           <div id="config-domains" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"></div>
           <div style="display:flex;gap:8px">
             <input class="form-control" id="new-domain" placeholder="New domain..." style="flex:1;max-width:280px">
@@ -163,13 +162,13 @@
         <div data-module="objectives" data-legacy-id class="config-card">
           <h3>Notation FO - Performance &amp; Engagement</h3>
           <p style="font-size:11.5px;color:var(--mute);margin:-4px 0 12px">
-            Manual score (0-100) used for the ranking and the Trust Matrix. The displayed performance combines this score with automatic ticket indicators (50/50).
+            Manual score (0-100) used for the ranking and the Trust Matrix.
           </p>
           <div id="config-fo-ratings"></div>
         </div>
 
         <div data-module="tickets" class="config-card">
-          <h3>Ticket Statuses</h3>
+          <h3>Request statuses</h3>
           <div id="config-ticket-statuses" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"></div>
           <div style="display:flex;gap:8px">
             <input class="form-control" id="new-ticket-status" placeholder="New status..." style="flex:1;max-width:240px">

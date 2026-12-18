@@ -79,12 +79,13 @@ function _hmPaint() {
     </div>
     ${HM.edit ? `<div class="hm-edit-bar">
       <span>${esc(_hmT('Glissez les blocs pour les déplacer ; changez leur taille ou retirez-les.'))}</span><span class="sp"></span>
-      ${d.can_edit_org ? `<button type="button" class="hm-btn" onclick="hmOpenMetrics()">${esc(_hmT('Indicateurs business'))}</button>` : ''}
+      ${d.can_edit_org ? `<button type="button" class="hm-btn" onclick="hmOpenMetrics()">${esc(_hmT('Indicateurs'))}</button>` : ''}
       <button type="button" class="hm-btn ghost" onclick="hmCancelEdit()">${esc(_hmT('Annuler'))}</button>
       ${d.source === 'user' ? `<button type="button" class="hm-btn ghost" onclick="hmReset('me')">${esc(_hmT("Revenir à celle de l'organisation"))}</button>` : ''}
       ${d.personal ? `<button type="button" class="hm-btn${d.can_edit_org ? '' : ' pri'}" onclick="hmSave('me')">${esc(_hmT('Enregistrer pour moi'))}</button>` : ''}
       ${d.can_edit_org ? `<button type="button" class="hm-btn pri" onclick="hmSave('org')">${esc(_hmT("Enregistrer pour toute l'organisation"))}</button>` : ''}
     </div>` : ''}
+    ${HM.edit ? '' : _hmDueStrip()}
     <div class="hm-grid${HM.edit ? ' hm-editing' : ''}" id="hm-grid">
       ${_hmLayout().map(_hmWidget).join('')}
       ${HM.edit ? `<button type="button" class="hm-add" style="grid-column:span 1" onclick="hmOpenCatalog()">+ ${esc(_hmT('Ajouter un bloc'))}</button>` : ''}
@@ -125,8 +126,21 @@ function _hmSpark(series) {
   const max = Math.max(...vals, 0) || 1;
   return `<div class="hm-spark">${series.map((s, i) => `<i class="${s.value == null ? 'nil' : i === series.length - 1 ? 'cur' : ''}" style="height:${s.value == null ? 4 : Math.max(6, Math.round(Math.abs(s.value) / max * 100))}%" title="${esc(s.label)} · ${s.value == null ? '—' : s.value}"></i>`).join('')}</div>`;
 }
+// D'où vient le chiffre, en une ligne : saisi (par qui, à quel rythme),
+// calculé à partir d'autres indicateurs, ou calculé par Pear.
+const _hmFreqTxt = f => _hmT({ day: 'chaque jour', week: 'chaque semaine', month: 'chaque mois' }[f] || 'chaque mois');
+function _hmSourceTxt(m) {
+  if (m.source === 'formule') return `${_hmT('Calculé')} : ${m.formule ? m.formule.texte : ''}`;
+  if (m.source === 'pear') return m.pear_off ? _hmT('Calculé par Pear (module inactif)') : _hmT('Calculé par Pear');
+  return `${_hmT(m.saisie_par === 'equipe' ? 'Saisi par l’équipe' : 'Saisi par la direction')}, ${_hmFreqTxt(m.freq)}`;
+}
+function _hmSourceTag(m) {
+  const due = m.source === 'saisie' && m.due && m.can_enter;
+  return `<div class="hm-src-tag${m.source !== 'saisie' ? ' calc' : ''}" title="${esc(m.source === 'saisie' ? (m.collecte || '') : (m.pear_desc || ''))}">${esc(_hmSourceTxt(m))}${due ? ` · <b>${esc(_hmT('à saisir'))}</b>` : ''}</div>`;
+}
+
 function _hmEntryForm(m) {
-  if (!HM.data.can_edit_org || HM.edit) return '';
+  if (!m.can_enter || m.source !== 'saisie' || HM.edit) return '';
   const today = new Date().toISOString().slice(0, 10);
   return `<button type="button" class="hm-link hm-addval" onclick="this.hidden=true;this.nextElementSibling.hidden=false;this.nextElementSibling.querySelector('[name=value]').focus()">+ ${esc(_hmT('Saisir une valeur'))}</button><form class="hm-entry" hidden onsubmit="hmAddEntry(event,'${m.id}')"><input type="date" name="date" value="${today}" aria-label="${esc(_hmT('Date'))}"><input type="number" step="any" name="value" placeholder="${esc(_hmT('Valeur'))}" aria-label="${esc(_hmT('Valeur'))}" required><button class="hm-btn" type="submit">${esc(_hmT('Saisir'))}</button></form>`;
 }
@@ -135,11 +149,12 @@ const _hmRender = {
   metric(it) {
     const m = _hmMetric(it.metric);
     if (!m) return '';
-    const nothing = m.entries_count === 0;
-    return _hmHead(it, m.label) + (nothing
-      ? `<div class="hm-v nil">—</div><div class="hm-sub">${esc(_hmT('Aucune valeur pour l’instant.'))}</div>${_hmEntryForm(m)}`
+    const nothing = m.source === 'saisie' ? m.entries_count === 0 : m.value == null && !m.series.some(x => x.value != null);
+    const vide = m.source === 'saisie' ? (m.collecte || _hmT('Aucune valeur pour l’instant.')) : _hmT('Pas encore de données sur la période.');
+    return _hmHead(it, m.label) + _hmSourceTag(m) + (nothing
+      ? `<div class="hm-v nil">—</div><div class="hm-sub">${esc(vide)}</div>${_hmEntryForm(m)}`
       : `<div class="hm-vrow"><span class="hm-v">${esc(_hmFmt(m, m.value))}</span>${_hmDelta(m)}</div>
-        <div class="hm-sub">${m.target != null ? `${esc(_hmT('Cible'))} ${esc(_hmFmt(m, m.target))}${m.progress != null ? ` · ${m.progress} %` : ''}` : esc(_hmT({ sum: 'Cumul de la période', avg: 'Moyenne de la période', last: 'Dernière valeur' }[m.agg]))}</div>
+        <div class="hm-sub">${m.target != null ? `${esc(_hmT('Cible'))} ${esc(_hmFmt(m, m.target))}${m.progress != null ? ` · ${m.progress} %` : ''}` : esc(_hmT(m.source === 'saisie' ? { sum: 'Cumul de la période', avg: 'Moyenne de la période', last: 'Dernière valeur' }[m.agg] : 'Sur la période'))}</div>
         ${m.target != null && m.progress != null ? `<div class="hm-prog"><i style="width:${Math.min(100, Math.max(0, m.progress))}%"></i></div>` : ''}
         ${it.size !== 's' ? _hmEntryForm(m) : ''}${_hmSpark(m.series)}`);
   },
@@ -156,7 +171,7 @@ const _hmRender = {
   'metrics-table'(it) {
     const ms = HM.data.metrics;
     return _hmHead(it) + (ms.length ? `<table class="hm-tbl"><thead><tr><th>${esc(_hmT('Indicateur'))}</th><th class="num">${esc(_hmT('Période'))}</th><th class="num">${esc(_hmT('Évolution'))}</th><th class="num">${esc(_hmT('Cible'))}</th></tr></thead><tbody>
-      ${ms.map(m => `<tr><td>${esc(m.label)}</td><td class="num">${esc(_hmFmt(m, m.value))}</td><td class="num">${_hmDelta(m) || '—'}</td><td class="num">${m.target != null ? `${esc(_hmFmt(m, m.target))}${m.progress != null ? ` <span class="muted">(${m.progress} %)</span>` : ''}` : '—'}</td></tr>`).join('')}</tbody></table>`
+      ${ms.map(m => `<tr><td>${esc(m.label)}<div class="hm-src-tag sm${m.source !== 'saisie' ? ' calc' : ''}">${esc(_hmSourceTxt(m))}</div></td><td class="num">${esc(_hmFmt(m, m.value))}</td><td class="num">${_hmDelta(m) || '—'}</td><td class="num">${m.target != null ? `${esc(_hmFmt(m, m.target))}${m.progress != null ? ` <span class="muted">(${m.progress} %)</span>` : ''}` : '—'}</td></tr>`).join('')}</tbody></table>`
       : `<div class="hm-empty">${esc(_hmT('Aucun indicateur business.'))}</div>`);
   },
   'team-today'(it) {
@@ -341,34 +356,141 @@ function hmEditItem(id) {
   }
 }
 
-// ── Indicateurs business ──
-function hmOpenMetrics(editId) {
+// ── À saisir ──
+// Ce que la personne connectée doit saisir pour la période en cours :
+// une ligne par indicateur, avec la façon de relever le chiffre.
+function _hmDueStrip() {
+  const due = (HM.data.metrics || []).filter(m => m.source === 'saisie' && m.can_enter && m.due);
+  if (!due.length) return '';
+  const today = new Date().toISOString().slice(0, 10);
+  return `<section class="hm-due" aria-label="${esc(_hmT('À saisir'))}">
+    <div class="hm-due-h"><span class="hm-k">${esc(_hmT('À saisir'))}</span><span class="muted">${due.length} ${esc(_hmT(due.length > 1 ? 'indicateurs attendent une valeur' : 'indicateur attend une valeur'))}</span></div>
+    ${due.map(m => `<form class="hm-due-r" onsubmit="hmAddEntry(event,'${m.id}')">
+      <div class="hm-due-t"><b>${esc(m.label)}</b><span>${esc(m.collecte || _hmSourceTxt(m))}</span></div>
+      <input type="date" name="date" value="${today}" aria-label="${esc(_hmT('Date'))}">
+      <input type="number" step="any" name="value" placeholder="${esc(m.unit || _hmT('Valeur'))}" aria-label="${esc(_hmT('Valeur'))}" required>
+      <button class="hm-btn" type="submit">${esc(_hmT('Saisir'))}</button></form>`).join('')}
+  </section>`;
+}
+
+// ── Indicateurs ──
+// Trois façons d'obtenir un chiffre : saisi (par la direction ou par
+// l'équipe, avec la façon de le relever), calculé à partir de deux autres
+// indicateurs, ou calculé par Pear à partir de ses modules.
+const HMP = { busy: false, list: null, summary: '', err: '', added: new Set() };
+function hmOpenMetrics(editId, draft) {
   const ms = HM.data.metrics;
-  const m = editId ? ms.find(x => x.id === editId) : null;
+  const m = draft || (editId ? ms.find(x => x.id === editId) : null);
+  const src = (m && m.source) || 'saisie';
   const opt = (v, cur, l) => `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(_hmT(l))}</option>`;
-  _hmDrawer('Indicateurs business', `
-    <p class="hm-sub" style="margin-top:0">${esc(_hmT('Ce qui compte pour votre activité : chiffre d’affaires, commandes, satisfaction, production… Définissez-les avec l’équipe, puis saisissez les valeurs ou collez-les depuis un tableur.'))}</p>
-    <ul class="hm-mlist">${ms.map(x => `<li><b>${esc(x.label)}</b><span class="muted" style="font-size:12px">${x.entries_count} ${esc(_hmT('valeurs'))}</span><button class="hm-btn ghost" onclick="hmOpenMetrics('${x.id}')">${esc(_hmT('Modifier'))}</button></li>`).join('') || `<li class="muted">${esc(_hmT('Aucun indicateur pour l’instant.'))}</li>`}</ul>
+  const others = ms.filter(x => x.source !== 'formule' && (!m || x.id !== m.id));
+  const f = (m && m.formule) || {};
+  const pear = HM.data.pear_sources || [];
+  _hmDrawer('Indicateurs', `
+    <div class="hm-how">
+      <p>${esc(_hmT('Chaque indicateur dit d’où vient son chiffre :'))}</p>
+      <ul>
+        <li><b>${esc(_hmT('Saisi'))}</b> ${esc(_hmT('par la direction ou par l’équipe, au rythme choisi. Pear rappelle la saisie quand une valeur manque.'))}</li>
+        <li><b>${esc(_hmT('Calculé'))}</b> ${esc(_hmT('à partir de deux autres indicateurs (panier moyen = chiffre d’affaires ÷ ventes) : rien à saisir.'))}</li>
+        <li><b>${esc(_hmT('Calculé par Pear'))}</b> ${esc(_hmT('à partir de ce que vous faites déjà dans Pear : absences, tâches, formation.'))}</li>
+      </ul>
+    </div>
+    <ul class="hm-mlist">${ms.map(x => `<li><div class="hm-ml-t"><b>${esc(x.label)}</b><span class="hm-src-tag sm${x.source !== 'saisie' ? ' calc' : ''}">${esc(_hmSourceTxt(x))}</span>${x.source === 'saisie' && x.collecte ? `<small>${esc(x.collecte)}</small>` : ''}</div>${x.source === 'saisie' ? `<span class="muted" style="font-size:12px">${x.entries_count} ${esc(_hmT('valeurs'))}</span>` : ''}<button class="hm-btn ghost" onclick="hmOpenMetrics('${x.id}')">${esc(_hmT('Modifier'))}</button></li>`).join('') || `<li class="muted">${esc(_hmT('Aucun indicateur pour l’instant.'))}</li>`}</ul>
+    ${_hmProposeHtml()}
     <div class="hm-form" style="margin-top:10px">
-      <div class="hm-cat-g">${esc(_hmT(m ? 'Modifier l’indicateur' : 'Nouvel indicateur'))}</div>
+      <div class="hm-cat-g">${esc(_hmT(m && m.id ? 'Modifier l’indicateur' : 'Nouvel indicateur'))}</div>
       <label>${esc(_hmT('Nom'))}</label><input id="hm-m-l" maxlength="60" value="${esc(m ? m.label : '')}" placeholder="${esc(_hmT('Ex. Chiffre d’affaires'))}">
+      <label>${esc(_hmT('D’où vient le chiffre'))}</label>
+      <div class="hm-seg hm-src-seg" role="radiogroup">${[['saisie', 'Saisi'], ['formule', 'Calculé'], ['pear', 'Calculé par Pear']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${src === k}" class="${src === k ? 'on' : ''}" ${k === 'formule' && others.length < 2 ? 'disabled title="' + esc(_hmT('Il faut deux indicateurs saisis')) + '"' : ''} ${k === 'pear' && !pear.length ? 'disabled' : ''} onclick="hmSrc('${k}')">${esc(_hmT(l))}</button>`).join('')}</div>
+      <input type="hidden" id="hm-m-s" value="${src}">
+      <div data-src="saisie" ${src === 'saisie' ? '' : 'hidden'}>
+        <div class="two">
+          <div><label>${esc(_hmT('Saisi par'))}</label><select id="hm-m-w">${opt('admin', m && m.saisie_par, 'La direction')}${opt('equipe', m && m.saisie_par, 'L’équipe')}</select></div>
+          <div><label>${esc(_hmT('Fréquence de saisie'))}</label><select id="hm-m-q">${opt('month', m && m.freq, 'Mensuelle')}${opt('week', m && m.freq, 'Hebdomadaire')}${opt('day', m && m.freq, 'Quotidienne')}</select></div>
+        </div>
+        <label>${esc(_hmT('Comment relever le chiffre'))}</label><input id="hm-m-c" maxlength="240" value="${esc(m ? m.collecte || '' : '')}" placeholder="${esc(_hmT('Ex. Le total du ticket Z de caisse, chaque soir'))}">
+        <label>${esc(_hmT('Calcul sur la période'))}</label><select id="hm-m-a">${opt('sum', m && m.agg, 'Cumul')}${opt('avg', m && m.agg, 'Moyenne')}${opt('last', m && m.agg, 'Dernière valeur')}</select>
+      </div>
+      <div data-src="formule" ${src === 'formule' ? '' : 'hidden'}>
+        <div class="hm-formula">
+          <select id="hm-m-fa" aria-label="${esc(_hmT('Premier indicateur'))}">${others.map(x => opt(x.id, f.a, x.label)).join('')}</select>
+          <select id="hm-m-fo" aria-label="${esc(_hmT('Opération'))}">${[['/', '÷'], ['*', '×'], ['-', '−'], ['+', '+']].map(([k, l]) => `<option value="${k}"${(f.op || '/') === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+          <select id="hm-m-fb" aria-label="${esc(_hmT('Second indicateur'))}">${others.map((x, i) => opt(x.id, f.b || (others[1] || {}).id, x.label)).join('')}</select>
+          <span>×</span><input id="hm-m-ff" type="number" step="any" value="${f.facteur || 1}" aria-label="${esc(_hmT('Multiplicateur'))}" title="${esc(_hmT('100 pour un pourcentage'))}">
+        </div>
+      </div>
+      <div data-src="pear" ${src === 'pear' ? '' : 'hidden'}>
+        <label>${esc(_hmT('Donnée calculée par Pear'))}</label>
+        <select id="hm-m-p">${pear.map(p => `<option value="${p.key}"${m && m.pear === p.key ? ' selected' : ''}>${esc(_hmT(p.label))} · ${esc(_hmT(p.desc))}</option>`).join('')}</select>
+      </div>
       <div class="two">
         <div><label>${esc(_hmT('Format'))}</label><select id="hm-m-f">${opt('number', m && m.format, 'Nombre')}${opt('currency', m && m.format, 'Montant')}${opt('percent', m && m.format, 'Pourcentage')}</select></div>
-        <div><label>${esc(_hmT('Unité'))}</label><input id="hm-m-u" maxlength="12" value="${esc(m ? m.unit : '')}" placeholder="€, h, kg…"></div>
-        <div><label>${esc(_hmT('Calcul sur la période'))}</label><select id="hm-m-a">${opt('sum', m && m.agg, 'Cumul')}${opt('avg', m && m.agg, 'Moyenne')}${opt('last', m && m.agg, 'Dernière valeur')}</select></div>
-        <div><label>${esc(_hmT('Fréquence de saisie'))}</label><select id="hm-m-q">${opt('month', m && m.freq, 'Mensuelle')}${opt('week', m && m.freq, 'Hebdomadaire')}${opt('day', m && m.freq, 'Quotidienne')}</select></div>
+        <div><label>${esc(_hmT('Unité'))}</label><input id="hm-m-u" maxlength="12" value="${esc(m ? m.unit || '' : '')}" placeholder="€, h, kg…"></div>
         <div><label>${esc(_hmT('Cible (facultatif)'))}</label><input id="hm-m-t" type="number" step="any" value="${m && m.target != null ? m.target : ''}"></div>
         <div><label>${esc(_hmT('Le mieux, c’est'))}</label><select id="hm-m-b">${opt('up', m && m.better, 'Plus haut')}${opt('down', m && m.better, 'Plus bas')}</select></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-        <button type="button" class="hm-btn pri" onclick="hmSaveMetric(${m ? `'${m.id}'` : 'null'})">${esc(_hmT(m ? 'Enregistrer' : 'Créer l’indicateur'))}</button>
-        ${m ? `<button type="button" class="hm-btn ghost" onclick="hmOpenMetrics()">${esc(_hmT('Annuler'))}</button><span style="flex:1"></span><button type="button" class="hm-btn ghost" style="color:#C2533F" onclick="hmDeleteMetric('${m.id}')">${esc(_hmT('Supprimer'))}</button>` : ''}
+        <button type="button" class="hm-btn pri" onclick="hmSaveMetric(${m && m.id ? `'${m.id}'` : 'null'})">${esc(_hmT(m && m.id ? 'Enregistrer' : 'Créer l’indicateur'))}</button>
+        ${m && m.id ? `<button type="button" class="hm-btn ghost" onclick="hmOpenMetrics()">${esc(_hmT('Annuler'))}</button><span style="flex:1"></span><button type="button" class="hm-btn ghost" style="color:#C2533F" onclick="hmDeleteMetric('${m.id}')">${esc(_hmT('Supprimer'))}</button>` : ''}
       </div>
-      ${m ? `<div class="hm-cat-g">${esc(_hmT('Importer des valeurs'))}</div>
+      ${m && m.id && src === 'saisie' ? `<div class="hm-cat-g">${esc(_hmT('Importer des valeurs'))}</div>
         <p class="hm-sub" style="margin:0 0 6px">${esc(_hmT('Une ligne par valeur : date (AAAA-MM-JJ) puis valeur, séparées par une tabulation, un point-virgule ou une virgule.'))}</p>
         <textarea id="hm-m-imp" rows="5" placeholder="2026-10-01;125000&#10;2026-11-01;131500"></textarea>
         <div style="margin-top:8px"><button type="button" class="hm-btn" onclick="hmImport('${m.id}')">${esc(_hmT('Importer'))}</button></div>` : ''}
     </div>`);
+}
+function hmSrc(k) {
+  document.getElementById('hm-m-s').value = k;
+  document.querySelectorAll('.hm-src-seg button').forEach(b => { const on = b.getAttribute('onclick').includes(`'${k}'`); b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  document.querySelectorAll('#hm-drawer [data-src]').forEach(d => { d.hidden = d.dataset.src !== k; });
+  if (k === 'pear') {   // format et sens suivent la donnée choisie
+    const p = (HM.data.pear_sources || []).find(x => x.key === document.getElementById('hm-m-p').value);
+    if (p) { document.getElementById('hm-m-f').value = p.format; document.getElementById('hm-m-u').value = p.unit || ''; document.getElementById('hm-m-b').value = p.better; if (!document.getElementById('hm-m-l').value.trim()) document.getElementById('hm-m-l').value = _hmT(p.label); }
+  }
+}
+
+// Propositions de Pear AI : à partir de l'activité décrite à l'inscription.
+function _hmProposeHtml() {
+  const card = (p, i) => {
+    const done = HMP.added.has(i);
+    return `<li class="hm-prop${done ? ' done' : ''}"><div class="hm-ml-t"><b>${esc(p.label)}</b>
+      <span class="hm-src-tag sm${p.source !== 'saisie' ? ' calc' : ''}">${esc(_hmPropSrc(p))}</span>
+      ${p.pourquoi ? `<small>${esc(p.pourquoi)}</small>` : ''}${p.source === 'saisie' && p.collecte ? `<small class="hm-collecte">${esc(_hmT('Relevé'))} : ${esc(p.collecte)}</small>` : ''}</div>
+      <button class="hm-btn${done ? ' ghost' : ''}" ${done ? 'disabled' : ''} onclick="hmAddProposed([${i}])">${esc(_hmT(done ? 'Ajouté' : 'Ajouter'))}</button></li>`;
+  };
+  const rest = (HMP.list || []).map((_, i) => i).filter(i => !HMP.added.has(i));
+  return `<section class="hm-propose">
+    <div class="hm-propose-h"><div><div class="hm-cat-g" style="margin:0">${esc(_hmT('Proposés par Pear AI'))}</div>
+      <p class="hm-sub" style="margin:4px 0 0">${esc(_hmT('À partir de l’activité décrite à l’inscription : ce qui compte dans votre métier, et comment l’obtenir sans effort.'))}</p></div>
+      <button type="button" class="hm-btn${HMP.list ? '' : ' pri'}" onclick="hmPropose()" ${HMP.busy ? 'disabled' : ''}>${esc(_hmT(HMP.busy ? 'Pear AI réfléchit…' : HMP.list ? 'Autres idées' : 'Proposer'))}</button></div>
+    ${HMP.err ? `<p class="hm-sub" style="color:#C2533F">${esc(HMP.err)}</p>` : ''}
+    ${HMP.list ? `${HMP.summary ? `<p class="hm-sub">${esc(HMP.summary)}</p>` : ''}<ul class="hm-mlist">${HMP.list.map(card).join('')}</ul>
+      ${rest.length > 1 ? `<button type="button" class="hm-btn" style="margin-top:8px" onclick="hmAddProposed([${rest.join(',')}])">${esc(_hmT('Tout ajouter'))}</button>` : ''}` : ''}
+  </section>`;
+}
+function _hmPropSrc(p) {
+  if (p.source === 'formule') return `${_hmT('Calculé')} : ${p.formule.a_label} ${{ '/': '÷', '*': '×', '-': '−', '+': '+' }[p.formule.op]} ${p.formule.b_label}${p.formule.facteur && p.formule.facteur !== 1 ? ` × ${p.formule.facteur}` : ''}`;
+  if (p.source === 'pear') return _hmT('Calculé par Pear');
+  return `${_hmT(p.saisie_par === 'equipe' ? 'Saisi par l’équipe' : 'Saisi par la direction')}, ${_hmFreqTxt(p.freq)}`;
+}
+async function hmPropose() {
+  HMP.busy = true; HMP.err = ''; _hmRefreshPropose();
+  try { const r = await _hmApi('/api/home/metrics/propose', 'POST', {}); HMP.list = r.metrics || []; HMP.summary = r.summary || ''; HMP.added = new Set(); if (!HMP.list.length) HMP.err = _hmT('Rien de nouveau à proposer : vos indicateurs couvrent déjà l’essentiel.'); }
+  catch (e) { HMP.err = e.message; }
+  HMP.busy = false; _hmRefreshPropose();
+}
+function _hmRefreshPropose() {
+  const el = document.querySelector('#hm-drawer .hm-propose');
+  if (el) el.outerHTML = _hmProposeHtml();
+}
+async function hmAddProposed(idx) {
+  const list = idx.map(i => HMP.list[i]).filter(Boolean);
+  try {
+    await _hmApi('/api/home/metrics/batch', 'POST', { metrics: list });
+    idx.forEach(i => HMP.added.add(i));
+    toast(_hmT(list.length > 1 ? 'Indicateurs ajoutés' : 'Indicateur ajouté'), 'success');
+    await renderHome(); hmOpenMetrics();
+  } catch (e) { toast(e.message, 'error'); }
 }
 async function _hmApi(url, method, body) {
   const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
@@ -378,7 +500,11 @@ async function _hmApi(url, method, body) {
 }
 async function hmSaveMetric(id) {
   const v = k => document.getElementById(k).value;
-  const body = { label: v('hm-m-l').trim(), format: v('hm-m-f'), unit: v('hm-m-u').trim(), agg: v('hm-m-a'), freq: v('hm-m-q'), target: v('hm-m-t') === '' ? null : Number(v('hm-m-t')), better: v('hm-m-b') };
+  const source = v('hm-m-s');
+  const body = { label: v('hm-m-l').trim(), format: v('hm-m-f'), unit: v('hm-m-u').trim(), agg: v('hm-m-a'), freq: v('hm-m-q'), target: v('hm-m-t') === '' ? null : Number(v('hm-m-t')), better: v('hm-m-b'), source };
+  if (source === 'saisie') Object.assign(body, { saisie_par: v('hm-m-w'), collecte: v('hm-m-c').trim() });
+  if (source === 'formule') body.formule = { a: v('hm-m-fa'), op: v('hm-m-fo'), b: v('hm-m-fb'), facteur: Number(v('hm-m-ff')) || 1 };
+  if (source === 'pear') body.pear = v('hm-m-p');
   try {
     const m = await _hmApi(id ? `/api/home/metrics/${id}` : '/api/home/metrics', id ? 'PUT' : 'POST', body);
     toast(_hmT('Indicateur enregistré'), 'success');

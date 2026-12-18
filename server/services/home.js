@@ -50,9 +50,45 @@ const FORMATS = ['number', 'currency', 'percent'];
 const AGG = ['sum', 'avg', 'last'];            // cumul sur la période, moyenne, dernière valeur
 const FREQ = ['day', 'week', 'month'];
 
+// D'où vient le chiffre d'un indicateur :
+//   · saisie  : quelqu'un le relève et le saisit (le propriétaire, ou
+//               l'équipe) ; « collecte » dit comment le relever simplement ;
+//   · formule : calculé à partir de deux autres indicateurs (panier moyen =
+//               chiffre d'affaires ÷ nombre de ventes) ;
+//   · pear    : calculé par Pear à partir de ce qui y vit déjà (absences,
+//               tâches, formation, demandes si le module est actif).
+const SOURCES = ['saisie', 'formule', 'pear'];
+const OPS = { '/': (a, b) => (b ? a / b : null), '*': (a, b) => a * b, '-': (a, b) => a - b, '+': (a, b) => a + b };
+const PEAR = {
+  absence_rate:   { module: 'absences',   label: 'Taux d’absence', format: 'percent', unit: '%', better: 'down', desc: 'Jours d’absence ÷ jours ouvrés de l’équipe.' },
+  unplanned_days: { module: 'absences',   label: 'Jours d’absence imprévue', format: 'number', unit: 'j', better: 'down', desc: 'Absences non planifiées (maladie, imprévu…).' },
+  tasks_done:     { module: 'objectives', label: 'Tâches réalisées', format: 'number', unit: '', better: 'up', desc: 'Tâches de l’équipe terminées sur la période.' },
+  tasks_rate:     { module: 'objectives', label: 'Taux de tâches réalisées', format: 'percent', unit: '%', better: 'up', desc: 'Tâches terminées ÷ tâches prévues sur la période.' },
+  quiz_people:    { module: 'academy',    label: 'Personnes formées', format: 'number', unit: '', better: 'up', desc: 'Personnes ayant passé au moins un quiz.' },
+  quiz_pass_rate: { module: 'academy',    label: 'Taux de réussite aux quiz', format: 'percent', unit: '%', better: 'up', desc: 'Quiz réussis (70 % ou plus) ÷ quiz passés.' },
+  requests_in:    { module: 'tickets',    label: 'Demandes reçues', format: 'number', unit: '', better: 'down', desc: 'Demandes ouvertes sur la période.' },
+  requests_on_time: { module: 'tickets',  label: 'Demandes traitées dans les délais', format: 'percent', unit: '%', better: 'up', desc: 'Demandes dans le délai ÷ demandes notées.' },
+};
+
 function cleanMetric(m, prev = {}) {
   const label = str(m.label ?? prev.label, 60);
   if (label.length < 2) throw err("Nom d'indicateur trop court.");
+  const source = SOURCES.includes(m.source) ? m.source : (prev.source || 'saisie');
+  const extra = { source };
+  if (source === 'saisie') {
+    extra.saisie_par = ['admin', 'equipe'].includes(m.saisie_par) ? m.saisie_par : (prev.saisie_par || 'admin');
+    extra.collecte = str(m.collecte ?? prev.collecte, 240);
+  } else if (source === 'formule') {
+    const f = m.formule && typeof m.formule === 'object' ? m.formule : (prev.formule || {});
+    extra.formule = { a: str(f.a, 20), op: OPS[f.op] ? f.op : '/', b: str(f.b, 20), facteur: num(f.facteur) || 1 };
+    if (f.a_label) extra.formule.a_label = str(f.a_label, 60);
+    if (f.b_label) extra.formule.b_label = str(f.b_label, 60);
+  } else {
+    const k = PEAR[m.pear] ? m.pear : (PEAR[prev.pear] ? prev.pear : null);
+    if (!k) throw err('Choisissez la donnée que Pear calcule.');
+    extra.pear = k;
+  }
+  if (m.pourquoi !== undefined || prev.pourquoi) extra.pourquoi = str(m.pourquoi ?? prev.pourquoi, 240);
   return {
     id: prev.id || crypto.randomBytes(5).toString('hex'),
     label,
@@ -62,9 +98,30 @@ function cleanMetric(m, prev = {}) {
     freq: FREQ.includes(m.freq) ? m.freq : (prev.freq || 'month'),
     target: m.target !== undefined ? num(m.target) : (prev.target ?? null),
     better: m.better === 'down' ? 'down' : (m.better === 'up' ? 'up' : (prev.better || 'up')),
+    ...extra,
     entries: Array.isArray(prev.entries) ? prev.entries : [],
     created_at: prev.created_at || new Date().toISOString(),
   };
+}
+
+// Formules proposées par l'assistant : elles citent les autres indicateurs
+// par leur nom ; une fois les identifiants posés, on les relie.
+function linkFormulas(metrics) {
+  const byLabel = new Map(metrics.map(m => [m.label.toLowerCase(), m.id]));
+  for (const m of metrics) {
+    if (m.source !== 'formule') continue;
+    const f = m.formule;
+    if (!f.a && f.a_label) f.a = byLabel.get(f.a_label.toLowerCase()) || '';
+    if (!f.b && f.b_label) f.b = byLabel.get(f.b_label.toLowerCase()) || '';
+    delete f.a_label; delete f.b_label;
+  }
+  // Une formule ne s'appuie que sur des indicateurs qui ne sont pas eux-mêmes
+  // des formules (pas de boucle) ; sinon elle redevient une saisie.
+  const ok = id => metrics.some(x => x.id === id && x.source !== 'formule');
+  for (const m of metrics) if (m.source === 'formule' && !(ok(m.formule.a) && ok(m.formule.b))) {
+    m.source = 'saisie'; m.saisie_par = 'admin'; m.collecte = ''; delete m.formule;
+  }
+  return metrics;
 }
 
 function readHome() {
@@ -164,8 +221,41 @@ function aggregate(entries, agg, from, to) {
   return Math.round(vals.reduce((s, v) => s + v, 0) * 100) / 100;
 }
 
+// Valeur d'un indicateur sur [from, to], quelle que soit sa source.
+function valueOf(m, from, to, ctx) {
+  if (m.source === 'formule') {
+    const f = m.formule || {};
+    const a = ctx.byId.get(f.a), b = ctx.byId.get(f.b);
+    if (!a || !b || a.source === 'formule' || b.source === 'formule') return null;
+    const va = valueOf(a, from, to, ctx), vb = valueOf(b, from, to, ctx);
+    if (va == null || vb == null) return null;
+    const v = OPS[f.op](va, vb);
+    return v == null || !Number.isFinite(v) ? null : Math.round(v * (f.facteur || 1) * 100) / 100;
+  }
+  if (m.source === 'pear') return pearValue(m.pear, from, to, ctx.mods);
+  return aggregate(m.entries, m.agg, from, to);
+}
+
+function pearValue(key, from, to, mods) {
+  const def = PEAR[key];
+  if (!def || !(mods || []).includes(def.module)) return null;
+  const today = isoDay(new Date());
+  const b = { from, to: to > today ? today : to, prev_from: from, prev_to: from };
+  if (b.to < b.from) return null;
+  try {
+    if (key === 'absence_rate' || key === 'unplanned_days') {
+      const t = teamData(['absences'], b, today);
+      return key === 'absence_rate' ? t.absence_rate : t.unplanned_days;
+    }
+    if (key === 'tasks_done' || key === 'tasks_rate') { const t = tasksData(b, today); return key === 'tasks_done' ? t.done : t.rate; }
+    if (key === 'quiz_people' || key === 'quiz_pass_rate') { const t = trainingData(b); return key === 'quiz_people' ? t.people : t.pass_rate; }
+    if (key === 'requests_in' || key === 'requests_on_time') { const t = ticketsData(b); return key === 'requests_in' ? t.opened : t.on_time_rate; }
+  } catch { return null; }
+  return null;
+}
+
 // Les 12 dernières périodes de la fréquence de l'indicateur.
-function series(m, now = new Date()) {
+function series(m, now = new Date(), ctx = null) {
   const out = [];
   for (let i = 11; i >= 0; i--) {
     let from, to, label;
@@ -181,21 +271,46 @@ function series(m, now = new Date()) {
       const e = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0));
       from = isoDay(d); to = isoDay(e); label = from.slice(0, 7);
     }
-    out.push({ label, from, to, value: aggregate(m.entries, m.agg, from, to) });
+    out.push({ label, from, to, value: ctx ? valueOf(m, from, to, ctx) : aggregate(m.entries, m.agg, from, to) });
   }
   return out;
 }
 
-function metricView(m, b) {
-  const value = aggregate(m.entries, m.agg, b.from, b.to);
-  const prev = aggregate(m.entries, m.agg, b.prev_from, b.prev_to);
+// Début de la période de saisie en cours (jour, semaine, mois).
+function currentStart(freq, now = new Date()) {
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  if (freq === 'week') d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  else if (freq === 'month') d.setUTCDate(1);
+  return isoDay(d);
+}
+
+function metricView(m, b, ctx = { byId: new Map(), mods: [] }, viewer = {}) {
+  const source = m.source || 'saisie';
+  const value = valueOf({ ...m, source }, b.from, b.to, ctx);
+  const prev = valueOf({ ...m, source }, b.prev_from, b.prev_to, ctx);
   const last = [...m.entries].sort((a, c) => c.date.localeCompare(a.date))[0] || null;
-  return {
+  const v = {
     id: m.id, label: m.label, unit: m.unit, format: m.format, agg: m.agg, freq: m.freq, target: m.target, better: m.better,
+    source, pourquoi: m.pourquoi || '',
     value, prev, delta: value != null && prev ? Math.round((value - prev) / Math.abs(prev) * 1000) / 10 : null,
     progress: value != null && m.target ? Math.round(value / m.target * 1000) / 10 : null,
-    series: series(m), last_entry: last, entries_count: m.entries.length,
+    series: series({ ...m, source }, new Date(), ctx), last_entry: last, entries_count: m.entries.length,
   };
+  if (source === 'saisie') {
+    v.saisie_par = m.saisie_par || 'admin';
+    v.collecte = m.collecte || '';
+    // À saisir : aucune valeur depuis le début de la période en cours.
+    v.due = !last || last.date < currentStart(m.freq);
+    v.can_enter = !!viewer.isAdmin || (v.saisie_par === 'equipe' && !!viewer.identified);
+  } else if (source === 'formule') {
+    const f = m.formule || {};
+    const n = id => (ctx.byId.get(id) || {}).label || '?';
+    v.formule = { ...f, texte: `${n(f.a)} ${{ '/': '÷', '*': '×', '-': '−', '+': '+' }[f.op]} ${n(f.b)}${f.facteur && f.facteur !== 1 ? ` × ${f.facteur}` : ''}` };
+  } else {
+    const p = PEAR[m.pear] || {};
+    v.pear = m.pear; v.pear_desc = p.desc || ''; v.pear_off = !!p.module && !(ctx.mods || []).includes(p.module);
+  }
+  return v;
 }
 
 // ── Données de l'équipe et des modules ──
@@ -285,7 +400,7 @@ function ticketsData(b) {
   };
 }
 
-function build({ mods, period, userKey, isAdmin, packHome, full }) {
+function build({ mods, period, userKey, isAdmin, packHome, full, identified }) {
   const h = ensureHome(packHome);
   const b = periodBounds(period);
   const today = b.to;
@@ -302,7 +417,8 @@ function build({ mods, period, userKey, isAdmin, packHome, full }) {
   return {
     period, bounds: b, source, can_edit_org: !!isAdmin, layout,
     suggested: cleanLayout(defaultLayout(mods, h.metrics, packHome && packHome.layout), h.metrics, mods),
-    metrics: h.metrics.map(m => metricView(m, b)),
+    metrics: h.metrics.map(m => metricView(m, b, { byId: new Map(h.metrics.map(x => [x.id, x])), mods }, { isAdmin, identified: identified || !!userKey })),
+    pear_sources: Object.entries(PEAR).filter(([, p]) => mods.includes(p.module)).map(([k, p]) => ({ key: k, label: p.label, format: p.format, unit: p.unit, better: p.better, desc: p.desc })),
     catalog: WIDGETS.filter(w => mods.includes(w.module)).map(({ type, group, sizes, label, desc, needs }) => ({ type, group, sizes, label, desc, needs: needs || null })),
     groups: GROUPS, data,
   };
@@ -328,6 +444,10 @@ function upsertMetric(id, body) {
   if (id && i < 0) throw err('Indicateur introuvable.', 404);
   if (!id && h.metrics.length >= 40) throw err('40 indicateurs au plus.');
   const m = cleanMetric(body || {}, i >= 0 ? h.metrics[i] : {});
+  if (m.source === 'formule') {
+    const ok = x => x && x !== m.id && h.metrics.some(y => y.id === x && (y.source || 'saisie') !== 'formule');
+    if (!ok(m.formule.a) || !ok(m.formule.b)) throw err('Une formule s’appuie sur deux indicateurs saisis ou calculés par Pear.');
+  }
   if (i >= 0) h.metrics[i] = m; else h.metrics.push(m);
   writeHome(h);
   return m;
@@ -343,6 +463,7 @@ function addEntries(id, list, by) {
   const h = ensureHome();
   const m = h.metrics.find(x => x.id === id);
   if (!m) throw err('Indicateur introuvable.', 404);
+  if ((m.source || 'saisie') !== 'saisie') throw err('Cet indicateur est calculé : rien à saisir.');
   const items = (Array.isArray(list) ? list : [list]).slice(0, 1000);
   let n = 0;
   for (const it of items) {
@@ -369,9 +490,22 @@ function deleteEntry(id, date) {
 // Espace créé avec une proposition (inscription assistée) : indicateurs et
 // disposition de l'organisation posés d'emblée.
 function seedFrom(spec, mods) {
-  const metrics = (spec.metrics || []).map(m => cleanMetric(m));
+  const metrics = linkFormulas((spec.metrics || []).map(m => { try { return cleanMetric(m); } catch { return null; } }).filter(Boolean));
   const org_layout = defaultLayout(mods, metrics, spec.layout && spec.layout.length ? spec.layout : null);
   writeHome({ org_layout, users: {}, metrics, seeded_at: new Date().toISOString(), seeded_by: 'assistant' });
 }
 
-module.exports = { seedFrom, WIDGETS, build, saveLayout, resetLayout, upsertMetric, deleteMetric, addEntries, deleteEntry, periodBounds, ensureHome, readHome };
+function findMetric(id) { const h = readHome(); return h ? h.metrics.find(m => m.id === id) || null : null; }
+
+// Ajout de plusieurs indicateurs d'un coup (propositions de l'assistant).
+function addMetrics(list) {
+  const h = ensureHome();
+  const room = 40 - h.metrics.length;
+  if (room <= 0) throw err('40 indicateurs au plus.');
+  const fresh = (Array.isArray(list) ? list : []).slice(0, room).map(m => { try { return cleanMetric(m); } catch { return null; } }).filter(Boolean);
+  h.metrics = linkFormulas([...h.metrics, ...fresh]);
+  writeHome(h);
+  return fresh.map(m => h.metrics.find(x => x.id === m.id)).filter(Boolean);
+}
+
+module.exports = { PEAR, findMetric, addMetrics, linkFormulas, seedFrom, WIDGETS, build, saveLayout, resetLayout, upsertMetric, deleteMetric, addEntries, deleteEntry, periodBounds, ensureHome, readHome };

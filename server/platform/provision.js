@@ -107,12 +107,18 @@ async function provisionTenant(input = {}) {
         org_name: name,
       };
       // Catégories proposées à l'inscription assistée.
+      // Activité décrite à l'inscription : l'IA des indicateurs s'en sert
+      // pour parler le métier du client.
+      if (input.activite) cfg.activite = clip(input.activite, 2000);
       if (Array.isArray(input.domains) && input.domains.length) cfg.domains = input.domains.map(d => clip(d, 40)).filter(Boolean).slice(0, 12);
       store.writeCfg(cfg);
       for (const s of sites) if (!store.docExists(require('../config/paths').siteFile(s.code))) store.writeTracker(s.code, []);
       if (!store.docExists(FILES.audit)) store.writeAudit([]);
       store.initTenant();
       if (input.home) require('../services/home').seedFrom(input.home, mods.modules);
+      // Indicateurs calculés proposés à l'inscription (module Rapports).
+      if (Array.isArray(input.indicateurs) && input.indicateurs.length && mods.modules.includes('reporting'))
+        require('../services/indicateurs').semer(input.indicateurs, 'assistant');
       require('../core/audit').addAudit('platform', slug, owner ? accounts.normEmail(owner.email) : 'system', 'tenant-created', { pack: pack.id });
     });
     await backend().flush();

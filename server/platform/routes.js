@@ -168,6 +168,7 @@ platform.post('/api/platform/signup', authLimiter, wrap(async (req, res) => {
   const r = await provisionTenant({
     name: b.org_name, slug: b.slug, pack: (prop && prop.pack) || b.pack, sites: b.sites, modules: (prop && prop.modules) || b.modules || ['core'],
     domains: prop ? prop.domains : undefined, home: prop ? assistant.homeFrom(prop) : undefined,
+    indicateurs: prop ? (prop.indicators || []).map(i => i.definition) : undefined, activite: rec ? rec.description : undefined,
     branding: { primary: b.primary, logo: b.logo, tagline: b.tagline },
     owner: { email: b.email, password: b.password, name: b.full_name },
     currency: billing.detectCurrency(req, b.currency).currency,
@@ -574,7 +575,7 @@ tenantRouter.get('/api/platform/me', (req, res) => {
   res.json({
     tenant: { slug: t.slug, name: t.name, status: t.status, plan: t.plan, trial_ends_at: t.trial_ends_at || null, branding: t.branding || {} },
     multi_tenant: isMultiTenant(), accounts: accountsEnabled(),
-    modules: mods, pages: pagesOf(mods), all_pages: allPages(),
+    modules: mods, pages: pagesOf(mods), all_pages: allPages(), all_modules: require('./modules').ALL_IDS,
     account: req.account || null,
   });
 });

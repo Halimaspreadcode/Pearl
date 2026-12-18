@@ -449,7 +449,9 @@ function renderProposal() {
   $('prop').innerHTML = `
     <div class="ob-pblock ob-pmods"><small>${esc(T('Modules conseillés'))} <em>${esc(T('touchez pour activer ou retirer'))}</em></small>${modCards(p)}</div>
     ${p.sites.length ? `<div class="ob-pblock"><small>${esc(T(p.sites_named ? 'Sites repérés dans votre description' : 'Sites'))}</small>${chips(p.sites, x => x.name)}</div>` : ''}
-    ${p.metrics.length ? `<div class="ob-pblock"><small>${esc(T('Indicateurs suivis'))}</small>${chips(p.metrics, fmt)}</div>` : ''}
+    ${p.metrics.length ? `<div class="ob-pblock"><small>${esc(T('Indicateurs suivis'))}</small>${metricRows(p.metrics, fmt)}
+      <p class="ob-mhint">${esc(T('Les chiffres saisis vous seront rappelés au bon moment, à vous ou à l’équipe. Les autres se calculent tout seuls.'))}</p></div>` : ''}
+    ${(p.indicators || []).length ? `<div class="ob-pblock"><small>${esc(T('Suivi des demandes, calculé automatiquement'))}</small>${chips(p.indicators, x => x.sigle ? `${x.sigle} · ${x.nom}` : x.nom)}</div>` : ''}
     ${p.domains.length ? `<div class="ob-pblock"><small>${esc(T('Catégories de demandes'))}</small>${chips(p.domains)}</div>` : ''}
     ${p.dashboard.length ? `<div class="ob-pblock"><small>${esc(T('Tableau de bord'))}</small>${chips(p.dashboard, w => WL[w] || w)}</div>` : ''}
     ${p.unsupported.length ? `<div class="ob-pblock ob-later"><small>${esc(T('Pas encore dans Pear'))}</small>
@@ -462,6 +464,17 @@ function renderProposal() {
   const pv = document.querySelector('.pv'); pv.classList.remove('pulse'); void pv.offsetWidth; pv.classList.add('pulse');
 }
 
+
+// Indicateurs : une ligne par indicateur, avec d'où vient le chiffre.
+function metricRows(list, fmt) {
+  const FQ = { day: 'chaque jour', week: 'chaque semaine', month: 'chaque mois' };
+  const OP = { '/': '÷', '*': '×', '-': '−', '+': '+' };
+  const how = m => m.source === 'formule' ? `${T('Calculé')} : ${m.formule.a_label} ${OP[m.formule.op] || ''} ${m.formule.b_label}`
+    : m.source === 'pear' ? T('Calculé par Pear')
+    : `${T(m.saisie_par === 'equipe' ? 'Saisi par l’équipe' : 'Saisi par vous')}, ${T(FQ[m.freq] || 'chaque mois')}`;
+  return `<ul class="ob-mrows">${list.map((m, i) => `<li style="--i:${i}"><div><b>${esc(T(fmt(m)))}</b>${m.source === 'saisie' && m.collecte ? `<span>${esc(m.collecte)}</span>` : m.pourquoi ? `<span>${esc(m.pourquoi)}</span>` : ''}</div>
+    <em class="${m.source === 'saisie' ? '' : 'calc'}">${esc(how(m))}</em></li>`).join('')}</ul>`;
+}
 
 // Modules : une carte par module, avec la raison donnée par Claude.
 const MOD_NEEDS = { reporting: ['tickets'], mailing: ['reporting', 'tickets'] };

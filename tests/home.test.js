@@ -80,3 +80,44 @@ test("disposition de l'organisation, puis personnelle, puis retour", async () =>
   a = await (await fetch(`${base}/api/home`, { headers: { cookie: agent } })).json();
   assert.equal(a.source, 'org');
 });
+
+test('sources : saisie par l’équipe, formule, donnée calculée par Pear', async () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const mk = async body => { const r = await fetch(`${base}/api/home/metrics`, j(owner, 'POST', body)); assert.equal(r.status, 201, await r.clone().text()); return r.json(); };
+  const ventes = await mk({ label: 'Nombre de ventes', format: 'number', agg: 'sum', freq: 'day', source: 'saisie', saisie_par: 'equipe', collecte: 'Le nombre de tickets du ticket Z, chaque soir' });
+  const ca = await mk({ label: 'CA du jour', format: 'currency', unit: '€', agg: 'sum', freq: 'day', source: 'saisie', saisie_par: 'admin' });
+  const panier = await mk({ label: 'Panier moyen', format: 'currency', unit: '€', source: 'formule', formule: { a: ca.id, op: '/', b: ventes.id } });
+  const abs = await mk({ label: 'Absentéisme', source: 'pear', pear: 'absence_rate' });
+  assert.equal(abs.format, 'number');   // le format reste celui choisi : seule la source change
+  // Une formule qui s'appuie sur une autre formule est refusée.
+  assert.equal((await fetch(`${base}/api/home/metrics`, j(owner, 'POST', { label: 'Boucle', source: 'formule', formule: { a: panier.id, op: '/', b: ca.id } }))).status, 400);
+  // L'équipe saisit ce qui lui revient, pas le reste.
+  assert.equal((await fetch(`${base}/api/home/metrics/${ventes.id}/entries`, j(agent, 'POST', { entries: [{ date: today, value: 40 }] }))).status, 200);
+  assert.equal((await fetch(`${base}/api/home/metrics/${ca.id}/entries`, j(agent, 'POST', { entries: [{ date: today, value: 1 }] }))).status, 403);
+  await fetch(`${base}/api/home/metrics/${ca.id}/entries`, j(owner, 'POST', { entries: [{ date: today, value: 1000 }] }));
+  // Rien à saisir sur un indicateur calculé.
+  assert.equal((await fetch(`${base}/api/home/metrics/${panier.id}/entries`, j(owner, 'POST', { entries: [{ date: today, value: 1 }] }))).status, 400);
+  const h = await (await fetch(`${base}/api/home?period=month`, { headers: { cookie: agent } })).json();
+  const p = h.metrics.find(m => m.id === panier.id);
+  assert.equal(p.value, 25);
+  assert.match(p.formule.texte, /CA du jour ÷ Nombre de ventes/);
+  const v = h.metrics.find(m => m.id === ventes.id);
+  assert.equal(v.can_enter, true);
+  assert.equal(v.due, false);
+  assert.equal(h.metrics.find(m => m.id === ca.id).can_enter, false);
+  assert.equal(h.metrics.find(m => m.id === abs.id).source, 'pear');
+  assert.ok(h.pear_sources.some(s => s.key === 'absence_rate'));
+});
+
+test('ajout groupé : formules reliées par leur nom', async () => {
+  const r = await (await fetch(`${base}/api/home/metrics/batch`, j(owner, 'POST', { metrics: [
+    { label: 'Visiteurs', source: 'saisie', saisie_par: 'equipe', freq: 'day' },
+    { label: 'Taux de transformation', format: 'percent', source: 'formule', formule: { a_label: 'Nombre de ventes', op: '/', b_label: 'Visiteurs', facteur: 100 } },
+    { label: 'Orpheline', source: 'formule', formule: { a_label: 'N’existe pas', op: '/', b_label: 'Visiteurs' } },
+  ] }))).json();
+  const t = r.metrics.find(m => m.label === 'Taux de transformation');
+  assert.equal(t.source, 'formule');
+  assert.ok(t.formule.a && t.formule.b);
+  assert.equal(r.metrics.find(m => m.label === 'Orpheline').source, 'saisie');
+  assert.equal((await fetch(`${base}/api/home/metrics/batch`, j(agent, 'POST', { metrics: [] }))).status, 403);
+});

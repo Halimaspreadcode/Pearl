@@ -111,6 +111,8 @@ window.PEAR_I18N = window.PEAR_I18N || {};
     'The current month is not scored yet — everything shown here is your last completed assessment.': "Le mois en cours n'est pas encore évalué : vous voyez ici votre dernière évaluation terminée.",
     'Nothing is rated over this period yet — there is nothing to work from until your manager records the assessment.': "Rien n'est encore évalué sur cette période : il faut attendre que votre manager enregistre l'évaluation.",
     'Composite rank: the scored month from Performance FO where it exists, weighted by how much of the scale was covered, completed by live ticket delivery. Click a row for the breakdown.': "Classement composite : le mois évalué quand il existe, pondéré par la part de la grille couverte, complété par les tickets traités. Cliquez sur une ligne pour le détail.",
+    'Manual score (0-100) used for the ranking and the Trust Matrix.': 'Score manuel (0 à 100) utilisé pour le classement et la matrice de confiance.',
+    'Sites, team and settings of the active modules': 'Sites, équipe et réglages des modules actifs',
     'Manual score (0-100) used for the ranking and the Trust Matrix. The displayed performance combines this score with automatic ticket indicators (50/50).': "Score manuel (0 à 100) utilisé pour le classement et la matrice de confiance. La performance affichée combine ce score et les indicateurs automatiques des tickets (50/50).",
     'Each criterion is marked out of 100, then weighted. An unrated criterion is left out of the calculation instead of counting as zero.': "Chaque critère est noté sur 100 puis pondéré. Un critère non noté est exclu du calcul au lieu de compter zéro.",
     'Lateness and unexcused absences.': 'Retards et absences injustifiées.', 'Average score on training quizzes.': 'Score moyen aux quiz de formation.',
@@ -184,7 +186,7 @@ window.PEAR_I18N = window.PEAR_I18N || {};
 
     // ── Configuration ──
     'Everything that sets up Pear, grouped by purpose': 'Tout le paramétrage, regroupé par usage', 'Access & Security': 'Accès et sécurité', 'Data': 'Données',
-    'Active domains': 'Domaines actifs', 'New domain...': 'Nouveau domaine…', 'Ticket Statuses': 'Statuts des tickets', 'New status...': 'Nouveau statut…',
+    'Active domains': 'Catégories de demandes', 'Request categories': 'Catégories de demandes', 'Request statuses': 'Statuts des demandes', 'New domain...': 'Nouveau domaine…', 'Ticket Statuses': 'Statuts des tickets', 'New status...': 'Nouveau statut…',
     'Sites, domains, team, statuses and time references': 'Sites, domaines, équipe, statuts et repères horaires', '+ Add site': '+ Ajouter un site',
     'No site configured yet - click "+ Add site" to create one.': "Aucun site pour l'instant : cliquez sur « + Ajouter un site ».",
     'Contractual durations and counting mode': 'Délais contractuels et mode de calcul', 'Business hours only, 8:30 – 17:30': 'Heures ouvrées seulement, 8 h 30 – 17 h 30',

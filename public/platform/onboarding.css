@@ -417,3 +417,16 @@ body.ob { min-height: 100vh; }
 
 @media (max-width: 900px) { .ob-step[data-step="6"] .ob-actions { padding-bottom: 14px; } .ob-mod-why { padding-left: 0; } }
 @media (prefers-reduced-motion: reduce) { .ob-steps li.now i { animation: none; border-color: #7E9A35; } .ob-mod { transition: none; } }
+
+/* Indicateurs proposés : d'où vient chaque chiffre */
+.ob-mrows { list-style: none; margin: 0; padding: 0; border: 1px solid rgba(0,0,0,.08); border-radius: 14px; background: #fff; }
+.ob-mrows li { display: flex; gap: 14px; align-items: baseline; justify-content: space-between; padding: 10px 14px; border-top: 1px solid rgba(0,0,0,.06); animation: obRise .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 40ms + .15s); }
+.ob-mrows li:first-child { border-top: 0; }
+.ob-mrows li div { display: flex; flex-direction: column; min-width: 0; }
+.ob-mrows b { font-weight: 500; font-size: 14px; }
+.ob-mrows span { font-size: 12.5px; color: rgba(0,0,0,.55); margin-top: 2px; line-height: 1.4; }
+.ob-mrows em { font-style: normal; font-size: 11.5px; white-space: nowrap; color: rgba(0,0,0,.5); }
+.ob-mrows em.calc { color: #5E7A22; }
+.ob-mhint { margin: 8px 2px 0; font-size: 12.5px; color: rgba(0,0,0,.5); }
+@media (max-width: 560px) { .ob-mrows li { flex-direction: column; gap: 4px; } .ob-mrows em { white-space: normal; } }
+@media (prefers-reduced-motion: reduce) { .ob-mrows li { animation: none; } }

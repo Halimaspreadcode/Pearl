@@ -17,7 +17,7 @@ router.get('/api/indicateurs/catalogue', (_req, res) => res.json(ind.catalogue()
 router.get('/api/indicateurs', (req, res) => {
   const country = reqCountry(req);
   const items = ind.lire().map(def => {
-    try { const r = ind.calculer(def, { country }); return { def: r.def, resume: r.resume, serie: r.serie }; }
+    try { const r = ind.calculer(def, { country }); return { def: r.def, resume: r.resume, serie: r.serie, donnees: r.donnees }; }
     catch (e) { return { def, erreur: e.message }; }
   });
   res.json({ items });
@@ -62,6 +62,20 @@ router.post('/api/indicateurs/ia', (req, res) => {
     const calc = ind.calculer(r.definition, { country });
     addAudit('AI', 'indicateur', 'admin', r.definition.nom, { ms: r.ms });
     return { ...r, calcul: calc };
+  });
+  res.status(202).json({ job });
+});
+
+// Propositions de Pear AI : les indicateurs utiles au métier, calculés sur
+// les demandes déjà saisies, avec les champs qu'ils demandent à l'équipe.
+// Rien n'est enregistré ici : l'admin ajoute ceux qu'il garde.
+router.post('/api/indicateurs/propositions', (req, res) => {
+  const country = reqCountry(req);
+  const precision = String(req.body?.precision || '').slice(0, 600);
+  const job = jobs.lancer({ skill: 'indicateur', titre: 'Indicateurs proposés' }, async progres => {
+    const r = await ind.proposer({ country, precision }, progres);
+    addAudit('AI', 'indicateurs-propositions', 'admin', `${r.propositions.length} propositions`, { ms: r.ms });
+    return r;
   });
   res.status(202).json({ job });
 });

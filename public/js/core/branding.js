@@ -43,7 +43,12 @@
     const off = new Set(o.all_pages.filter(p => !o.pages.includes(p)));
     let st = document.getElementById('pearl-mod-style');
     if (!st) { st = document.createElement('style'); st.id = 'pearl-mod-style'; document.head.appendChild(st); }
-    st.textContent = [...off].map(p => `.nav-item[data-page="${CSS.escape(p)}"]`).join(',') + (off.size ? '{display:none !important}' : '');
+    // Blocs liés à un module inactif (data-module="tickets"…) : masqués
+    // aussi par la feuille, même si l'écran s'est affiché avant la réponse
+    // de /api/platform/me (ouverture directe d'une page de Configuration).
+    const modsOff = Array.isArray(o.modules) && Array.isArray(o.all_modules) ? o.all_modules.filter(m => !o.modules.includes(m)) : [];
+    const sel = [...[...off].map(p => `.nav-item[data-page="${CSS.escape(p)}"]`), ...modsOff.map(m => `[data-module="${CSS.escape(m)}"]`)];
+    st.textContent = sel.length ? `${sel.join(',')}{display:none !important}` : '';
     // Les titres de section restés sans item disparaissent avec eux.
     if (typeof window.applyNavMode === 'function') { try { window.applyNavMode(); } catch (e) {} }
   }

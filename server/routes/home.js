@@ -27,7 +27,7 @@ const who = req => (req.account && req.account.email) || (req.qui && req.qui.nam
 router.get('/api/home', (req, res) => {
   try {
     const period = ['week', 'month', 'quarter', 'year'].includes(req.query.period) ? req.query.period : 'month';
-    res.json({ ...home.build({ mods: modsOf(req), period, userKey: userKey(req), isAdmin: isAdmin(req), packHome: packHome(req), full: req.query.full === '1' }), personal: !!userKey(req) });
+    res.json({ ...home.build({ mods: modsOf(req), period, userKey: userKey(req), isAdmin: isAdmin(req), identified: !!who(req), packHome: packHome(req), full: req.query.full === '1' }), personal: !!userKey(req) });
   } catch (e) { send(res, e); }
 });
 
@@ -51,7 +51,34 @@ router.delete('/api/home/layout', (req, res) => {
 router.post('/api/home/metrics', requireAdmin, (req, res) => { try { res.status(201).json(home.upsertMetric(null, req.body)); } catch (e) { send(res, e); } });
 router.put('/api/home/metrics/:id', requireAdmin, (req, res) => { try { res.json(home.upsertMetric(req.params.id, req.body)); } catch (e) { send(res, e); } });
 router.delete('/api/home/metrics/:id', requireAdmin, (req, res) => { try { home.deleteMetric(req.params.id); res.json({ ok: true }); } catch (e) { send(res, e); } });
-router.post('/api/home/metrics/:id/entries', requireAdmin, (req, res) => {
+// Propositions de l'assistant : les indicateurs utiles au métier décrit,
+// avec d'où vient le chiffre, qui le saisit et comment le relever. Rien
+// n'est créé ici : l'administrateur choisit ceux qu'il garde.
+router.post('/api/home/metrics/propose', requireAdmin, async (req, res) => {
+  try {
+    const assistant = require('../platform/setup-assistant');
+    if (!assistant.enabled()) return res.status(503).json({ error: 'Assistant indisponible pour le moment.' });
+    const cfg = require('../core/store').readCfg();
+    const h = home.ensureHome(packHome(req));
+    res.json(await assistant.proposeMetrics({
+      description: cfg.activite, org_name: cfg.org_name, mods: modsOf(req), precision: req.body?.precision,
+      existing: h.metrics.map(m => m.label),
+    }));
+  } catch (e) { send(res, e); }
+});
+router.post('/api/home/metrics/batch', requireAdmin, (req, res) => {
+  try { res.status(201).json({ metrics: home.addMetrics(req.body?.metrics) }); } catch (e) { send(res, e); }
+});
+
+// Saisie : les administrateurs, et l'équipe pour les indicateurs qui lui
+// reviennent (saisis par l'équipe), à condition d'être identifié.
+const canEnter = (req, res, next) => {
+  if (isAdmin(req)) return next();
+  const m = home.findMetric(req.params.id);
+  if (m && (m.source || 'saisie') === 'saisie' && m.saisie_par === 'equipe' && who(req)) return next();
+  return res.status(403).json({ error: 'Cet indicateur est saisi par un administrateur.' });
+};
+router.post('/api/home/metrics/:id/entries', canEnter, (req, res) => {
   try { res.json(home.addEntries(req.params.id, req.body?.entries || req.body, who(req))); } catch (e) { send(res, e); }
 });
 router.delete('/api/home/metrics/:id/entries/:date', requireAdmin, (req, res) => {

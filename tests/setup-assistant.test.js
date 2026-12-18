@@ -129,3 +129,25 @@ test('clé de l’assistant de l’application (AI_API_KEY) reprise si elle vise
     assert.equal(assistant.enabled(), false, 'clé d’un autre fournisseur ignorée');
   } finally { delete process.env.AI_API_KEY; delete process.env.AI_BASE_URL; }
 });
+
+test('indicateurs métier : source, saisie par l’équipe, formule reliée, Pear selon les modules', () => {
+  const base = { summary: 's', org_name: '', pack: 'retail-network', modules: ['absences'], sites: [], domains: [], dashboard: [], unsupported: [] };
+  const m = (o) => ({ label: '', format: 'number', unit: '', agg: 'sum', freq: 'day', target: null, better: 'up', source: 'saisie', saisie_par: 'admin', collecte: '', pourquoi: '', formule_a: '', formule_op: '', formule_b: '', facteur: null, pear: '', ...o });
+  const p = assistant._clean({ ...base, metrics: [
+    m({ label: 'Chiffre d’affaires', format: 'currency', unit: '€', saisie_par: 'equipe', collecte: 'Total du ticket Z, chaque soir' }),
+    m({ label: 'Nombre de ventes', saisie_par: 'equipe' }),
+    m({ label: 'Panier moyen', source: 'formule', formule_a: 'Chiffre d’affaires', formule_op: '/', formule_b: 'Nombre de ventes' }),
+    m({ label: 'Panier fantôme', source: 'formule', formule_a: 'Inconnu', formule_op: '/', formule_b: 'Nombre de ventes' }),
+    m({ label: 'Absentéisme', source: 'pear', pear: 'absence_rate' }),
+    m({ label: 'Réussite quiz', source: 'pear', pear: 'quiz_pass_rate' }),   // module academy inactif
+  ] });
+  const by = l => p.metrics.find(x => x.label === l);
+  assert.equal(by('Chiffre d’affaires').saisie_par, 'equipe');
+  assert.match(by('Chiffre d’affaires').collecte, /ticket Z/);
+  assert.equal(by('Panier moyen').source, 'formule');
+  assert.equal(by('Panier fantôme').source, 'saisie');
+  assert.equal(by('Absentéisme').source, 'pear');
+  assert.equal(by('Absentéisme').format, 'percent');
+  assert.equal(by('Réussite quiz').source, 'saisie');
+  assert.deepEqual(p.indicators, [], 'pas d’indicateurs sur demandes sans le module Rapports');
+});

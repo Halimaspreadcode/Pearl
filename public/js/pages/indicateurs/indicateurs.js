@@ -7,7 +7,7 @@
 // Ensuite le suivi est calculé par le serveur à chaque ouverture, sur les
 // trackers, sans repasser par l'IA.
 // ══════════════════════════════════════════════════════════════
-const IND = { items: null, cat: null, vue: 'liste', cur: null, fil: [], job: null, timer: null, err: '', json: false, saisie: '' };
+const IND = { items: null, cat: null, vue: 'liste', cur: null, fil: [], job: null, timer: null, err: '', json: false, saisie: '', props: null, propJob: null, propErr: '' };
 
 async function _indFetch(url, opts = {}) {
   const r = await fetch(`${API}${url}`, { ...opts, credentials: 'same-origin', headers: AdminSession.headers({ 'Content-Type': 'application/json' }) });
@@ -86,16 +86,20 @@ function _indListeHtml() {
   return `<div class="ix">
     <header class="ix-head">
       <div><h1 class="page-title">Indicateurs</h1>
-        <p class="page-sub">KPI et PI calculés automatiquement sur les trackers · ${esc(_indPerim())}</p></div>
-      <button type="button" class="ix-btn is-pri" onclick="indNouveau()">Nouvel indicateur</button>
+        <p class="page-sub">Calculés tout seuls à partir des demandes saisies par l'équipe · ${esc(_indPerim())}</p></div>
+      <div class="ix-head-a">
+        <button type="button" class="ix-btn is-ghost" onclick="indProposer()" ${IND.propJob ? 'disabled' : ''}>${IND.propJob ? esc(IND.propJob.etape || 'Pear AI réfléchit…') : 'Proposer avec Pear AI'}</button>
+        <button type="button" class="ix-btn is-pri" onclick="indNouveau()">Nouvel indicateur</button>
+      </div>
     </header>
     ${IND.err ? `<div class="ix-alert">${esc(IND.err)}</div>` : ''}
+    ${_indPropsHtml()}
     ${items.length ? `<section class="ix-grid">${cartes}</section>` : `
     <section class="ix-hero">
       <h2>Décris ton indicateur, Pear AI le configure.</h2>
-      <p>Donne sa formule ou explique-le avec tes mots. Une fois validé, il se met à jour tout seul à partir des trackers : plus besoin de repasser par l'IA.</p>
+      <p>Donne sa formule ou explique-le avec tes mots, ou laisse Pear AI proposer ceux qui comptent pour ton activité. Une fois validé, il se met à jour tout seul à partir des demandes : rien à saisir.</p>
       <form class="ix-hero-f" onsubmit="event.preventDefault();indNouveau(this.q.value)">
-        <input name="q" placeholder="Ex. Le MTTD : temps entre l'occurrence et la détection, par semaine" autocomplete="off">
+        <input name="q" placeholder="Ex. Délai moyen entre l'ouverture et la clôture d'une demande, par semaine" autocomplete="off">
         <button type="submit" class="ix-btn is-pri">Configurer</button>
       </form>
     </section>`}
@@ -104,8 +108,8 @@ function _indListeHtml() {
 }
 
 const IND_IDEES = [
-  'Montre-moi le FO qui s\'est le plus dégradé, et de combien de %',
-  'Classe les domaines du pire au meilleur',
+  'Montre-moi la personne qui s\'est le plus dégradée, et de combien de %',
+  'Classe les catégories de la pire à la meilleure',
   'Ajoute une cible',
   'Passe en suivi mensuel sur 6 mois',
   'Ne compte que les P1 et P2',
@@ -134,25 +138,26 @@ function _indAtelierHtml() {
         ${k ? `<section class="ix-sum">
           <div><small>${esc(r.periode || '')}${k.serie?.at(-1)?.en_cours ? ' · en cours' : ''}</small>
             <strong class="${r.sur_cible === false ? 'is-bad' : r.sur_cible ? 'is-good' : ''}">${esc(_indVal(r.valeur, d))}</strong>
-            <span>${r.n ?? 0} ticket${r.n > 1 ? 's' : ''} pris en compte</span></div>
+            <span>${r.n ?? 0} demande${r.n > 1 ? 's' : ''} prise${r.n > 1 ? 's' : ''} en compte</span></div>
           <div><small>Période précédente</small><b>${esc(_indVal(r.precedente, d))}</b>${_indEcart(r, d)}</div>
           <div><small>Cible</small><b>${d.cible !== null && d.cible !== undefined ? esc(_indVal(d.cible, d)) : '—'}</b>
             <span>${r.sur_cible === null || r.sur_cible === undefined ? 'aucune cible' : r.sur_cible ? 'atteinte' : 'non atteinte'}</span></div>
         </section>` : '<p class="ix-empty">Aperçu en cours…</p>'}
         ${c.avert?.length ? `<div class="ix-warn">${c.avert.map(a => `<p>${esc(a)}</p>`).join('')}</div>` : ''}
+        ${_indDonneesHtml(k && k.donnees)}
         <div class="ix-vues">${vues}${k ? _indAjoutVueHtml() : ''}</div>
       </main>
       <aside class="ix-side">
         <section class="ix-bb">
           <h3>Pear AI</h3>
           <div class="ix-fil">${IND.fil.length ? IND.fil.map(m => `<div class="ix-m is-${m.role}">${esc(m.content)}${m.avert?.length ? `<ul>${m.avert.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}</div>`).join('')
-            : `<p class="ix-m is-assistant">${neuf ? 'Explique l\'indicateur ou donne sa formule. Je choisis les champs des trackers, la période et les vues ; tu valides.' : 'Demande-moi une vue en plus ou un changement : je modifie la définition, tu valides.'}</p>`}
+            : `<p class="ix-m is-assistant">${neuf ? 'Explique l\'indicateur ou donne sa formule. Je choisis les champs des demandes, la période et les vues ; tu valides.' : 'Demande-moi une vue en plus ou un changement : je modifie la définition, tu valides.'}</p>`}
             ${IND.job ? `<div class="ix-m is-job"><i></i><span>${esc(IND.job.etape || 'Pear AI réfléchit…')}</span><button type="button" onclick="indStop()">Stop</button></div>` : ''}
           </div>
-          <div class="ix-idees">${(neuf && !IND.fil.length ? ['Le MTTD : temps entre l\'occurrence et la détection', 'Taux de tickets en breach SLA par semaine', 'Nombre de P1 par domaine'] : IND_IDEES)
+          <div class="ix-idees">${(neuf && !IND.fil.length ? ['Délai moyen de prise en compte d\'une demande', 'Part des demandes traitées dans les délais, par semaine', 'Nombre de demandes par catégorie'] : IND_IDEES)
             .map(s => `<button type="button" onclick="indDemander(${escAttrArg(s)})">${esc(s)}</button>`).join('')}</div>
           <form class="ix-comp" onsubmit="event.preventDefault();indDemander(this.q.value)">
-            <textarea name="q" rows="2" placeholder="${neuf ? 'Décris l\'indicateur ou sa formule…' : 'Ex. je veux voir le FO qui a dégradé, et de combien de %'}" oninput="IND.saisie=this.value"
+            <textarea name="q" rows="2" placeholder="${neuf ? 'Décris l\'indicateur ou sa formule…' : 'Ex. je veux voir qui s\'est dégradé, et de combien de %'}" oninput="IND.saisie=this.value"
               onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.form.requestSubmit()}" ${IND.job ? 'disabled' : ''}>${esc(IND.saisie)}</textarea>
             <button type="submit" class="ix-send" ${IND.job ? 'disabled' : ''} aria-label="Envoyer">↑</button>
           </form>
@@ -500,4 +505,75 @@ async function indSupprimer() {
   if (!IND.cur?.def?.id || !confirm(`Supprimer l'indicateur « ${IND.cur.def.nom} » ? Son suivi s'arrête.`)) return;
   try { await _indFetch(`/api/indicateurs/${encodeURIComponent(IND.cur.def.id)}`, { method: 'DELETE' }); IND.cur.sale = false; IND.cur.vierge = true; indRetour(); }
   catch (e) { IND.err = e.message; _indPaint(); }
+}
+
+// ── Données à saisir par l'équipe ──
+// Ce que l'indicateur lit dans chaque demande, et à quel point c'est rempli :
+// une demande sans la date voulue sort du calcul.
+function _indDonneesHtml(d) {
+  if (!d || !d.champs?.length) return '';
+  const role = { date: 'place la demande dans une période', mesure: 'sert au calcul', filtre: 'choisit les demandes comptées', regroupement: 'sert aux vues' };
+  return `<section class="ix-data">
+    <div class="ix-data-h"><h3>Ce que l'équipe doit remplir</h3>
+      <span>${d.total ? `${d.comptes} demande${d.comptes > 1 ? 's' : ''} sur ${d.total} prise${d.comptes > 1 ? 's' : ''} en compte` : 'Aucune demande sur ces périodes'}</span></div>
+    ${d.ecartes > 0 ? `<p class="ix-data-w">${d.ecartes} demande${d.ecartes > 1 ? 's' : ''} écartée${d.ecartes > 1 ? 's' : ''} faute d'un champ rempli. Rappelle à l'équipe les champs ci-dessous.</p>` : ''}
+    <ul>${d.champs.map(c => `<li><b>${esc(c.libelle)}</b><span>${esc(c.roles.map(r => role[r] || r).join(', '))}</span>
+      <em class="${c.pct === null ? '' : c.pct < 80 ? 'is-bad' : 'is-good'}">${c.pct === null ? '—' : `${c.pct} % rempli`}</em></li>`).join('')}</ul>
+  </section>`;
+}
+
+// ── Propositions de Pear AI ──
+function _indPropsHtml() {
+  if (!IND.props && !IND.propErr) return '';
+  return `<section class="ix-props">
+    <div class="ix-props-h"><h3>Proposés par Pear AI</h3>${IND.props?.reponse ? `<p>${esc(IND.props.reponse)}</p>` : ''}
+      <button type="button" class="ix-link" onclick="IND.props=null;IND.propErr='';_indPaint()">Fermer</button></div>
+    ${IND.propErr ? `<div class="ix-alert">${esc(IND.propErr)}</div>` : ''}
+    <div class="ix-grid">${(IND.props?.propositions || []).map((p, i) => {
+      const d = p.definition, r = p.resume || {}, k = p.donnees;
+      return `<article class="ix-card ix-prop${p.suivi ? ' is-done' : ''}">
+        <div class="ix-card-h"><span class="ix-genre">${esc(d.genre)}</span>${d.sigle ? `<b>${esc(d.sigle)}</b>` : ''}<span class="ix-card-n">${esc(d.nom)}</span></div>
+        <p class="ix-prop-w">${esc(p.pourquoi || d.description || '')}</p>
+        <div class="ix-card-v"><strong>${esc(_indVal(r.valeur, d))}</strong>${_indSpark(p.serie || [])}</div>
+        ${k && k.ecartes ? `<p class="ix-prop-d">${k.ecartes} demande${k.ecartes > 1 ? 's' : ''} sans ${esc(k.champs.filter(c => c.pct !== null && c.pct < 100).map(c => c.libelle.toLowerCase()).slice(0, 2).join(' ni ') || 'les champs voulus')}</p>` : ''}
+        <div class="ix-prop-a">
+          <button type="button" class="ix-btn is-ghost" onclick="indPropAjuster(${i})">Ajuster</button>
+          <button type="button" class="ix-btn is-pri" onclick="indPropSuivre(${i})" ${p.suivi ? 'disabled' : ''}>${p.suivi ? 'Suivi' : 'Suivre'}</button>
+        </div></article>`;
+    }).join('')}</div>
+  </section>`;
+}
+async function indProposer() {
+  if (IND.propJob) return;
+  IND.propErr = '';
+  try { const { job } = await _indFetch(`/api/indicateurs/propositions?${_indQ()}`, { method: 'POST', body: '{}' }); IND.propJob = job; _indPaint(); _indSuivreProps(); }
+  catch (e) { IND.propErr = e.message; _indPaint(); }
+}
+function _indSuivreProps() {
+  setTimeout(async () => {
+    if (!IND.propJob) return;
+    let j;
+    try { j = await _indFetch(`/api/ai/jobs/${IND.propJob.id}`); } catch (e) { IND.propJob = null; IND.propErr = e.message; return _indPaint(); }
+    if (j.etat === 'en_cours') { IND.propJob = j; _indPaint(); return _indSuivreProps(); }
+    IND.propJob = null;
+    if (j.etat === 'fini' && j.resultat) IND.props = j.resultat;
+    else if (j.etat !== 'annule') IND.propErr = j.erreur || 'Échec.';
+    _indPaint();
+  }, 1200);
+}
+async function indPropSuivre(i) {
+  const p = IND.props?.propositions?.[i]; if (!p) return;
+  try {
+    await _indFetch('/api/indicateurs', { method: 'POST', body: JSON.stringify({ def: p.definition }) });
+    p.suivi = true;
+    if (typeof toast === 'function') toast('Indicateur suivi : il se met à jour tout seul.');
+    const l = await _indFetch(`/api/indicateurs?${_indQ()}`); IND.items = l.items;
+  } catch (e) { IND.propErr = e.message; }
+  _indPaint();
+}
+async function indPropAjuster(i) {
+  const p = IND.props?.propositions?.[i]; if (!p) return;
+  IND.vue = 'atelier'; IND.fil = p.pourquoi ? [{ role: 'assistant', content: p.pourquoi }] : []; IND.err = ''; IND.json = false; IND.saisie = '';
+  IND.cur = { def: JSON.parse(JSON.stringify(p.definition)), calcul: null, sale: true, avert: [] };
+  await _indApercu();
 }
