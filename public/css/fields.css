@@ -4,8 +4,8 @@
    poire et un léger soulèvement. Partagé par le site, les écrans de
    connexion, l'inscription et l'application (chargé en dernier).
    ══════════════════════════════════════════════════════════════ */
-:root { --field-bg: #FFFFFF; --field-line: rgba(0,0,0,.08); --field-line-h: rgba(0,0,0,.14); --field-ring: rgba(126,154,53,.07); --field-focus: rgba(126,154,53,.32); }
-:root[data-theme="dark"] { --field-bg: #1F1E18; --field-line: rgba(255,255,255,.08); --field-line-h: rgba(255,255,255,.16); --field-ring: rgba(169,195,90,.08); --field-focus: rgba(169,195,90,.35); }
+:root { --field-bg: #FFFFFF; --field-line: rgba(0,0,0,.08); --field-line-h: rgba(0,0,0,.14); --field-ring: color-mix(in srgb, var(--accent, #7E9A35) 7%, transparent); --field-focus: color-mix(in srgb, var(--accent, #7E9A35) 32%, transparent); }
+:root[data-theme="dark"] { --field-bg: #1F1E18; --field-line: rgba(255,255,255,.08); --field-line-h: rgba(255,255,255,.16); --field-ring: color-mix(in srgb, var(--accent, #A9C35A) 8%, transparent); --field-focus: color-mix(in srgb, var(--accent, #A9C35A) 35%, transparent); }
 input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]),
 textarea, select, .form-control, .f-input, .ob-big {
   background-color: var(--field-bg); border: 1px solid var(--field-line) !important; border-radius: 14px;

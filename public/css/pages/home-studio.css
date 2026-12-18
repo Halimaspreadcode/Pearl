@@ -22,13 +22,13 @@
 
 /* ── Studio ── */
 .hs { --hs-paper: #FBFAF6; --hs-side: #F4F2EC; --hs-card: #FFFFFF; --hs-ink: rgba(0,0,0,.86); --hs-ink-2: rgba(0,0,0,.6); --hs-ink-3: rgba(0,0,0,.42);
-  --hs-rule: rgba(0,0,0,.08); --hs-rule-2: rgba(0,0,0,.14); --hs-g: #7E9A35; --hs-g-l: rgba(126,154,53,.12); --hs-y: #D9A520; --hs-o: #C9643A; --hs-black: #111;
+  --hs-rule: rgba(0,0,0,.08); --hs-rule-2: rgba(0,0,0,.14); --hs-g: var(--pear-green, #7E9A35); --hs-g-l: color-mix(in srgb, var(--hs-g) 12%, transparent); --hs-y: #D9A520; --hs-o: #C9643A; --hs-black: #111;
   position: fixed; inset: 0; z-index: 400; background: var(--hs-paper); color: var(--hs-ink); display: flex; flex-direction: column;
   font: 400 14.5px/1.5 'Geist', 'Helvetica Neue', Arial, sans-serif;
   opacity: 0; visibility: hidden; transform: scale(.985); transition: opacity .4s ease, transform .5s cubic-bezier(.2,.8,.2,1), visibility 0s .4s; }
 .hs.on { opacity: 1; visibility: visible; transform: none; transition: opacity .4s ease, transform .5s cubic-bezier(.2,.8,.2,1); }
 :root[data-theme="dark"] .hs { --hs-paper: #12110D; --hs-side: #171612; --hs-card: #1B1A16; --hs-ink: rgba(255,255,255,.9); --hs-ink-2: rgba(255,255,255,.62); --hs-ink-3: rgba(255,255,255,.42);
-  --hs-rule: rgba(255,255,255,.08); --hs-rule-2: rgba(255,255,255,.14); --hs-g: #9DB84E; --hs-g-l: rgba(157,184,78,.14); --hs-black: #F2F0E8; }
+  --hs-rule: rgba(255,255,255,.08); --hs-rule-2: rgba(255,255,255,.14); --hs-g: var(--pear-green-dk, #9DB84E); --hs-g-l: color-mix(in srgb, var(--hs-g) 14%, transparent); --hs-black: #F2F0E8; }
 html.hs-lock, html.hs-lock body { overflow: hidden; }
 html.hs-dragging, html.hs-dragging * { cursor: grabbing !important; user-select: none; }
 
