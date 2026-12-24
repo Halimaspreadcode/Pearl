@@ -70,6 +70,12 @@ function forcePlateforme(req) {
   return TOUJOURS_PLATEFORME.test(req.path) || (req.method === 'GET' && req.path === '/api/platform/modules');
 }
 
+function apiTokenSlug(req) {
+  if (!/^\/api\/v1(\/|$)/.test(req.path)) return null;
+  const m = /^Bearer\s+(\S+)$/i.exec(String(req.headers.authorization || ''));
+  return require('./ai-agents').tokenSlug(m ? m[1] : req.headers['x-pear-token']);
+}
+
 async function resolveTenant(req) {
   if (!isMultiTenant()) return { kind: 'tenant', tenant: { slug: DEFAULT_TENANT, name: null, status: 'active', modules: [], branding: {} } };
   if (process.env.PEARL_TENANT_HEADER === '1' && req.headers['x-pearl-tenant']) {
@@ -89,6 +95,13 @@ async function resolveTenant(req) {
     // du déploiement, prévisualisations) est la plateforme.
     if (require('../config/runtime').tenantUrlMode() !== 'path') return { kind: 'unknown' };
   } else if (p.kind !== 'platform') return { kind: 'unknown' };
+  // IA connectée (API publique, MCP) : pas de cookie, son jeton dit
+  // l'organisation (pear_<slug>_…). Il est vérifié ensuite (routes/api-v1.js).
+  const viaJeton = apiTokenSlug(req);
+  if (viaJeton) {
+    const t = await getTenant(viaJeton);
+    if (t) return { kind: 'tenant', tenant: t };
+  }
   // Plateforme, ou espace choisi par /o/<slug>.
   const slug = !forcePlateforme(req) && orgCookie(req);
   if (slug) {

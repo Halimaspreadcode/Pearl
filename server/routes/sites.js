@@ -35,6 +35,7 @@ router.put('/api/sites', requireAdmin, (req, res) => {
     cfg.sites = next;
     writeCfg(cfg);
     addAudit('config', 'sites', 'admin', 'sites-update', { from: before.map(s => s.code), to: next.map(s => s.code) });
+    require('../core/journal').journal(req, 'sites.updated', {}, { before: before.map(s => s.code), after: next.map(s => s.code) });
     res.json({ ok: true, sites: readSites(cfg) });
   }).catch(e => res.status(500).json({ error: e.message }));
 });

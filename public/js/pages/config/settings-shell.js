@@ -54,6 +54,9 @@
       desc: 'Les pages que chaque profil voit, et les pages réservées', kw: 'profil navigation pages reservees' },
     { id: 'cfg-security', legacy: true, group: 'securite', title: 'Accès et sécurité', icon: 'lock-closed-outline',
       desc: 'Mots de passe et identifiants autorisés', kw: 'mot de passe securite identifiants acces' },
+    { id: 'cfg-ia', group: 'securite', title: 'IA connectées', icon: 'sparkles-outline',
+      desc: 'Les IA de l’entreprise qui gèrent équipes, membres, indicateurs et modules', kw: 'ia intelligence artificielle agent copilot claude mcp api jeton token audit',
+      visible: () => !(window.PearlOrg && PearlOrg.account) || ['owner', 'admin'].includes(PearlOrg.account.role) },
     { id: 'cfg-sessions', group: 'securite', title: 'Sessions actives', icon: 'desktop-outline',
       desc: 'Qui est connecté, depuis où, et déconnexion', kw: 'connexion presence deconnecter' },
   ];

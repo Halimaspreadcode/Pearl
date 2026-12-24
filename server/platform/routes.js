@@ -793,3 +793,4 @@ tenantRouter.put('/api/platform/modules', requireOrgAdmin, wrap(async (req, res)
 router.use((req, res, next) => (req.tenant ? tenantRouter(req, res, next) : next()));
 
 module.exports = router;
+module.exports.tenantUrl = tenantUrl;

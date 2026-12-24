@@ -21,6 +21,10 @@ const ORG_ACTIONS = {
   'auth.login': 'Connexion', 'org.created': "Création de l'espace", 'org.branding': 'Marque modifiée', 'org.modules': 'Modules modifiés',
   'member.added': 'Membre ajouté', 'member.removed': 'Membre retiré', 'member.role': 'Rôle modifié',
   'invite.sent': 'Invitation envoyée', 'invite.accepted': 'Invitation acceptée', 'invite.revoked': 'Invitation révoquée', 'invite.renewed': 'Invitation renouvelée',
+  'team.created': 'Équipe créée', 'team.updated': 'Équipe modifiée', 'team.deleted': 'Équipe supprimée', 'teams.updated': 'Équipes modifiées',
+  'person.added': 'Personne ajoutée', 'person.updated': 'Personne modifiée', 'member.updated': 'Membre modifié', 'sites.updated': 'Sites modifiés',
+  'metric.created': 'Indicateur créé', 'metric.updated': 'Indicateur modifié', 'metric.deleted': 'Indicateur supprimé', 'metric.entries': 'Valeurs saisies', 'metric.entry_deleted': 'Valeur supprimée',
+  'ai.created': 'Accès IA créé', 'ai.updated': 'Droits IA modifiés', 'ai.revoked': 'Accès IA révoqué',
   'billing.changed': 'Abonnement modifié', 'billing.checkout': 'Page de paiement ouverte', 'billing.subscribed': 'Abonnement payé activé', 'billing.paid': 'Paiement reçu', 'billing.payment_failed': 'Paiement en échec', 'billing.canceled': 'Abonnement résilié',
 };
 const _org = { tab: 'membres', data: null, mods: null, logo: undefined, draft: null };
@@ -480,15 +484,16 @@ async function orgSaveModules() {
 async function _orgJournal(body) {
   body.innerHTML = `<div class="org-card"><div class="org-empty">…</div></div>`;
   const list = await fetch('/api/platform/activity?limit=300').then(r => (r.ok ? r.json() : [])).catch(() => []);
-  const filters = [['', 'Tout'], ['auth', 'Connexions'], ['member', 'Membres'], ['invite', 'Invitations'], ['billing', 'Abonnement'], ['org', 'Organisation']];
+  const filters = [['', 'Tout'], ['auth', 'Connexions'], ['member', 'Membres'], ['invite', 'Invitations'], ['billing', 'Abonnement'], ['org', 'Organisation'], ['ia', 'IA']];
   const f = _org.logFilter || '';
-  const shown = f ? list.filter(e => e.action.startsWith(f + '.')) : list;
+  const shown = f === 'ia' ? list.filter(e => e.actor_kind === 'ia' || e.action.startsWith('ai.')) : (f ? list.filter(e => e.action.startsWith(f + '.')) : list);
   const detail = e => {
     const d = e.details || {};
     if (e.action === 'member.role') return `${d.email} : ${_orgRole(d.from)} → ${_orgRole(d.to)}`;
     if (e.action === 'invite.sent') return `${(d.emails || []).join(', ')} (${_orgRole(d.role)})`;
     if (e.action === 'billing.changed') return [d.plan && `${_orgPlanLabel(d.plan[0])} → ${_orgPlanLabel(d.plan[1])}`, d.seats && `${d.seats[0]} → ${d.seats[1]} ${_orgT('sièges')}`, d.interval && `${d.interval[0]} → ${d.interval[1]}`].filter(Boolean).join(' · ');
     if (d.email) return d.email + (d.role ? ` (${_orgRole(d.role)})` : '');
+    if (d.name || d.label) return d.name || d.label;
     if (e.action === 'auth.login' && d.role) return _orgRole(d.role);
     return '';
   };

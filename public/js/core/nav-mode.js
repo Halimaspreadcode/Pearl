@@ -18,7 +18,7 @@
 // à jour finit toujours par diverger ; on supprime la copie.
 const NAV_ADMIN_FALLBACK = ['organisation', 'config', 'audit', 'shift-approvals', 'export', 'mailing',
   'cfg-annonces', 'cfg-general', 'cfg-sla', 'cfg-goals', 'cfg-perf', 'cfg-rota',
-  'cfg-security', 'cfg-quiz', 'cfg-glossary', 'cfg-sessions', 'cfg-training',
+  'cfg-security', 'cfg-quiz', 'cfg-glossary', 'cfg-sessions', 'cfg-ia', 'cfg-training',
   'cfg-o2o', 'cfg-assign', 'cfg-myteam', 'cfg-objectifs', 'cfg-vues', 'equipe', 'ai', 'ai-cockpit'];
 
 function navAdminPages() {

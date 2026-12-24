@@ -85,6 +85,12 @@ app.use(requestLog);
 // personnalisé (platform/tenants.js). Tout ce qui suit s'exécute dans son
 // contexte ; le domaine nu de la plateforme est servi par platformRoutes.
 app.use(require('./platform/tenants').tenantMiddleware());
+// API publique et serveur MCP des IA connectées (routes/api-v1.js) : elles
+// s'authentifient par leur jeton, sans cookie ni verrou d'équipe ; la
+// gestion de ces accès (/api/ai-agents) reste derrière la session admin.
+const apiV1Routes = require('./routes/api-v1');
+const estV1 = p => p === '/api/v1' || p.startsWith('/api/v1/');
+app.use((req, res, next) => (estV1(req.path) ? apiRateLimit(req, res, () => apiV1Routes(req, res, next)) : next()));
 app.use(require('./platform/routes'));
 
 app.use('/api', apiRateLimit);
@@ -143,6 +149,7 @@ app.use(aiRoutes);
 app.use(indicateursRoutes);
 app.use(partiesRoutes);
 app.use(aiInsightRoutes);
+app.use(apiV1Routes);   // gestion des IA connectées (/api/ai-agents)
 
 // Toujours en dernier (voir http/error-handler.js).
 app.use(errorHandler);

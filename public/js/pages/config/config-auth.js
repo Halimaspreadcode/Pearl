@@ -111,6 +111,7 @@ async function _renderCfgSubPage(page) {
   if (page === 'cfg-security') { renderConfig(); renderAbsenceAllowList(); renderFoAccess(); renderTeamAccess(); }
   if (page === 'cfg-annonces') { renderAnnoncesAdmin(); renderReglesRappels(); }
   if (page === 'cfg-sessions') startSessionsAdmin();
+  if (page === 'cfg-ia' && typeof renderAiAgents === 'function') renderAiAgents();
   // cfg-perf, cfg-myteam, cfg-objectifs, cfg-o2o, cfg-assign et
   // cfg-training n'arrivent plus ici : page-dispatch.js les renvoie vers
   // les onglets de la page Équipe (voir eqLegacyRedirect).

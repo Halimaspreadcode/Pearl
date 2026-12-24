@@ -15,7 +15,13 @@ router.get('/api/parties', (req, res) => {
   res.json(v);
 });
 const ok = (fn, quoi) => async (req, res) => {
-  try { const r = await fn(req); addAudit('PARTIES', quoi, 'admin', req.params.key || req.params.id || r?.key || r?.name || '', {}); res.json(r); }
+  try {
+    const r = await fn(req);
+    const cible = req.params.key || req.params.id || r?.key || r?.name || '';
+    addAudit('PARTIES', quoi, 'admin', cible, {});
+    require('../core/journal').journal(req, `party.${quoi}`, { target: cible, name: r?.name || r?.label || undefined });
+    res.json(r);
+  }
   catch (e) { res.status(e.status || 400).json({ error: e.message }); }
 };
 router.post('/api/parties/roles', requireAdmin, ok(req => parties.majRole(req.body || {}), 'role'));

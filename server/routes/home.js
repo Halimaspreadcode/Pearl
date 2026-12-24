@@ -2,6 +2,7 @@
 const express = require('express');
 const home = require('../services/home');
 const { estAdmin } = require('../auth/identity');
+const { journal } = require('../core/journal');
 
 const router = express.Router();
 const send = (res, e) => res.status(e.status || 500).json({ error: e.status ? e.message : 'Erreur interne' });
@@ -48,9 +49,28 @@ router.delete('/api/home/layout', (req, res) => {
   } catch (e) { send(res, e); }
 });
 
-router.post('/api/home/metrics', requireAdmin, (req, res) => { try { res.status(201).json(home.upsertMetric(null, req.body)); } catch (e) { send(res, e); } });
-router.put('/api/home/metrics/:id', requireAdmin, (req, res) => { try { res.json(home.upsertMetric(req.params.id, req.body)); } catch (e) { send(res, e); } });
-router.delete('/api/home/metrics/:id', requireAdmin, (req, res) => { try { home.deleteMetric(req.params.id); res.json({ ok: true }); } catch (e) { send(res, e); } });
+// Chaque changement d'indicateur est journalisé (core/journal.js), avec
+// l'état avant et après, comme ceux des IA connectées.
+const defn = m => { if (!m) return null; const { entries, ...d } = m; return d; };
+router.post('/api/home/metrics', requireAdmin, (req, res) => {
+  try { const m = home.upsertMetric(null, req.body); journal(req, 'metric.created', { id: m.id, label: m.label }, { after: defn(m) }); res.status(201).json(m); } catch (e) { send(res, e); }
+});
+router.put('/api/home/metrics/:id', requireAdmin, (req, res) => {
+  try {
+    const before = defn(home.findMetric(req.params.id));
+    const m = home.upsertMetric(req.params.id, req.body);
+    journal(req, 'metric.updated', { id: m.id, label: m.label }, { before, after: defn(m) });
+    res.json(m);
+  } catch (e) { send(res, e); }
+});
+router.delete('/api/home/metrics/:id', requireAdmin, (req, res) => {
+  try {
+    const before = defn(home.findMetric(req.params.id));
+    home.deleteMetric(req.params.id);
+    if (before) journal(req, 'metric.deleted', { id: before.id, label: before.label }, { before });
+    res.json({ ok: true });
+  } catch (e) { send(res, e); }
+});
 // Propositions de l'assistant : les indicateurs utiles au métier décrit,
 // avec d'où vient le chiffre, qui le saisit et comment le relever. Rien
 // n'est créé ici : l'administrateur choisit ceux qu'il garde.
@@ -67,7 +87,11 @@ router.post('/api/home/metrics/propose', requireAdmin, async (req, res) => {
   } catch (e) { send(res, e); }
 });
 router.post('/api/home/metrics/batch', requireAdmin, (req, res) => {
-  try { res.status(201).json({ metrics: home.addMetrics(req.body?.metrics) }); } catch (e) { send(res, e); }
+  try {
+    const metrics = home.addMetrics(req.body?.metrics);
+    if (metrics.length) journal(req, 'metric.created', { count: metrics.length, labels: metrics.map(m => m.label) });
+    res.status(201).json({ metrics });
+  } catch (e) { send(res, e); }
 });
 
 // Saisie : les administrateurs, et l'équipe pour les indicateurs qui lui
@@ -79,10 +103,21 @@ const canEnter = (req, res, next) => {
   return res.status(403).json({ error: 'Cet indicateur est saisi par un administrateur.' });
 };
 router.post('/api/home/metrics/:id/entries', canEnter, (req, res) => {
-  try { res.json(home.addEntries(req.params.id, req.body?.entries || req.body, who(req))); } catch (e) { send(res, e); }
+  try {
+    const r = home.addEntries(req.params.id, req.body?.entries || req.body, who(req));
+    const m = home.findMetric(req.params.id);
+    journal(req, 'metric.entries', { id: req.params.id, label: m && m.label, count: r.added });
+    res.json(r);
+  } catch (e) { send(res, e); }
 });
 router.delete('/api/home/metrics/:id/entries/:date', requireAdmin, (req, res) => {
-  try { home.deleteEntry(req.params.id, req.params.date); res.json({ ok: true }); } catch (e) { send(res, e); }
+  try {
+    const m = home.findMetric(req.params.id);
+    const e0 = m && (m.entries || []).find(e => e.date === req.params.date);
+    home.deleteEntry(req.params.id, req.params.date);
+    if (e0) journal(req, 'metric.entry_deleted', { id: req.params.id, label: m.label, date: e0.date }, { before: { date: e0.date, value: e0.value } });
+    res.json({ ok: true });
+  } catch (e) { send(res, e); }
 });
 
 module.exports = router;

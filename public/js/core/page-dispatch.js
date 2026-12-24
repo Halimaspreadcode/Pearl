@@ -5,7 +5,7 @@ const _origRP = window.renderPage;
 
 const ADMIN_ONLY_PAGES = ['organisation', 'config', 'audit', 'shift-approvals', 'export', 'mailing',
   'cfg-annonces', 'cfg-general', 'cfg-sla', 'cfg-goals', 'cfg-perf', 'cfg-rota',
-  'cfg-security', 'cfg-quiz', 'cfg-glossary', 'cfg-sessions', 'cfg-training', 'cfg-o2o',
+  'cfg-security', 'cfg-quiz', 'cfg-glossary', 'cfg-sessions', 'cfg-ia', 'cfg-training', 'cfg-o2o',
   'cfg-assign', 'cfg-myteam', 'cfg-objectifs', 'cfg-vues', 'equipe', 'ai', 'ai-cockpit', 'indicateurs'];
 
 const REMOVED_PAGES = ['observations', 'fo-dashboard', 'fo-handover', 'fo-tasks', 'data-quality', 'ops-review'];

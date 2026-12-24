@@ -17,8 +17,12 @@ router.get('/api/rota/config', (req, res) => {
 router.put('/api/rota/config', (req, res) => {
   withFileLock(FILES.config, () => {
     const cfg = readJSON(FILES.config, {});
+    const resume = rc => ((rc && rc.sites) || []).flatMap(s => (s.teams || []).map(t => ({ id: t.id, name: t.name, members: (t.members || []).length })));
+    const before = resume(cfg.rota_config);
     cfg.rota_config = req.body;
     writeJSON(FILES.config, cfg);
+    const after = resume(cfg.rota_config);
+    if (JSON.stringify(before) !== JSON.stringify(after)) require('../core/journal').journal(req, 'teams.updated', {}, { before, after });
     res.json(cfg.rota_config);
   }).catch(err => res.status(500).json({ error: err.message }));
 });

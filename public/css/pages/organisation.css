@@ -97,3 +97,28 @@
 
 /* Initiale de l'organisation dans la barre latérale (sans logo importé) */
 .sidebar-mono{display:grid!important;place-items:center;border-radius:7px;background:var(--m3-on-surface,#eee);color:var(--m3-surf-1,#111);font-weight:700;font-size:12px;line-height:1;letter-spacing:0}
+
+/* IA connectées (Paramètres › IA connectées, js/pages/config/ai-agents.js) */
+.ia-domains{display:grid;gap:8px}
+.ia-domain{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--m3-outline-var);border-radius:12px}
+.ia-domain b{display:block;font-size:13.5px;font-weight:600}
+.ia-domain small{display:block;color:var(--m3-on-surf-var);font-size:12px;margin-top:2px}
+.ia-sites{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:13px}
+.ia-sites b{font-weight:600;margin-right:4px}
+.ia-check{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.ia-scope{white-space:nowrap;display:block;width:fit-content;margin:2px 0}
+.ia-rows{display:grid}
+.ia-row{display:grid;grid-template-columns:minmax(180px,1.3fr) minmax(200px,1.5fr) .9fr 1fr .8fr auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--m3-outline-var);font-size:13.5px}
+.ia-row:first-child{border-top:0}
+.ia-row > div > small{display:block;font-size:11.5px;color:var(--m3-on-surf-var);margin-bottom:2px}
+.ia-row .org-actions{flex-wrap:nowrap}
+@media (max-width:1100px){.ia-row{grid-template-columns:1fr 1fr}.ia-row .org-actions{justify-content:flex-start}}
+.ia-scope.write{background:color-mix(in srgb,var(--m3-primary) 18%,transparent) !important}
+.ia-off{opacity:.55}
+.ia-danger{color:var(--m3-error,#d9534f) !important}
+.ia-token{border-color:var(--m3-primary)}
+.ia-token .org-link input{font-size:12.5px}
+.ia-connect{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.ia-connect b{font-size:13px;font-weight:600}
+.ia-code{margin:10px 0 0;padding:12px 14px;border-radius:10px;background:var(--m3-surf-2);color:var(--m3-on-surface);font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.5;white-space:pre;overflow-x:auto}
+.ia-diff{font-size:12px;color:var(--m3-on-surf-var);margin-top:3px;font-family:'JetBrains Mono',monospace;word-break:break-word}
