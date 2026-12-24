@@ -5,7 +5,7 @@ const { readCfg, withFileLock, writeJSON } = require('../core/store');
 const { cleanBody } = require('../core/sanitize');
 const { requireAbsence, requireAdmin } = require('../auth/guards');
 const {
-  ABSENCE_TYPES, computeAbsenceSummary, defaultNotice, eachDay, holidaySetFor, noticeOk,
+  ABSENCE_TYPES, typeInfo, computeAbsenceSummary, defaultNotice, eachDay, holidaySetFor, noticeOk,
   readAbsences, validateAbsence,
 } = require('../services/absences');
 
@@ -103,7 +103,7 @@ router.get('/api/absences/stats', (req, res) => {
     };
     const totalDays     = counted.reduce((s, a) => s + days(a), 0);
     const unplannedDays = counted
-      .filter(a => !ABSENCE_TYPES[a.type]?.planned)
+      .filter(a => !typeInfo(a.type)?.planned)
       .reduce((s, a) => s + days(a), 0);
     // « Formation » est une absence mais aussi un investissement :
     // le dashboard la compte à part, pas comme une indisponibilité subie.
@@ -186,7 +186,7 @@ router.get('/api/absences/scores', requireAdmin, (req, res) => {
       // Préavis manquant sur une absence subie : l'équipe découvre le
       // trou le matin même. C'est ce que le plan appelle un retard.
       const lateNotice = mine.filter(a => {
-        if (ABSENCE_TYPES[a.type]?.planned) return false;
+        if (typeInfo(a.type)?.planned) return false;
         const n = defaultNotice(a);
         return n && !noticeOk(n);
       }).length;

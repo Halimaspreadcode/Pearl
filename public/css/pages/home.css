@@ -143,3 +143,17 @@
 .hm-formula span{font-size:13px;color:var(--m3-on-surf-var);text-align:center}
 @keyframes hmRise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.hm-due,.hm-prop{animation:none}}
+
+/* Suggestions de la semaine (server/platform/advisor.js) */
+.hm-adv{border:1px solid color-mix(in srgb,var(--accent,#7E9A35) 22%,var(--m3-outline-var));background:color-mix(in srgb,var(--accent,#7E9A35) 4%,var(--m3-surf-1));
+  border-radius:14px;padding:14px 18px;margin:0 0 14px;animation:hmRise .5s cubic-bezier(.2,.8,.2,1) both}
+.hm-adv-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;font-size:12.5px}
+.hm-adv-r{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--m3-outline-var)}
+.hm-adv-r:first-of-type{border-top:0}
+.hm-adv-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent,#7E9A35) 12%,transparent);color:var(--accent,#7E9A35)}
+.hm-adv-ic .ion{width:18px;height:18px}
+.hm-adv-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hm-adv-t b{font-weight:600;font-size:14.5px;color:var(--m3-on-surface)}
+.hm-adv-t span{font-size:13px;color:var(--m3-on-surf-var);line-height:1.45}
+.hm-adv-a{display:flex;gap:8px}
+@media(max-width:720px){.hm-adv-r{grid-template-columns:auto 1fr}.hm-adv-a{grid-column:1/-1;justify-content:flex-end}}

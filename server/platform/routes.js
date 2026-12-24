@@ -169,6 +169,7 @@ platform.post('/api/platform/signup', authLimiter, wrap(async (req, res) => {
     name: b.org_name, slug: b.slug, pack: (prop && prop.pack) || b.pack, sites: b.sites, modules: (prop && prop.modules) || b.modules || ['core'],
     domains: prop ? prop.domains : undefined, home: prop ? assistant.homeFrom(prop) : undefined,
     indicateurs: prop ? (prop.indicators || []).map(i => i.definition) : undefined, activite: rec ? rec.description : undefined,
+    profile: rec ? ((prop && prop.profile) || rec.profile) : undefined, labels: prop ? prop.labels : undefined,
     branding: { primary: b.primary, logo: b.logo, tagline: b.tagline },
     owner: { email: b.email, password: b.password, name: b.full_name },
     currency: billing.detectCurrency(req, b.currency).currency,
@@ -788,6 +789,19 @@ tenantRouter.put('/api/platform/modules', requireOrgAdmin, wrap(async (req, res)
   tenants.invalidate(req.tenant.slug);
   await activity.log(req.tenant.slug, req.account.email, 'org.modules', { modules: v.modules });
   res.json({ ok: true, modules: v.modules });
+}));
+
+// Suggestions de la semaine (platform/advisor.js) : au plus deux, pour les
+// administrateurs ; rien n'est appliqué sans réponse.
+const advisor = require('./advisor');
+tenantRouter.get('/api/platform/advice', requireOrgAdmin, wrap(async (req, res) => {
+  res.json(advisor.weekly(req.tenant));
+}));
+tenantRouter.post('/api/platform/advice/:id', requireOrgAdmin, wrap(async (req, res) => {
+  const yes = req.body?.answer === 'yes';
+  const r = await advisor.answer(req.tenant, String(req.params.id).slice(0, 60), yes, { registry: registry(), invalidate: tenants.invalidate });
+  await activity.log(req.tenant.slug, req.account.email, 'org.advice', { id: r.item.id, answer: yes ? 'yes' : 'no' });
+  res.json(r);
 }));
 
 router.use((req, res, next) => (req.tenant ? tenantRouter(req, res, next) : next()));

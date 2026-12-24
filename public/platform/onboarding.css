@@ -430,3 +430,8 @@ body.ob { min-height: 100vh; }
 .ob-mhint { margin: 8px 2px 0; font-size: 12.5px; color: rgba(0,0,0,.5); }
 @media (max-width: 560px) { .ob-mrows li { flex-direction: column; gap: 4px; } .ob-mrows em { white-space: normal; } }
 @media (prefers-reduced-motion: reduce) { .ob-mrows li { animation: none; } }
+
+/* Réglage automatique d'un module (recette), sous sa raison. */
+.ob-mod-rcp{display:flex;gap:7px;align-items:flex-start;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.08);
+  font-size:12.5px;line-height:1.45;color:var(--ob-mute,#6b6a63);text-align:left}
+.ob-mod-rcp .ion{width:14px;height:14px;flex:none;margin-top:2px;color:var(--accent,#7E9A35)}

@@ -40,6 +40,27 @@ const ABSENCE_TYPES = {
   'Autre':             { deducts: false, paid: true,  planned: true  },
 };
 
+// Types propres à l'organisation : réglés à l'inscription selon le métier
+// (cfg.absence_types = ceux proposés, dans l'ordre ; cfg.absence_custom_types
+// = types ajoutés, ex. « Récupération »). Sans réglage : tous les types.
+function customTypes(cfg = readCfg()) {
+  const out = {};
+  for (const c of Array.isArray(cfg.absence_custom_types) ? cfg.absence_custom_types : []) {
+    const n = String(c && c.name || '').trim().slice(0, 30);
+    if (n && !ABSENCE_TYPES[n]) out[n] = { deducts: !!c.deducts, paid: c.paid !== false, planned: c.planned !== false, custom: true };
+  }
+  return out;
+}
+// Tous les types connus (pour lire les absences existantes).
+function typeInfo(t, cfg) { return ABSENCE_TYPES[t] || customTypes(cfg)[t] || null; }
+// Types proposés à la saisie, dans l'ordre choisi pour l'organisation.
+function activeTypes(cfg = readCfg()) {
+  const all = { ...ABSENCE_TYPES, ...customTypes(cfg) };
+  const list = Array.isArray(cfg.absence_types) ? cfg.absence_types.filter(t => all[t]) : [];
+  if (!list.length) return all;
+  return Object.fromEntries(list.map(t => [t, all[t]]));
+}
+
 const ABSENCE_STATUSES = ['Demandée', 'Validée', 'Refusée', 'Annulée'];
 
 // Prévenu ou pas. Distinct du statut (qui dit où en est la demande) et
@@ -105,7 +126,7 @@ function validateAbsence(a) {
   if (!iso.test(a.date_from || '')) return 'Invalid start date';
   if (!iso.test(a.date_to   || '')) return 'Date de fin invalide';
   if (a.date_to < a.date_from)      return 'The end date is before the start date';
-  if (!ABSENCE_TYPES[a.type])       return 'Type d\'absence inconnu';
+  if (!typeInfo(a.type))            return 'Type d\'absence inconnu';
   if (a.status && !ABSENCE_STATUSES.includes(a.status)) return 'Statut inconnu';
   if (a.notice && !ABSENCE_NOTICES[NOTICE_ALIASES[a.notice] || a.notice])
     return 'Unknown notice level';
@@ -172,10 +193,10 @@ function computeAbsenceSummary({ country: qCountry, year: qYear, from: qFrom, to
       const mine = counted.filter(a => a.fo_name === name);
       const days = a => absenceWorkingDays(a, holidays);
       const taken = mine
-        .filter(a => a.status === 'Validée' && ABSENCE_TYPES[a.type]?.deducts)
+        .filter(a => a.status === 'Validée' && typeInfo(a.type, cfg)?.deducts)
         .reduce((s, a) => s + days(a), 0);
       const pending = mine
-        .filter(a => a.status === 'Demandée' && ABSENCE_TYPES[a.type]?.deducts)
+        .filter(a => a.status === 'Demandée' && typeInfo(a.type, cfg)?.deducts)
         .reduce((s, a) => s + days(a), 0);
       const sick = mine
         .filter(a => a.type === 'Maladie' || a.type === 'Accident travail')
@@ -209,7 +230,7 @@ function computeAbsenceSummary({ country: qCountry, year: qYear, from: qFrom, to
 
     const totalDays     = counted.reduce((s, a) => s + absenceWorkingDays(a, holidays), 0);
     const unplannedDays = counted
-      .filter(a => !ABSENCE_TYPES[a.type]?.planned)
+      .filter(a => !typeInfo(a.type, cfg)?.planned)
       .reduce((s, a) => s + absenceWorkingDays(a, holidays), 0);
     const capacity = workingDays * (foList.length || 1);
 
@@ -293,13 +314,13 @@ function computeAbsenceSummary({ country: qCountry, year: qYear, from: qFrom, to
       balances,
       conflicts,
       per_day: perDay,
-      types: ABSENCE_TYPES,
+      types: activeTypes(cfg),
       statuses: ABSENCE_STATUSES,
       notices: ABSENCE_NOTICES,
     };
 }
 
 module.exports = {
-  readAbsences, ABSENCE_TYPES, noticeOk, eachDay, holidaySetFor,
+  readAbsences, ABSENCE_TYPES, typeInfo, activeTypes, noticeOk, eachDay, holidaySetFor,
   validateAbsence, defaultNotice, computeAbsenceSummary,
 };

@@ -23,7 +23,7 @@ window.PEAR_I18N = window.PEAR_I18N || {};
     // ── Navigation, shell ──
     'Tableau de bord': 'Dashboard', 'Mon espace': 'My space', 'Paramètres': 'Settings', 'Organisation': 'Organisation', 'Équipe': 'Team', 'Annonces': 'Announcements',
     'Rapports': 'Reports', 'Outils': 'Tools', 'Validations': 'Approvals', 'Approbations': 'Approvals', 'Indicateurs': 'Indicators', 'Formations': 'Training',
-    'Boîte à idées': 'Idea box', 'Tous les sites': 'All sites', 'Rechercher dans Pear': 'Search Pear', 'Rechercher ou lancer une action': 'Search or run an action',
+    'Boîte à idées': 'Idea box', 'Suggestions de la semaine': 'This week’s suggestions', 'Selon votre métier et l’usage de l’espace': 'Based on your business and how the space is used', 'Non merci': 'No thanks', 'Y aller': 'Go', 'Masquer': 'Hide', 'Activer': 'Turn on', 'C’est fait': 'Done', 'C’est parti': 'Here we go', 'Compris, on n’en reparle pas avant trois mois': 'Got it, we won’t bring it up for three months', 'Réglé pour vous': 'Set up for you', 'Tous les sites': 'All sites', 'Rechercher dans Pear': 'Search Pear', 'Rechercher ou lancer une action': 'Search or run an action',
     'Rechercher un ticket, une personne, une page… ou taper une action': 'Search a ticket, a person, a page… or type an action',
     'Rechercher un ticket, une personne, une page…': 'Search a ticket, a person, a page…', 'Vous êtes ici': 'You are here', 'ou tape / dans la saisie': 'or type / in the box',
     'Thème clair': 'Light theme', 'Thème sombre': 'Dark theme', 'Changer d\'espace': 'Switch workspace', 'Raccourci :': 'Shortcut:', 'Accueil de Pear AI': 'Pear AI home',
@@ -538,8 +538,6 @@ window.PEAR_I18N = window.PEAR_I18N || {};
     'Mise en place assistée indisponible': 'Assisted setup unavailable', 'Mise en place assistée en échec': 'Assisted setup failed',
     'Assez précis pour commencer': 'Detailed enough to start', 'Claude prépare votre espace, quelques secondes.': 'Claude is setting up your workspace, just a few seconds.',
     'Assistant indisponible pour le moment.': 'Assistant unavailable right now.',
-    'Assistant indisponible pour le moment. Métier déduit de votre description :': 'Assistant unavailable right now. Line of business taken from your description:',
-    'Vous pourrez le changer en revenant en arrière.': 'You can change it by going back.',
     'Assistant indisponible pour le moment. Quelques questions rapides suffiront pour préparer votre espace.': 'Assistant unavailable right now. A few quick questions will be enough to set up your workspace.',
     'Je lis votre description…': 'Reading your description…', 'Je repère vos sites…': 'Spotting your sites…', 'Je choisis vos modules…': 'Choosing your modules…',
     'Je prépare vos indicateurs…': 'Preparing your indicators…', 'Je compose votre tableau de bord…': 'Building your dashboard…', 'Presque prêt…': 'Almost ready…', 'J’assemble votre espace…': 'Assembling your workspace…', 'Je lis votre description': 'Reading your description', 'Je repère vos sites et vos équipes': 'Spotting your sites and teams', 'Je choisis vos modules': 'Choosing your modules', 'Je compose votre tableau de bord': 'Composing your dashboard', 'J’assemble votre espace': 'Assembling your workspace', 'Modules conseillés': 'Suggested modules', 'À ajouter si besoin': 'Add if needed', 'Sites repérés dans votre description': 'Sites found in your description', 'Idées': 'Ideas', 'sites': 'sites',
