@@ -110,6 +110,17 @@ async function provisionTenant(input = {}) {
       // Activité décrite à l'inscription : l'IA des indicateurs s'en sert
       // pour parler le métier du client.
       if (input.activite) cfg.activite = clip(input.activite, 2000);
+      // Profil de l'organisation (tiré de la description) : gardé pour
+      // adapter l'espace ensuite, et il règle dès maintenant l'intérieur
+      // d'Absences et de Planning (types d'absence, congés, créneaux).
+      if (input.profile) {
+        const R = require('./recipes');
+        const profile = R.cleanProfile(input.profile, input.profile.source);
+        const labels = R.cleanLabels(input.labels);
+        const rec = R.recipesFrom(profile, labels, { modules: mods.modules });
+        cfg.profile = { ...profile, labels, at: new Date().toISOString(), history: [] };
+        R.applyRecipes(cfg, rec, mods.modules, sites);
+      }
       if (Array.isArray(input.domains) && input.domains.length) cfg.domains = input.domains.map(d => clip(d, 40)).filter(Boolean).slice(0, 12);
       store.writeCfg(cfg);
       for (const s of sites) if (!store.docExists(require('../config/paths').siteFile(s.code))) store.writeTracker(s.code, []);

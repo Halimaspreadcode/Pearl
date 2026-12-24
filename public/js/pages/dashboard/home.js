@@ -44,6 +44,7 @@ async function renderHome(period) {
   }
   if (!HM.edit) HM.draft = null;
   _hmPaint();
+  _hmLoadAdvice();
   if (typeof hsMaybeWelcome === 'function') hsMaybeWelcome();
 }
 
@@ -85,7 +86,7 @@ function _hmPaint() {
       ${d.personal ? `<button type="button" class="hm-btn${d.can_edit_org ? '' : ' pri'}" onclick="hmSave('me')">${esc(_hmT('Enregistrer pour moi'))}</button>` : ''}
       ${d.can_edit_org ? `<button type="button" class="hm-btn pri" onclick="hmSave('org')">${esc(_hmT("Enregistrer pour toute l'organisation"))}</button>` : ''}
     </div>` : ''}
-    ${HM.edit ? '' : _hmDueStrip()}
+    ${HM.edit ? '' : _hmAdviceStrip() + _hmDueStrip()}
     <div class="hm-grid${HM.edit ? ' hm-editing' : ''}" id="hm-grid">
       ${_hmLayout().map(_hmWidget).join('')}
       ${HM.edit ? `<button type="button" class="hm-add" style="grid-column:span 1" onclick="hmOpenCatalog()">+ ${esc(_hmT('Ajouter un bloc'))}</button>` : ''}
@@ -353,6 +354,55 @@ function hmEditItem(id) {
     _hmDrawer('Raccourcis', `<div class="hm-form">${all.map(x => `<label style="display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--m3-on-surface)"><input type="checkbox" style="width:auto;height:auto" value="${esc(x.p)}" ${sel.has(x.p) ? 'checked' : ''}> ${esc(x.l)}</label>`).join('')}
       <div style="margin-top:14px"><button type="button" class="hm-btn pri" id="hm-s-ok">${esc(_hmT('Appliquer'))}</button></div></div>`);
     document.getElementById('hm-s-ok').onclick = () => { it.pages = [...document.querySelectorAll('#hm-drawer input:checked')].map(x => x.value).slice(0, 8); _hmClose(); _hmPaint(); };
+  }
+}
+
+// ── Suggestions de la semaine ──
+// Au plus deux, calculées chaque semaine à partir du profil de
+// l'organisation et de l'usage réel (server/platform/advisor.js). Réservées
+// aux administrateurs ; rien n'est appliqué sans « Oui ».
+async function _hmLoadAdvice() {
+  if (HM.adviceLoaded || !HM.data || !HM.data.can_edit_org) return;
+  HM.adviceLoaded = true;
+  try {
+    const r = await fetch('/api/platform/advice', { cache: 'no-store' });
+    if (!r.ok) return;
+    HM.advice = (await r.json()).items || [];
+    if (HM.advice.length && !HM.edit) _hmPaint();
+  } catch (_) {}
+}
+function _hmAdviceStrip() {
+  const list = HM.advice || [];
+  if (!list.length) return '';
+  return `<section class="hm-adv" aria-label="${esc(_hmT('Suggestions de la semaine'))}">
+    <div class="hm-adv-h"><span class="hm-k">${esc(_hmT('Suggestions de la semaine'))}</span><span class="muted">${esc(_hmT('Selon votre métier et l’usage de l’espace'))}</span></div>
+    ${list.map(x => `<div class="hm-adv-r" data-adv="${esc(x.id)}">
+      <span class="hm-adv-ic">${typeof ion === 'function' ? ion(x.kind === 'module_off' ? 'eye-off-outline' : x.kind === 'open' ? 'people-outline' : 'sparkles-outline') : ''}</span>
+      <div class="hm-adv-t"><b>${esc(x.title)}</b><span>${esc(x.why)}</span></div>
+      <div class="hm-adv-a">
+        <button type="button" class="hm-btn ghost" onclick="hmAdvice('${esc(x.id)}',false)">${esc(_hmT('Non merci'))}</button>
+        <button type="button" class="hm-btn pri" onclick="hmAdvice('${esc(x.id)}',true)">${esc(_hmT(x.kind === 'open' ? 'Y aller' : x.kind === 'module_off' ? 'Masquer' : 'Activer'))}</button>
+      </div></div>`).join('')}
+  </section>`;
+}
+async function hmAdvice(id, yes) {
+  const it = (HM.advice || []).find(x => x.id === id);
+  if (!it) return;
+  const row = document.querySelector(`.hm-adv-r[data-adv="${CSS.escape(id)}"]`);
+  if (row) row.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  try {
+    const r = await fetch(`/api/platform/advice/${encodeURIComponent(id)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answer: yes ? 'yes' : 'no' }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+    HM.advice = HM.advice.filter(x => x.id !== id);
+    _hmPaint();
+    if (yes && it.kind === 'open') { if (window.PearSettings && PearSettings.get(it.page)) PearSettings.open(it.page); else if (window.renderPage) renderPage(it.page); }
+    // Module activé ou masqué : la barre et les pages suivent tout de suite.
+    if (yes && it.kind !== 'open' && typeof window.pearlReloadOrg === 'function') window.pearlReloadOrg();
+    if (typeof toast === 'function') toast(_hmT(yes ? (it.kind === 'open' ? 'C’est parti' : 'C’est fait') : 'Compris, on n’en reparle pas avant trois mois'));
+  } catch (e) {
+    if (row) row.querySelectorAll('button').forEach(b => { b.disabled = false; });
+    if (typeof toast === 'function') toast(e.message, 'error');
   }
 }
 

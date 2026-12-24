@@ -1,7 +1,7 @@
 const { readCfg, readSites, readHolidays } = require('../core/store');
 const { buildWeeklyReport } = require('./reports');
 const {
-  readAbsences, ABSENCE_TYPES, eachDay, holidaySetFor, defaultNotice, noticeOk,
+  readAbsences, ABSENCE_TYPES, typeInfo, eachDay, holidaySetFor, defaultNotice, noticeOk,
 } = require('./absences');
 
 // ══════════════════════════════════════════════════════════════
@@ -139,8 +139,8 @@ function teamAttendance(weekStart, weekEnd, cfg) {
       const sum = f => ce.filter(f).reduce((n, a) => n + poids(a), 0);
       return {
         iso,
-        planned:   sum(a => a.type !== 'Formation' && ABSENCE_TYPES[a.type]?.planned !== false),
-        unplanned: sum(a => ABSENCE_TYPES[a.type]?.planned === false),
+        planned:   sum(a => a.type !== 'Formation' && typeInfo(a.type)?.planned !== false),
+        unplanned: sum(a => typeInfo(a.type)?.planned === false),
         training:  sum(a => a.type === 'Formation'),
       };
     });

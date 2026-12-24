@@ -306,7 +306,7 @@ $('f').addEventListener('submit', async e => {
     try {
       const r = await fetch('/api/platform/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         org_name: $('org').value.trim(), slug: $('slug').value.trim(), pack: S.pack || 'generic', primary: S.color,
-        sites: S.sites, email, password, full_name: $('name').value.trim(), proposal_id: S.prop ? S.propId : undefined, modules: S.prop && S.mods ? [...S.mods] : undefined,
+        sites: S.sites, email, password, full_name: $('name').value.trim(), proposal_id: S.propId || undefined, modules: S.prop && S.mods ? [...S.mods] : undefined,
         currency: new URLSearchParams(location.search).get('currency') || (() => { try { return localStorage.getItem('pear_currency') || undefined; } catch (_) { return undefined; } })(),
       }) });
       const j = await r.json().catch(() => ({}));
@@ -357,7 +357,7 @@ async function proposeSetup(answers) {
       // Assistant indisponible : on prévient, et on déduit le métier de la
       // description pour ne pas reposer la question (la description est notée).
       if (refining) { renderProposal(); toastAsk(T('Assistant indisponible pour le moment.')); return; }
-      S.prop = null; thinking(false); $('ai-go').disabled = false;
+      S.prop = null; S.propId = j.id || null; thinking(false); $('ai-go').disabled = false;
       $('err0').textContent = '';
       fallbackSetup(description);
       go(1);
@@ -483,7 +483,8 @@ function modCards(p) {
   // groupes restent fixes quand on bascule un module : rien ne saute.
   const card = (x, i) => `<button type="button" class="ob-mod${S.mods.has(x.module) ? ' on' : ''}" data-m="${x.module}" aria-pressed="${S.mods.has(x.module)}" style="--i:${i}">
     <span class="ob-mod-h"><span class="ob-mod-ic">${modIcon(x.module)}</span><b>${esc(T(MOD_LABEL[x.module] || x.module))}</b><i class="ob-sw" aria-hidden="true"></i></span>
-    ${x.why ? `<span class="ob-mod-why">${esc(x.why)}</span>` : ''}</button>`;
+    ${x.why ? `<span class="ob-mod-why">${esc(x.why)}</span>` : ''}
+    ${p.recipes && p.recipes[x.module] ? `<span class="ob-mod-rcp">${ion('options-outline')}<span>${esc(T('Réglé pour vous'))} : ${esc(p.recipes[x.module].detail)}</span></span>` : ''}</button>`;
   const rec = p.suggestions.filter(x => x.recommended), more = p.suggestions.filter(x => !x.recommended);
   return `<div class="ob-mods">${rec.map(card).join('')}</div>
     ${more.length ? `<div class="ob-mods-more"><small>${esc(T('À ajouter si besoin'))}</small><div class="ob-mods ob-mods-s">${more.map((x, i) => card(x, rec.length + i)).join('')}</div></div>` : ''}`;

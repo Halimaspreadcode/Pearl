@@ -51,6 +51,8 @@ const NAMES = {
   weekly_progress: 'weekly_progress.json',
   report_layout:   'report_layout.json',
   absences:        'absences.json',
+  // Dernier jour d'ouverture de chaque page (suggestions de la semaine).
+  usage:           'usage.json',
   ideas:           'ideas.json',
   ideas_share:     'ideas-share.json',
   user_prefs:      'user_prefs.json',

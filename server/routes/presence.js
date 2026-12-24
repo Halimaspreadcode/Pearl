@@ -43,6 +43,9 @@ router.post('/api/presence/ping', (req, res) => {
     lastSeen: Date.now(),
   });
 
+  // Usage des pages (dernier jour d'ouverture) : sert aux suggestions de la
+  // semaine (platform/advisor.js). Jamais bloquant.
+  try { require('../services/usage').touch(req.body?.page); } catch (_) {}
   res.json({ ok: true, online: livePresence().length });
 });
 

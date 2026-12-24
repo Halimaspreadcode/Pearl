@@ -23,7 +23,7 @@ window.PEAR_I18N = window.PEAR_I18N || {};
     // ── Navigation, shell ──
     'Tableau de bord': 'Dashboard', 'Mon espace': 'My space', 'Paramètres': 'Settings', 'Organisation': 'Organisation', 'Équipe': 'Team', 'Annonces': 'Announcements',
     'Rapports': 'Reports', 'Outils': 'Tools', 'Validations': 'Approvals', 'Approbations': 'Approvals', 'Indicateurs': 'Indicators', 'Formations': 'Training',
-    'Boîte à idées': 'Idea box', 'Tous les sites': 'All sites', 'Rechercher dans Pear': 'Search Pear', 'Rechercher ou lancer une action': 'Search or run an action',
+    'Boîte à idées': 'Idea box', 'Suggestions de la semaine': 'This week’s suggestions', 'Selon votre métier et l’usage de l’espace': 'Based on your business and how the space is used', 'Non merci': 'No thanks', 'Y aller': 'Go', 'Masquer': 'Hide', 'Activer': 'Turn on', 'C’est fait': 'Done', 'C’est parti': 'Here we go', 'Compris, on n’en reparle pas avant trois mois': 'Got it, we won’t bring it up for three months', 'Réglé pour vous': 'Set up for you', 'Tous les sites': 'All sites', 'Rechercher dans Pear': 'Search Pear', 'Rechercher ou lancer une action': 'Search or run an action',
     'Rechercher un ticket, une personne, une page… ou taper une action': 'Search a ticket, a person, a page… or type an action',
     'Rechercher un ticket, une personne, une page…': 'Search a ticket, a person, a page…', 'Vous êtes ici': 'You are here', 'ou tape / dans la saisie': 'or type / in the box',
     'Thème clair': 'Light theme', 'Thème sombre': 'Dark theme', 'Changer d\'espace': 'Switch workspace', 'Raccourci :': 'Shortcut:', 'Accueil de Pear AI': 'Pear AI home',
